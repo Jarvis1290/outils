@@ -54,6 +54,8 @@ svg{display:block;}
 .ico{width:44px; height:44px; flex:none; border-radius:var(--rs); border:var(--line); background:var(--box); color:var(--ink); font-size:18px;}
 .tabs{display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;}
 .tabs button{height:44px; padding:0 14px; border-radius:var(--rs); border:var(--line); background:var(--box); font-size:14px; font-weight:600;}
+#wins{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+#wins button{padding:0; font-size:13px;}
 .tabs button.on{background:var(--accent); color:var(--onAccent);}
 .save{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .note{font-size:13px; color:var(--soft); margin:8px 2px 0;}
@@ -64,6 +66,9 @@ dialog input{width:100%; font:inherit; font-size:18px; padding:10px; border-radi
 .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--soft); margin-top:6px;}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
 dialog label{display:block; font-size:14px; color:var(--soft);}
+dialog input:not([type]){font-size:16px;}
+.dose{font-size:13px; color:var(--soft); margin-top:2px;}
+.sub{font-size:13px; color:var(--soft); font-weight:400;}
 #toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--ground);
   padding:10px 16px; border-radius:var(--rs); font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;}
 #toast.show{opacity:1;}
@@ -98,6 +103,11 @@ dialog label{display:block; font-size:14px; color:var(--soft);}
   </section>
 
   <section class="card">
+    <h2 style="margin:0 0 8px">Médicaments</h2>
+    <div id="medList"></div>
+  </section>
+
+  <section class="card">
     <h2 style="margin:0 0 8px">Sauvegarde</h2>
     <div class="save">
       <button class="pill" id="export">Créer une sauvegarde</button>
@@ -123,14 +133,33 @@ dialog label{display:block; font-size:14px; color:var(--soft);}
     </div>
   </form>
 </dialog>
+<dialog id="medDlg">
+  <form method="dialog" id="medForm">
+    <b>Modifier le médicament</b>
+    <label>Nom<input id="mName" required maxlength="30" autocomplete="off"></label>
+    <label>Dose (texte libre, ex. 500 mg, 5 ml, 1 comprimé)<input id="mDose" maxlength="30" autocomplete="off"></label>
+    <div class="save">
+      <label>Écart minimum (heures)<input id="mEvery" type="number" min="0.5" max="72" step="0.5" inputmode="decimal" required></label>
+      <label>Maximum par 24 h<input id="mMax" type="number" min="1" max="24" step="1" inputmode="numeric" required></label>
+    </div>
+    <p class="note" style="margin:0 0 14px">Les prises déjà notées ne changent pas. Seule la prochaine heure est recalculée.</p>
+    <div class="save">
+      <button class="pill ghost" value="cancel" formnovalidate>Annuler</button>
+      <button class="pill" value="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
 <div id="toast"></div>
 
 <script>
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
-const MEDS = [
-  { id: "d", name: "Dafalgan", every: 6, max: 4, color: "var(--blue)" },
-  { id: "m", name: "Méfénamique", every: 8, max: 3, color: "var(--orange)" },
+const DEFAULT_MEDS = [
+  { id: "d", name: "Dafalgan", dose: "", every: 6, max: 4, color: "var(--blue)" },
+  { id: "m", name: "Méfénamique", dose: "", every: 8, max: 3, color: "var(--orange)" },
 ];
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const hrs = h => String(h).replace(".", ",") + " h";
+const rules = m => (m.dose ? m.dose + " · " : "") + "au moins " + hrs(m.every) + " d'écart · " + m.max + " par 24 h au plus";
 const VALUES = Array.from({ length: 16 }, (_, i) => Math.round((37 + i * 0.2) * 10) / 10);
 const $ = id => document.getElementById(id);
 const two = n => String(n).padStart(2, "0");
@@ -142,8 +171,9 @@ const isoLocal = ms => { const d = new Date(ms); return d.getFullYear() + "-" + 
 // ---- Données : tout est gardé (pas d'effacement automatique) ----
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return { temps: [], n: 1, lastBackup: 0, ...s }; } catch {}
-  return { takes: [], temps: [], n: 1, lastBackup: 0 };
+  const fresh = () => structuredClone(DEFAULT_MEDS);
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return { temps: [], n: 1, lastBackup: 0, ...s, meds: Array.isArray(s.meds) && s.meds.length ? s.meds : fresh() }; } catch {}
+  return { takes: [], temps: [], n: 1, lastBackup: 0, meds: fresh() };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); render(); }
 if (navigator.storage?.persist) navigator.storage.persist();
@@ -163,8 +193,8 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 
 function addTake(med, at) {
   if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast("Déjà noté");
-  S.takes.push({ id: S.n++, med, at }); save();
-  toast(MEDS.find(m => m.id === med).name + " noté à " + clock(at));
+  const m = S.meds.find(o => o.id === med); S.takes.push({ id: S.n++, med, at, dose: m.dose || undefined }); save();
+  toast(m.name + " noté à " + clock(at));
 }
 function askTime(title, init) { return ask(title, init).then(r => r && r.at); }
 // Fenêtre date + heure, avec en option un champ température (v défini).
@@ -193,9 +223,10 @@ let win = null, filter = "all";
 function render() {
   const now = Date.now();
   $("meds").innerHTML = "";
-  for (const m of MEDS) {
+  for (const m of S.meds) {
     const p = plan(m, now), c = document.createElement("div"); c.className = "card";
-    c.innerHTML = `<div class="name"><span class="dot" style="background:${m.color}"></span>${m.name}</div>
+    c.innerHTML = `<div class="name"><span class="dot" style="background:${m.color}"></span>${esc(m.name)}</div>
+      ${m.dose ? `<div class="dose">${esc(m.dose)}</div>` : ""}
       <div class="state">${p.ready ? "À donner" : "Prochaine"}</div>
       <div class="big ${p.ready ? "ready" : ""}">${p.last ? (p.ready ? "Maintenant" : clock(p.due)) : "Libre"}</div>
       <div class="meta">${p.last ? "Dernière " + clock(p.last.at) + " · " : "Aucune · "}${p.n}/${m.max} sur 24 h</div>`;
@@ -220,19 +251,19 @@ function render() {
 
   // Courbe
   const takes = [...S.takes].filter(x => x.at <= now).sort((a, b) => a.at - b.at);
-  const first = Math.min(temps[0]?.at ?? now, takes[0]?.at ?? now), span = now - first, auto = span > 3 * DAY ? 7 : span > DAY ? 3 : 1, days = win ?? auto;
+  const first = Math.min(temps[0]?.at ?? now, takes[0]?.at ?? now), span = now - first, auto = span > 3 * DAY ? 7 : span > DAY ? 3 : span > 12 * HOUR ? 1 : span > 6 * HOUR ? 0.5 : 0.25, days = win ?? auto;
   $("wins").innerHTML = "";
-  [[null, "Auto"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]].forEach(([d, t]) => {
+  [[null, "Auto"], [0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]].forEach(([d, t]) => {
     const b = document.createElement("button"); b.textContent = t; b.className = win === d ? "on" : ""; b.onclick = () => { win = d; render(); }; $("wins").append(b);
   });
   const from = days === 0 ? Math.min(first, now - HOUR) : now - days * DAY;
   const shown = temps.filter(x => x.at >= from), shownT = takes.filter(x => x.at >= from);
   $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">Pas encore de mesure ni de prise sur cette période</div>` : curveSvg(shown, shownT, from, now) +
-    `<div class="legend">${MEDS.map(m => `<span><i style="background:${m.color}"></i>${m.name}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>Température</span></div>`;
+    `<div class="legend">${S.meds.map(m => `<span><i style="background:${m.color}"></i>${esc(m.name)}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>Température</span></div>`;
 
   // Historique
   $("filters").innerHTML = "";
-  [["all", "Tout"], ...MEDS.map(m => [m.id, m.name]), ["t", "Température"]].forEach(([f, t]) => {
+  [["all", "Tout"], ...S.meds.map(m => [m.id, m.name]), ["t", "Température"]].forEach(([f, t]) => {
     const b = document.createElement("button"); b.textContent = t; b.className = filter === f ? "on" : ""; b.onclick = () => { filter = f; render(); }; $("filters").append(b);
   });
   const ev = [...S.takes.map(x => ({ ...x, kind: "take" })), ...S.temps.map(x => ({ ...x, kind: "temp" }))]
@@ -241,9 +272,9 @@ function render() {
   let lastDay = "";
   for (const x of ev) {
     const dn = dayName(x.at); if (dn !== lastDay) { lastDay = dn; const d = document.createElement("div"); d.className = "day"; d.textContent = dn[0].toUpperCase() + dn.slice(1); h.append(d); }
-    const m = MEDS.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
+    const m = S.meds.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
     it.innerHTML = x.kind === "take"
-      ? `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${m.name}</span>`
+      ? `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}</span>`
       : `<span class="dot" style="background:${heat(x.v)};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C</span>`;
     const e = document.createElement("button"); e.className = "ico"; e.textContent = "✎"; e.title = "Modifier";
     e.onclick = async () => {
@@ -253,6 +284,15 @@ function render() {
     const del = document.createElement("button"); del.className = "ico"; del.textContent = "🗑"; del.title = "Supprimer";
     del.onclick = () => { if (!confirm("Supprimer cette ligne (" + clock(x.at) + ") ?")) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
     it.append(e, del); h.append(it);
+  }
+
+  // Réglages des médicaments
+  $("medList").innerHTML = "";
+  for (const m of S.meds) {
+    const it = document.createElement("div"); it.className = "item";
+    it.innerHTML = `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="grow"><b>${esc(m.name)}</b><br><span class="sub">${esc(rules(m))}</span></span>`;
+    const e = document.createElement("button"); e.className = "small"; e.style.fontSize = "18px"; e.textContent = "✎"; e.title = "Modifier " + m.name; e.onclick = () => editMed(m);
+    it.append(e); $("medList").append(it);
   }
 
   // Rappel de sauvegarde
@@ -274,14 +314,14 @@ function curveSvg(pts, takes, from, to) {
   // Prises : trait vertical pointillé + pastille avec l'initiale et l'heure ; deux étages si deux prises sont proches.
   const rowEnd = [-1e9, -1e9];
   for (const k of takes) {
-    const m = MEDS.find(o => o.id === k.med), X = x(k.at), left = X + 50 > W, lab = clock(k.at);
+    const m = S.meds.find(o => o.id === k.med), X = x(k.at), left = X + 50 > W, lab = clock(k.at);
     const x0 = left ? X - 52 : X - 9, x1 = left ? X + 9 : X + 52;
     let row = rowEnd.findIndex(e => x0 > e + 3), withLab = row >= 0;
     if (row < 0) { row = rowEnd.findIndex(e => X - 9 > e + 3); if (row < 0) row = rowEnd[0] < rowEnd[1] ? 0 : 1; }
     rowEnd[row] = withLab ? x1 : X + 9;
     const cy = 10 + row * 19;
     s += `<line x1="${X}" x2="${X}" y1="${cy}" y2="${H - B}" style="stroke:${m.color}" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>`;
-    s += `<g><title>${m.name} à ${lab}</title><circle cx="${X}" cy="${cy}" r="8" style="fill:${m.color}"/><text x="${X}" y="${cy + 3.5}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${m.name[0]}</text>`;
+    s += `<g><title>${esc(m.name)} à ${lab}</title><circle cx="${X}" cy="${cy}" r="8" style="fill:${m.color}"/><text x="${X}" y="${cy + 3.5}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">${esc(m.name[0])}</text>`;
     if (withLab) s += `<text x="${left ? X - 11 : X + 11}" y="${cy + 3.5}" font-size="10" font-weight="600" text-anchor="${left ? "end" : "start"}" style="fill:${m.color}">${lab}</text>`;
     s += `</g>`;
   }
@@ -300,12 +340,13 @@ async function giveFile(name, text, type) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
 }
 $("export").onclick = async () => {
-  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), takes: S.takes, temps: S.temps, n: S.n }, null, 1);
+  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), meds: S.meds, takes: S.takes, temps: S.temps, n: S.n }, null, 1);
   if (await giveFile("medicaments_" + stamp() + ".json", data, "application/json")) { S.lastBackup = Date.now(); save(); toast("Sauvegarde créée"); }
 };
 $("csv").onclick = () => {
-  const rows = [["date", "heure", "type", "valeur"], ...[...S.takes.map(x => [x.at, "prise", MEDS.find(m => m.id === x.med).name]), ...S.temps.map(x => [x.at, "température", fmt(x.v)])]
-    .sort((a, b) => a[0] - b[0]).map(([at, k, v]) => [new Date(at).toLocaleDateString("fr-CH"), clock(at).replace("h", ":"), k, v])];
+  const cell = t => /[;"\n]/.test(t) ? '"' + String(t).replace(/"/g, '""') + '"' : t;
+  const rows = [["date", "heure", "type", "valeur", "dose"], ...[...S.takes.map(x => [x.at, "prise", S.meds.find(m => m.id === x.med)?.name ?? "?", x.dose ?? ""]), ...S.temps.map(x => [x.at, "température", fmt(x.v), ""])]
+    .sort((a, b) => a[0] - b[0]).map(([at, k, v, d]) => [new Date(at).toLocaleDateString("fr-CH"), clock(at).replace("h", ":"), k, cell(v), cell(d)])];
   giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
 };
 $("import").onclick = () => $("file").click();
@@ -314,9 +355,13 @@ $("file").onchange = async e => {
   try {
     const d = JSON.parse(await f.text()); if (!Array.isArray(d.takes)) throw 0;
     // Fusion : on ajoute ce qui manque, sans doublon (même type + même minute).
+    if (Array.isArray(d.meds) && d.meds.every(m => m.id && m.name && m.every > 0 && m.max > 0) && JSON.stringify(d.meds) !== JSON.stringify(S.meds)
+      && confirm("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?")) {
+      for (const m of d.meds) { const o = S.meds.find(x => x.id === m.id); const v = { id: m.id, name: String(m.name), dose: String(m.dose ?? ""), every: +m.every, max: +m.max, color: o?.color ?? m.color }; if (o) Object.assign(o, v); else S.meds.push(v); }
+    }
     const key = x => (x.med ?? "t" + x.v) + "@" + Math.round(x.at / 60000);
     const have = new Set([...S.takes, ...S.temps].map(key)); let added = 0;
-    for (const x of d.takes) if (MEDS.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: S.n++, med: x.med, at: +x.at }); added++; }
+    for (const x of d.takes) if (S.meds.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: S.n++, med: x.med, at: +x.at, dose: x.dose ? String(x.dose) : undefined }); added++; }
     for (const x of d.temps ?? []) if (x.v >= 35 && x.v <= 43 && !have.has(key(x))) { S.temps.push({ id: S.n++, at: +x.at, v: +x.v }); added++; }
     save(); toast(added + " entrée" + (added > 1 ? "s" : "") + " restaurée" + (added > 1 ? "s" : ""));
   } catch { alert("Ce fichier n'est pas une sauvegarde de cette app."); }
@@ -324,8 +369,19 @@ $("file").onchange = async e => {
 $("wipe").onclick = () => {
   if (!confirm("Effacer tout l'historique de ce téléphone ?\nPensez à sauvegarder avant.")) return;
   if (!confirm("Vraiment tout effacer ?")) return;
-  S = { takes: [], temps: [], n: 1, lastBackup: 0 }; save();
+  S = { takes: [], temps: [], n: 1, lastBackup: 0, meds: S.meds }; save(); toast("Historique effacé, réglages des médicaments gardés");
 };
+function editMed(m) {
+  const d = $("medDlg");
+  $("mName").value = m.name; $("mDose").value = m.dose ?? ""; $("mEvery").value = m.every; $("mMax").value = m.max;
+  d.onclose = () => {
+    if (d.returnValue !== "ok") return;
+    const name = $("mName").value.trim(), every = Math.round(parseFloat($("mEvery").value.replace(",", ".")) * 2) / 2, max = parseInt($("mMax").value, 10);
+    if (!name || !(every > 0) || !(max >= 1)) return alert("Il faut un nom, un écart et un maximum valides.");
+    Object.assign(m, { name, dose: $("mDose").value.trim(), every, max }); save(); toast(name + " enregistré");
+  };
+  d.returnValue = ""; d.showModal();
+}
 $("tback").onclick = async () => { const r = await ask("Température à une autre heure", Date.now(), 0); if (r) addTemp(r.v, r.at); };
 $("tundo").onclick = () => { const t = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (t && confirm("Annuler la mesure " + fmt(t.v) + " °C de " + clock(t.at) + " ?")) { S.temps = S.temps.filter(x => x.id !== t.id); save(); } };
 
