@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi des médicaments</title>
+<meta name="theme-color" content="#0B6B4B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --ground:#EEEFEA; --ink:#171815; --soft:#5C5D59; --box:#FFFFFF; --accent:#0B6B4B; --onAccent:#EEEFEA;
+  --blue:#1F5FA8; --orange:#B85A00; --red:#C41E26; --line:1.5px solid var(--ink);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ground:#252722; --ink:#F3F4F0; --soft:#B7B8B4; --box:#393A36; --accent:#8FE0BC; --onAccent:#252722;
+    --blue:#8FC0F5; --orange:#FFB36B; --red:#FF8A8A; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; background:var(--ground); color:var(--ink); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
+h1{font-size:22px; margin:4px 4px 0;}
+h2{font-size:14px; font-weight:500; color:var(--soft); margin:0 4px 6px;}
+.card{background:var(--box); border:var(--line); border-radius:16px; padding:12px;}
+.meds{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:340px){ .meds{grid-template-columns:1fr;} }
+.name{display:flex; align-items:center; gap:6px; color:var(--soft); font-weight:500; font-size:14px;}
+.dot{width:10px; height:10px; border-radius:50%; flex:none;}
+.state{color:var(--soft); font-size:13px; margin-top:4px;}
+.big{font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
+.big.ready{color:var(--accent);}
+.meta{color:var(--soft); font-size:13px; font-weight:500; margin:2px 0 10px;}
+button{font:inherit; color:inherit; cursor:pointer;}
+.pill{width:100%; height:44px; border-radius:999px; border:var(--line); background:var(--accent); color:var(--onAccent); font-weight:600; font-size:15px;}
+.pill.ghost{background:var(--box); color:var(--ink);}
+.pill:active{transform:scale(.97);}
+.link{background:none; border:0; color:var(--soft); font-size:13px; text-decoration:underline; padding:8px 0 0; width:100%;}
+.row{display:flex; align-items:center; gap:8px;}
+.grow{flex:1; min-width:0;}
+.chips{display:grid; grid-template-columns:repeat(6,1fr); gap:5px; margin-top:8px;}
+.chip{height:36px; border-radius:999px; background:var(--box); border:1.5px solid var(--c); font-weight:500; font-size:14px; font-variant-numeric:tabular-nums;}
+.chip.on{background:var(--c); color:#fff; font-weight:700; border-width:2.5px;}
+.small{height:32px; padding:0 12px; border-radius:999px; border:var(--line); background:var(--box); font-size:13px; font-weight:600;}
+svg{display:block;}
+.empty{color:var(--soft); font-size:14px; text-align:center; padding:30px 0;}
+.day{font-size:13px; font-weight:600; color:var(--soft); margin:12px 4px 4px;}
+.item{display:flex; align-items:center; gap:10px; padding:8px 10px; border:var(--line); border-radius:14px; background:var(--box); margin-bottom:6px;}
+.item .t{font-weight:600; font-variant-numeric:tabular-nums;}
+.ico{width:34px; height:34px; border-radius:50%; border:0; background:transparent; color:var(--soft); font-size:18px;}
+.tabs{display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;}
+.tabs button{height:32px; padding:0 12px; border-radius:999px; border:var(--line); background:var(--box); font-size:13px; font-weight:600;}
+.tabs button.on{background:var(--ink); color:var(--ground);}
+.save{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.note{font-size:13px; color:var(--soft); margin:8px 2px 0;}
+.warn{color:var(--orange); font-weight:600;}
+dialog{border:var(--line); border-radius:18px; background:var(--box); color:var(--ink); padding:16px; width:min(92vw,360px);}
+dialog::backdrop{background:rgba(0,0,0,.45);}
+dialog input{width:100%; font:inherit; font-size:18px; padding:10px; border-radius:12px; border:var(--line); background:var(--ground); color:var(--ink); margin:10px 0 14px;}
+#toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--ground);
+  padding:10px 16px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<main>
+  <h1>💊 Suivi des médicaments</h1>
+
+  <section class="meds" id="meds"></section>
+
+  <section class="card">
+    <div class="row">
+      <h2 class="grow" style="margin:0">Température</h2>
+      <span id="lastTemp" style="font-size:14px;font-weight:600"></span>
+      <button class="small" id="tundo" title="Annuler la dernière mesure">↶</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs" id="wins"></div>
+    <div id="curve"></div>
+  </section>
+
+  <section>
+    <h2>Historique complet</h2>
+    <div class="tabs" id="filters"></div>
+    <div id="hist"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 8px">Sauvegarde</h2>
+    <div class="save">
+      <button class="pill" id="export">Sauvegarder</button>
+      <button class="pill ghost" id="import">Restaurer</button>
+      <button class="pill ghost" id="csv">Export tableau (CSV)</button>
+      <button class="pill ghost" id="wipe">Tout effacer</button>
+    </div>
+    <p class="note" id="saveInfo"></p>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <b id="dlgTitle">Heure de la prise</b>
+    <input type="datetime-local" id="dlgWhen" required>
+    <div class="save">
+      <button class="pill ghost" value="cancel" formnovalidate>Annuler</button>
+      <button class="pill" value="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
+const MEDS = [
+  { id: "d", name: "Dafalgan", every: 6, max: 4, color: "var(--blue)" },
+  { id: "m", name: "Méfénamique", every: 8, max: 3, color: "var(--orange)" },
+];
+const VALUES = Array.from({ length: 16 }, (_, i) => Math.round((37 + i * 0.2) * 10) / 10);
+const $ = id => document.getElementById(id);
+const two = n => String(n).padStart(2, "0");
+const clock = ms => { const d = new Date(ms); return two(d.getHours()) + "h" + two(d.getMinutes()); };
+const fmt = v => v.toFixed(1).replace(".", ",");
+const dayName = ms => new Date(ms).toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const isoLocal = ms => { const d = new Date(ms); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + "T" + two(d.getHours()) + ":" + two(d.getMinutes()); };
+
+// ---- Données : tout est gardé (pas d'effacement automatique) ----
+let S = load();
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return { temps: [], n: 1, lastBackup: 0, ...s }; } catch {}
+  return { takes: [], temps: [], n: 1, lastBackup: 0 };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); render(); }
+if (navigator.storage?.persist) navigator.storage.persist();
+
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => "#" + rgb(a).map((x, i) => Math.round(x + (rgb(b)[i] - x) * t).toString(16).padStart(2, "0")).join("");
+const heat = v => { const x = Math.min(Math.max(v, 37), 40.5); return x <= 38.5 ? mix("#2E7D4F", "#9A6A00", (x - 37) / 1.5) : x <= 40 ? mix("#9A6A00", "#C41E26", (x - 38.5) / 1.5) : mix("#C41E26", "#7A0000", (x - 40) / 0.5); };
+
+// Même règle que le widget : au moins N h après la dernière prise, et pas plus de X prises sur 24 h glissantes.
+function plan(m, now) {
+  const list = S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), last = list[list.length - 1];
+  const due = last ? Math.max(last.at + m.every * HOUR, list.length >= m.max ? list[list.length - m.max].at + DAY : 0) : 0;
+  return { last, due, n: list.length, ready: due <= now };
+}
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+
+function addTake(med, at) {
+  if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast("Déjà noté");
+  S.takes.push({ id: S.n++, med, at }); save();
+  toast(MEDS.find(m => m.id === med).name + " noté à " + clock(at));
+}
+function askTime(title, init) {
+  return new Promise(res => {
+    const d = $("dlg"); $("dlgTitle").textContent = title; $("dlgWhen").value = isoLocal(init);
+    d.onclose = () => res(d.returnValue === "ok" && $("dlgWhen").value ? new Date($("dlgWhen").value).getTime() : null);
+    d.returnValue = ""; d.showModal();
+  });
+}
+
+// ---- Affichage ----
+let win = null, filter = "all";
+function render() {
+  const now = Date.now();
+  $("meds").innerHTML = "";
+  for (const m of MEDS) {
+    const p = plan(m, now), c = document.createElement("div"); c.className = "card";
+    c.innerHTML = `<div class="name"><span class="dot" style="background:${m.color}"></span>${m.name}</div>
+      <div class="state">${p.ready ? "À donner" : "Prochaine"}</div>
+      <div class="big ${p.ready ? "ready" : ""}">${p.last ? (p.ready ? "Maintenant" : clock(p.due)) : "Libre"}</div>
+      <div class="meta">${p.last ? "Dernière " + clock(p.last.at) + " · " : "Aucune · "}${p.n}/${m.max} sur 24 h</div>`;
+    const b = document.createElement("button"); b.className = "pill"; b.textContent = "Pris";
+    if (!p.ready) { b.classList.add("ghost"); b.textContent = "Pris quand même"; }
+    b.onclick = () => { if (!p.ready && !confirm(m.name + " : prochaine prise prévue à " + clock(p.due) + ".\nNoter quand même ?")) return; addTake(m.id, Date.now()); };
+    const l = document.createElement("button"); l.className = "link"; l.textContent = "Pris à une autre heure…";
+    l.onclick = async () => { const at = await askTime(m.name + " : heure de la prise", Date.now()); if (at) addTake(m.id, at); };
+    c.append(b, l); $("meds").append(c);
+  }
+
+  const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
+  $("lastTemp").textContent = lastT ? fmt(lastT.v) + " °C · " + clock(lastT.at) : "Aucune mesure";
+  $("tundo").hidden = !lastT;
+  $("chips").innerHTML = "";
+  for (const v of VALUES) {
+    const b = document.createElement("button"); b.className = "chip" + (lastT && lastT.v === v && now - lastT.at < 6 * HOUR ? " on" : "");
+    b.style.setProperty("--c", heat(v)); b.textContent = fmt(v);
+    b.onclick = () => { if (S.temps.some(x => x.v === v && now - x.at < 60000)) return; S.temps.push({ id: S.n++, at: Date.now(), v }); save(); toast(fmt(v) + " °C noté"); };
+    $("chips").append(b);
+  }
+
+  // Courbe
+  const span = temps.length ? now - temps[0].at : 0, auto = span > 3 * DAY ? 7 : span > DAY ? 3 : 1, days = win ?? auto;
+  $("wins").innerHTML = "";
+  [[null, "Auto"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]].forEach(([d, t]) => {
+    const b = document.createElement("button"); b.textContent = t; b.className = win === d ? "on" : ""; b.onclick = () => { win = d; render(); }; $("wins").append(b);
+  });
+  const shown = days === 0 ? temps : temps.filter(x => x.at > now - days * DAY);
+  $("curve").innerHTML = shown.length < 2 ? `<div class="empty">Pas encore de courbe</div>` : curveSvg(shown, days === 0 ? temps[0].at : now - days * DAY, now);
+
+  // Historique
+  $("filters").innerHTML = "";
+  [["all", "Tout"], ...MEDS.map(m => [m.id, m.name]), ["t", "Température"]].forEach(([f, t]) => {
+    const b = document.createElement("button"); b.textContent = t; b.className = filter === f ? "on" : ""; b.onclick = () => { filter = f; render(); }; $("filters").append(b);
+  });
+  const ev = [...S.takes.map(x => ({ ...x, kind: "take" })), ...S.temps.map(x => ({ ...x, kind: "temp" }))]
+    .filter(x => filter === "all" || (filter === "t" ? x.kind === "temp" : x.med === filter)).sort((a, b) => b.at - a.at);
+  const h = $("hist"); h.innerHTML = ev.length ? "" : `<div class="empty">Rien de noté pour l'instant</div>`;
+  let lastDay = "";
+  for (const x of ev) {
+    const dn = dayName(x.at); if (dn !== lastDay) { lastDay = dn; const d = document.createElement("div"); d.className = "day"; d.textContent = dn[0].toUpperCase() + dn.slice(1); h.append(d); }
+    const m = MEDS.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
+    it.innerHTML = x.kind === "take"
+      ? `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${m.name}</span>`
+      : `<span class="dot" style="background:${heat(x.v)};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C</span>`;
+    const e = document.createElement("button"); e.className = "ico"; e.textContent = "✎"; e.title = "Changer l'heure";
+    e.onclick = async () => { const at = await askTime("Changer l'heure", x.at); if (!at) return; const arr = x.kind === "take" ? S.takes : S.temps; arr.find(o => o.id === x.id).at = at; save(); };
+    const del = document.createElement("button"); del.className = "ico"; del.textContent = "🗑"; del.title = "Supprimer";
+    del.onclick = () => { if (!confirm("Supprimer cette ligne (" + clock(x.at) + ") ?")) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
+    it.append(e, del); h.append(it);
+  }
+
+  // Rappel de sauvegarde
+  const count = S.takes.length + S.temps.length, ago = S.lastBackup ? Math.floor((now - S.lastBackup) / DAY) : null;
+  $("saveInfo").innerHTML = `${count} entrée${count > 1 ? "s" : ""} gardée${count > 1 ? "s" : ""} sur ce téléphone. ` +
+    (ago === null ? (count ? `<span class="warn">Jamais sauvegardé.</span>` : "") : ago >= 3 ? `<span class="warn">Dernière sauvegarde il y a ${ago} jours.</span>` : `Dernière sauvegarde : ${ago === 0 ? "aujourd'hui" : "il y a " + ago + " j"}.`) +
+    ` « Sauvegarder » crée un fichier à garder dans Drive, par mail, etc.`;
+}
+
+function curveSvg(pts, from, to) {
+  const W = Math.max($("curve").clientWidth, 260), H = 150, L = 34, R = 8, T = 8, B = 20, lo = 36.8, hi = 40.2;
+  const x = t => L + (t - from) / Math.max(to - from, 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Courbe de température">`;
+  for (const g of [37, 38, 39, 40]) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity=".15" vector-effect="non-scaling-stroke"/><text x="4" y="${y(g) + 4}" font-size="11" fill="currentColor" opacity=".6">${g}°</text>`;
+  const ticks = 4; for (let i = 0; i <= ticks; i++) { const t = from + (to - from) * i / ticks, d = new Date(t);
+    const lab = to - from > 2 * DAY ? two(d.getDate()) + "." + two(d.getMonth() + 1) : clock(t);
+    s += `<text x="${Math.min(Math.max(x(t), L + 14), W - 22)}" y="${H - 4}" font-size="11" fill="currentColor" opacity=".6" text-anchor="middle">${lab}</text>`; }
+  s += `<polyline fill="none" stroke="${heat(pts[pts.length - 1].v)}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map(p => x(p.at) + "," + y(p.v)).join(" ")}"/>`;
+  for (const p of pts) s += `<circle cx="${x(p.at)}" cy="${y(p.v)}" r="4" fill="${heat(p.v)}"/>`;
+  return s + `</svg>`;
+}
+
+// ---- Sauvegarde / restauration ----
+const stamp = () => { const d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + "_" + two(d.getHours()) + "h" + two(d.getMinutes()); };
+async function giveFile(name, text, type) {
+  const file = new File([text], name, { type });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return true; } catch (e) { if (e.name === "AbortError") return false; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+$("export").onclick = async () => {
+  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), takes: S.takes, temps: S.temps, n: S.n }, null, 1);
+  if (await giveFile("medicaments_" + stamp() + ".json", data, "application/json")) { S.lastBackup = Date.now(); save(); toast("Sauvegarde créée"); }
+};
+$("csv").onclick = () => {
+  const rows = [["date", "heure", "type", "valeur"], ...[...S.takes.map(x => [x.at, "prise", MEDS.find(m => m.id === x.med).name]), ...S.temps.map(x => [x.at, "température", fmt(x.v)])]
+    .sort((a, b) => a[0] - b[0]).map(([at, k, v]) => [new Date(at).toLocaleDateString("fr-CH"), clock(at).replace("h", ":"), k, v])];
+  giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
+};
+$("import").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!Array.isArray(d.takes)) throw 0;
+    // Fusion : on ajoute ce qui manque, sans doublon (même type + même minute).
+    const key = x => (x.med ?? "t" + x.v) + "@" + Math.round(x.at / 60000);
+    const have = new Set([...S.takes, ...S.temps].map(key)); let added = 0;
+    for (const x of d.takes) if (MEDS.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: S.n++, med: x.med, at: +x.at }); added++; }
+    for (const x of d.temps ?? []) if (x.v >= 35 && x.v <= 43 && !have.has(key(x))) { S.temps.push({ id: S.n++, at: +x.at, v: +x.v }); added++; }
+    save(); toast(added + " entrée" + (added > 1 ? "s" : "") + " restaurée" + (added > 1 ? "s" : ""));
+  } catch { alert("Ce fichier n'est pas une sauvegarde de cette app."); }
+};
+$("wipe").onclick = () => {
+  if (!confirm("Effacer tout l'historique de ce téléphone ?\nPensez à sauvegarder avant.")) return;
+  if (!confirm("Vraiment tout effacer ?")) return;
+  S = { takes: [], temps: [], n: 1, lastBackup: 0 }; save();
+};
+$("tundo").onclick = () => { const t = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (t && confirm("Annuler la mesure " + fmt(t.v) + " °C de " + clock(t.at) + " ?")) { S.temps = S.temps.filter(x => x.id !== t.id); save(); } };
+
+render();
+setInterval(render, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); render(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
