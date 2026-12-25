@@ -168,8 +168,12 @@ const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(
 const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
 // Photo de la boîte, seulement si le nom ET le dosage de la fiche sont les siens. Pour en ajouter une : un fichier dans img/, une ligne ici et une dans sw.js.
 const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"], [/^dafalgan\b/i, /\b300 ?mg\b/i, "img/dafalgan.webp"], [/^algifor\b/i, /\d ?ml\b/i, "img/algifor.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
+const photoBox = p => photoOf(p) ? `<button class="box" data-photo aria-label="${esc(t("Voir la photo : {m}", { m: p.name }))}"><img src="${photoOf(p)}" alt=""></button>` : "";
+const photoName = p => photoOf(p) ? `<button class="named" data-photo>${esc(p.name)}</button>` : `<b>${esc(p.name)}</b>`;
+const bindPhotos = (el, p) => el.querySelectorAll("[data-photo]").forEach(b => { b.onclick = () => showPhoto(p); });
+const given = x => ({ name: drug(x), dose: x.dose || medOf(x).products.find(p => p.name === drug(x))?.dose || "" });   // dose notée -> sa fiche
 function showPhoto(p) { $("photoTitle").textContent = p.name + (p.dose ? " · " + t(p.dose) : ""); $("photoImg").src = photoOf(p); $("photoImg").alt = p.name; $("photo").showModal(); }
-const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
+const drug = x => /^ponstant$/i.test(x.prod ?? "") ? "Ponstan" : x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
 // Durée lisible : « 1 h 10 », « 25 min ».
 const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
 
@@ -264,18 +268,19 @@ function render() {
     c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}${nth}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}${nth}</div></div>`}
-      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
+      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: photoName(given(p.last)), h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       <div class="nextT">${t(p.ready ? "Prochaines prises, si donné maintenant" : "Prochaines prises")}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })} <span class="per">${t("/ 24 h")}</span>${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     if (box) c.querySelector(".stop").onclick = () => setStop(m);
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m, p.n > m.max ? null : p.next); });
+    if (p.last) bindPhotos(c.querySelector(".medInfo"), given(p.last));
     if (nth) c.querySelector(".nth").onclick = () => explain(m, p.next);
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
-      r.innerHTML = `${photoOf(prod) ? `<button class="box" aria-label="${esc(t("Voir la photo : {m}", { m: prod.name }))}"><img src="${photoOf(prod)}" alt=""></button>` : ""}<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
-      if (photoOf(prod)) r.querySelector(".box").onclick = () => showPhoto(prod);
+      r.innerHTML = `${photoBox(prod)}<div class="grow">${photoName(prod)}${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
+      bindPhotos(r, prod);
       r.querySelector(".take").onclick = () => {
         if (performance.now() - movedAt < 1200) return;
         const q = plan(m, Date.now());
@@ -290,9 +295,9 @@ function render() {
   $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("wipe").hidden = !!lock; $("medLock").textContent = lock && t(lock);
   for (const m of S.meds) {
     const r = document.createElement("div"); r.className = "sheet";
-    r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div>${esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div>`).join("")}
+    r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div class="sheetProd">${photoBox(p)}<div>${photoOf(p) ? photoName(p) : esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div></div>`).join("")}
       <div class="sub">${t("Au moins {e} h entre deux doses, {max} par 24 h au plus", { e: dec(String(m.every)), max: m.max })}</div></div><button class="text edit" aria-label="${t("Modifier {m}", { m: esc(t(m.name)) })}">${t("Modifier")}</button>`;
-    r.querySelector("button").hidden = !!lock; r.querySelector("button").onclick = () => editMed(m); $("medList").append(r);
+    r.querySelector(".edit").hidden = !!lock; r.querySelector(".edit").onclick = () => editMed(m); r.querySelectorAll(".sheetProd").forEach((d, i) => bindPhotos(d, m.products[i])); $("medList").append(r);
   }
 
   const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
