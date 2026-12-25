@@ -48,11 +48,16 @@
   // Texte du dernier changement ; « last » (français) reste lu et écrit pour un téléphone pas encore à jour.
   function lastText(p) { try { if (p.ev?.last === p.last) return describe(p.ev); } catch {} return p.last; }
   const me = more => ({ k: "presence", name: S.me || user.email, email: user.email, ...more });
-  // Les 5 dernières connexions : une nouvelle ligne si l'app n'était plus ouverte depuis 10 minutes.
-  let visited = 0;
+  // Les 5 dernières connexions : une nouvelle ligne si l'app n'était plus ouverte ici depuis 10 minutes.
+  // Le téléphone retient lui-même l'ouverture, et l'envoie dès que le réseau est là : elle ne peut plus être ratée.
+  const VU = "suivi-medicaments-vu"; let vu = {}; try { vu = JSON.parse(localStorage.getItem(VU)) ?? {}; } catch {}
+  const keepVu = () => localStorage.setItem(VU, JSON.stringify(vu));
+  function noteOpen() { const now = Date.now(); if (now - (vu.last ?? 0) > 600000) vu.open = now; vu.last = now; keepVu(); }
   function visit() {
-    const now = Date.now(), mine = people.find(p => p.uid === user.uid), prev = mine?.hist ?? [], away = now - Math.max(visited, mine?.seen ?? 0) > 600000;
-    visited = now; return !prev.length || mine.out || away ? { hist: [now, ...prev].slice(0, 5) } : {};
+    const mine = people.find(p => p.uid === user.uid), prev = mine?.hist ?? [];
+    if (!vu.open && (!prev.length || mine?.out)) vu.open = Date.now();
+    if (vu.open && prev.includes(vu.open)) { delete vu.open; keepVu(); }
+    return vu.open ? { hist: [vu.open, ...prev].slice(0, 5) } : {};
   }
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow(), ...(on && visit()) }), { merge: true }).catch(e => console.warn("présence", e.code)); };
   // Une couleur par personne, la même sur tous les téléphones. Chacun choisit la sienne ; sinon, la première libre.
@@ -109,8 +114,8 @@
     b.set(col.doc(PRES + mine.uid), { c }, { merge: true }); if (other) b.set(col.doc(PRES + other.uid), { c: mine.color }, { merge: true });
     b.commit().catch(fail);
   };
-  setInterval(() => { if (document.visibilityState === "visible") { beat(true); drawPeople(); } }, 60000);
-  document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
+  setInterval(() => { if (document.visibilityState === "visible") { noteOpen(); beat(true); drawPeople(); } }, 60000);
+  document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; noteOpen(); beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
   function when(ms, exact) { const n = Date.now(), d = dayName(ms); return !exact && n - ms < 60000 ? t("à l'instant") : t(d === dayName(n) ? "aujourd'hui à {h}" : d === dayName(n - DAY) ? "hier à {h}" : "le {j} à {h}", { h: clock(ms), j: shortDay(ms).toLowerCase() }); }
   // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
   const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
@@ -185,7 +190,7 @@
     draw();
   }
   function connect(u) {
-    stop?.(); stop = null; ready = live = false; sent = new Map(); people = []; visited = 0; user = u; loading = false; error = "";
+    stop?.(); stop = null; ready = live = false; sent = new Map(); people = []; user = u; loading = false; error = "";
     if (u) {
       S.me = (u.displayName || u.email || "").split(/[ @]/)[0];
       stop = col.onSnapshot({ includeMetadataChanges: true }, receive, e => { ready = live = false; stop = null; fail(e); });
@@ -216,7 +221,8 @@
     await firebase.auth().signOut();
   };
   window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like };
-  window.addEventListener("online", draw); window.addEventListener("offline", draw);
+  if (document.visibilityState === "visible") noteOpen();
+  window.addEventListener("online", () => { draw(); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;
   // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
   if (!("fSet" in foldState) && !S.linked) $("fSet").open = true; draw();
