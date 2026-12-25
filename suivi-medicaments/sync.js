@@ -56,7 +56,8 @@
   }
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow(), ...(on && visit()) }), { merge: true }).catch(e => console.warn("présence", e.code)); };
   // Une couleur par personne, la même sur tous les téléphones. Chacun choisit la sienne ; sinon, la première libre.
-  const COLORS = ["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo"];
+  // Ordre d'attribution : les huit premières d'abord, comme avant.
+  const COLORS = [...new Set(["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo", ...Object.keys(PALETTE)])];
   const FACES = "👨 👩 👴 👵 🧔 👱‍♀️ 👧 👦 👶 🧑‍🍳 🦸 🧙 😀 😄 😂 😊 😍 😎 😴 🤗 🤓 🥳 😇 😜 🐻 🐱 🐶 🦊 🐼 🦁 🐰 🦉 🐯 🐨 🐸 🐵 🐘 🐢 🦄 🐝 🦋 🐬 🌸 🌻 🌹 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❤️ 💙 💜 🍓 🍉 🥭 🍕 🍜 ☕ ⚽ 🎸 🎨 📚 🚗 🏍️ 🚲 ✈️ ⛰️ 🏠 🎁 👑".split(" ");
   function colorPeople() {
     const used = new Set(), map = {};
@@ -64,17 +65,35 @@
       p.color = COLORS.includes(p.c) && !used.has(p.c) ? p.c : COLORS.find(c => !used.has(c)) ?? "";
       used.add(p.color); if (p.color) map[p.name] = p.color;
     }
-    const icons = Object.fromEntries(people.filter(p => p.face).map(p => [p.name, p.face]));
-    if (people.length && JSON.stringify([map, icons]) !== JSON.stringify([S.colors ?? {}, S.icons ?? {}])) { S.colors = map; S.icons = icons; return true; }
+    // Les lignes gardent le nom du compte ; on affiche à la place le nom choisi, donc les anciennes lignes suivent.
+    const icons = Object.fromEntries(people.filter(p => p.face).map(p => [p.name, p.face])), names = Object.fromEntries(people.filter(p => p.nick).map(p => [p.name, p.nick])), likes = {};
+    for (const p of [...people].sort((a, b) => a.uid < b.uid ? -1 : 1)) for (const id of Object.keys(p.likes).sort()) (likes[id] ??= []).push([p.name, p.likes[id]]);
+    if (people.length && JSON.stringify([map, icons, names, likes]) !== JSON.stringify([S.colors ?? {}, S.icons ?? {}, S.names ?? {}, S.likes ?? {}])) { Object.assign(S, { colors: map, icons, names, likes }); return true; }
   }
   function claimColor() {
     const mine = people.find(p => p.uid === user.uid); if (mine?.c) return;
     const c = COLORS.find(c => !people.some(p => p.uid !== user.uid && p.color === c));
     if (c) col.doc(PRES + user.uid).set(me({ c }), { merge: true }).catch(() => {});
   }
+  // Une réaction par personne et par ligne, rangée dans la fiche de la personne : elle ne touche jamais aux prises.
+  const myLike = id => people.find(p => p.uid === user?.uid)?.likes[id] ?? "";
+  function like(id, r) {
+    if (!navigator.onLine) return toast(t("Il faut internet pour réagir"));
+    const gone = firebase.firestore.FieldValue.delete(), mine = people.find(p => p.uid === user.uid), have = new Set([...S.takes, ...S.temps].map(x => x.id)), out = { [id]: r || gone };
+    for (const old of Object.keys(mine?.likes ?? {})) if (!have.has(old)) out[old] = gone;   // ménage des lignes supprimées
+    col.doc(PRES + user.uid).set({ r: out }, { merge: true }).catch(fail);
+  }
+  $("sharePeople").addEventListener("submit", e => {
+    e.preventDefault(); const nick = $("myName").value.trim().replace(/\s+/g, " "), low = nick.toLowerCase();
+    if (!navigator.onLine) return toast(t("Il faut internet pour changer de nom"));
+    if (nick && people.some(p => p.uid !== user.uid && [p.nick, p.name].some(n => n.toLowerCase() === low))) return alert(t("Ce nom est déjà pris par quelqu'un d'autre."));
+    $("myName").blur(); col.doc(PRES + user.uid).set({ nick }, { merge: true }).then(() => toast(t("Nom enregistré")), fail);
+  });
+  $("sharePeople").addEventListener("focusout", e => { if (e.target.id === "myName") setTimeout(drawPeople, 300); });
   // Choisir une couleur déjà prise fait un échange avec la personne qui l'a.
   let tuning = false;   // mes réglages (couleur, émoticône) : fermés de base, un toucher sur ma fiche les ouvre
   $("sharePeople").onclick = e => {
+    if (!e.target.closest(".nameForm")) $("myName")?.blur();
     if (e.target.closest(".mine") && !e.target.closest(".picks")) { tuning = !tuning; drawPeople(); $("sharePeople").querySelector(".tune")?.focus({ preventScroll: true }); return; }
     const face = e.target.closest("[data-f]")?.dataset.f;
     if (face && user) {   // toucher la même l'enlève
@@ -86,7 +105,7 @@
     if (!c || !mine || c === mine.color) return;
     if (!navigator.onLine) return toast(t("Il faut internet pour changer les couleurs"));
     const other = people.find(p => p !== mine && p.color === c), b = firebase.firestore().batch();
-    if (other && !confirm(t("C'est la couleur de {p}. Échanger vos couleurs ?", { p: other.name }))) return;
+    if (other && !confirm(t("C'est la couleur de {p}. Échanger vos couleurs ?", { p: other.nick || other.name }))) return;
     b.set(col.doc(PRES + mine.uid), { c }, { merge: true }); if (other) b.set(col.doc(PRES + other.uid), { c: mine.color }, { merge: true });
     b.commit().catch(fail);
   };
@@ -96,18 +115,19 @@
   // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
   const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
   $("shareMine").onclick = () => {
-    const n = unnamed().length; if (!n || !confirm(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: S.me, n }))) return;
+    const n = unnamed().length; if (!n || !confirm(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: nameOf(S.me), n }))) return;
     unnamed().forEach(x => { x.by = S.me; }); save(); toast(t("C'est à ton nom"));
   };
   function drawPeople() {
+    if (document.activeElement?.id === "myName") return;   // on est en train d'écrire
     const free = user && ready ? unnamed().length : 0;
     $("shareMine").hidden = !free; $("shareMine").textContent = tn(free, "La ligne sans nom est à moi", "Les {n} lignes sans nom sont à moi");
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
-      return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
+      return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.nick || p.name)}</b>${mine ? " " + t("(toi)") : ""}
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
-        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><div class="sub">${t("Ma couleur")}</div><div class="swatches">${COLORS.map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
+        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><form class="nameForm"><label>${t("Mon nom")}<input id="myName" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(p.nick || p.name)}"></label><button class="btn main">${t("Enregistrer")}</button></form><div class="sub" style="margin-bottom:10px">${t("Compte : {e}", { e: esc(p.email) })}</div><div class="sub">${t("Ma couleur")}</div><div class="swatches">${Object.keys(PALETTE).map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
     }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
   }
 
@@ -130,7 +150,7 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = colorPeople();
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
@@ -156,7 +176,7 @@
     if (start) { beat(); claimColor(); }
     if (news.length) {
       const others = people.filter(p => p.uid !== user?.uid), ev = toEvent(news, before), added = ev.act === "a noté {q}" && JSON.parse(ev.x).by, name = added || (others.length === 1 && others[0].name);
-      toast(ev.x && name ? name + " " + describe(ev) : tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues"));
+      toast(ev.x && name ? nameOf(name) + " " + describe(ev) : tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues"));
     }
   }
   function fail(e) {
@@ -195,7 +215,7 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id) };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like };
   window.addEventListener("online", draw); window.addEventListener("offline", draw);
   card.hidden = false;
   // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
