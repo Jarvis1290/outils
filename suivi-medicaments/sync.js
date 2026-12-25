@@ -57,13 +57,15 @@
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow(), ...(on && visit()) }), { merge: true }).catch(e => console.warn("présence", e.code)); };
   // Une couleur par personne, la même sur tous les téléphones. Chacun choisit la sienne ; sinon, la première libre.
   const COLORS = ["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo"];
+  const FACES = ["👨", "👩", "👴", "👵", "🧔", "👱‍♀️", "👧", "👶", "🐻", "🐱", "🐶", "🦊", "🐼", "🦁", "🐰", "🦉", "🌸", "🌻", "⭐", "❤️", "🌈", "🍀", "⚽", "🚗"];
   function colorPeople() {
     const used = new Set(), map = {};
     for (const p of [...people].sort((a, b) => !!b.c - !!a.c || (a.uid < b.uid ? -1 : 1))) {
       p.color = COLORS.includes(p.c) && !used.has(p.c) ? p.c : COLORS.find(c => !used.has(c)) ?? "";
       used.add(p.color); if (p.color) map[p.name] = p.color;
     }
-    if (people.length && JSON.stringify(map) !== JSON.stringify(S.colors ?? {})) { S.colors = map; return true; }
+    const icons = Object.fromEntries(people.filter(p => p.face).map(p => [p.name, p.face]));
+    if (people.length && JSON.stringify([map, icons]) !== JSON.stringify([S.colors ?? {}, S.icons ?? {}])) { S.colors = map; S.icons = icons; return true; }
   }
   function claimColor() {
     const mine = people.find(p => p.uid === user.uid); if (mine?.c) return;
@@ -72,6 +74,12 @@
   }
   // Choisir une couleur déjà prise fait un échange avec la personne qui l'a.
   $("sharePeople").onclick = e => {
+    const face = e.target.closest("[data-f]")?.dataset.f;
+    if (face && user) {   // toucher la même l'enlève
+      if (!navigator.onLine) return toast(t("Il faut internet pour changer l'émoticône"));
+      const cur = people.find(p => p.uid === user.uid)?.face;
+      return void col.doc(PRES + user.uid).set({ e: cur === face ? "" : face }, { merge: true }).catch(fail);
+    }
     const c = e.target.closest("[data-c]")?.dataset.c, mine = people.find(p => p.uid === user?.uid);
     if (!c || !mine || c === mine.color) return;
     if (!navigator.onLine) return toast(t("Il faut internet pour changer les couleurs"));
@@ -95,9 +103,9 @@
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
-      return `<div class="person ${p.color ? "own " + p.color : ""}"><span class="live ${on ? "on" : ""}"></span><div class="grow"><b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
+      return `<div class="person ${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
-        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}${mine ? `<div class="sub" style="margin-top:8px">${t("Ma couleur")}</div><div class="swatches">${COLORS.map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div>` : ""}</div></div>`;
+        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<div class="picks"><div class="sub">${t("Ma couleur")}</div><div class="swatches">${COLORS.map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
     }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
   }
 
@@ -120,7 +128,7 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = colorPeople();
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
