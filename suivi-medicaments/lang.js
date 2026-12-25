@@ -43,7 +43,7 @@ const TH = {
   "Dose possible": "ให้ยาได้",
   "depuis {d}": "ถึงเวลามาแล้ว {d}",
   "dans {d}": "อีก {d}",
-  "{m} min": "{m} นาที", "{h} h {m}": "{h} ชม. {m} นาที", "{h} h": "{h} ชม.", "{n} j": "{n} วัน",
+  "{m} min": "{m} นาที", "{h} h {m} min": "{h} ชม. {m} นาที", "{h} h": "{h} ชม.", "{n} j": "{n} วัน",
   "aujourd'hui": "วันนี้",
   "Dernière dose : {p} à {h}": "ให้ยาล่าสุด: {p} เวลา {h}",
   "Aucune dose depuis 24 h": "ไม่ได้ให้ยาใน 24 ชม. ที่ผ่านมา",
@@ -126,6 +126,10 @@ const TH = {
   // Partage
   "Connecte-toi pour voir les mêmes prises et températures sur tous les téléphones.": "เข้าสู่ระบบเพื่อให้โทรศัพท์ทุกเครื่องเห็นข้อมูลเดียวกัน",
   "Dernières connexions": "การเข้าใช้ล่าสุด",
+  "Attention surdose": "ระวัง ยาเกินขนาด",
+  "maximum": "ครบจำนวนสูงสุด",
+  "{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).": "บันทึกไว้ {n} ครั้งใน 24 ชั่วโมง สูงสุด {max} ครั้ง\nตรวจสอบประวัติ ถ้าให้ยาไปจริง โทร Tox Info Suisse ที่หมายเลข 145 (ตลอด 24 ชั่วโมง)",
+  "et {n} de plus": "และอีก {n} ครั้ง",
   "Mon nom": "ชื่อของฉัน",
   "Compte : {e}": "บัญชี: {e}",
   "Nom enregistré": "บันทึกชื่อแล้ว",
@@ -172,18 +176,18 @@ const TH = {
 // Mode d'emploi : [titre, lignes]
 const GUIDE = {
   fr: [
-    ["💊 Noter une dose", ["Juste après avoir donné le médicament, touche « Donné » à côté de son nom.", "<b>Vert, « Maintenant »</b> : une dose est possible.", "<b>Orange</b> : il faut attendre. L'heure de la prochaine dose est écrite en grand.", "<b>« Trop tôt »</b> : l'heure n'est pas arrivée. L'app te demande de confirmer avant de noter.", "Ponstan et Algifor comptent ensemble : après l'un, il faut aussi attendre pour l'autre.", "Dose donnée plus tôt ? Touche « Noter une dose à une autre heure »."]],
+    ["💊 Noter une dose", ["Juste après avoir donné le médicament, touche « Donné » à côté de son nom.", "<b>Vert, « Maintenant »</b> : une dose est possible.", "<b>Orange</b> : il faut attendre. L'heure de la prochaine dose est écrite en grand.", "<b>« Trop tôt »</b> : l'heure n'est pas arrivée. L'app te demande de confirmer avant de noter.", "<b>⚠️ maximum</b> : toutes les doses permises en 24 h sont données. <b>⚠️ Attention surdose</b>, en rouge : il y en a trop. Touche l'icône pour savoir quoi faire.", "Ponstan et Algifor comptent ensemble : après l'un, il faut aussi attendre pour l'autre.", "Dose donnée plus tôt ? Touche « Noter une dose à une autre heure »."]],
     ["🌡️ Noter une température", ["Touche le degré, puis le dixième : c'est noté tout de suite.", "Erreur ? La flèche à côté de la dernière mesure l'annule.", "Moins de 37 °C, ou mesurée plus tôt : touche « Autre heure »."]],
-    ["📈 Graphique", ["Fais tourner la roulette pour choisir la durée, de 30 minutes à tout l'historique.", "💊 et 🧯 montrent les doses données. « ×3 » veut dire trois doses rapprochées.", "« Moyennes » affiche ou cache les moyennes et la tendance."]],
+    ["📈 Graphique", ["Fais tourner la roulette pour choisir la durée, de 30 minutes à tout l'historique.", "💊 et 🧯 montrent les doses données. « ×3 » veut dire trois doses rapprochées. Touche-les pour voir le nom du médicament.", "« Moyennes » affiche ou cache les moyennes et la tendance."]],
     ["📖 Historique", ["Le crayon corrige une ligne, la poubelle la supprime.", "Le cœur sert à réagir, par exemple pour dire « vu ». Ça ne change rien aux doses."]],
     ["👨‍👩‍👧 Partage", ["Il est dans « Paramètres ». Touche ta fiche pour changer ton nom, ta couleur et ton émoticône.", "Ce que tu notes ou effaces change sur tous les téléphones.", "L'app n'envoie pas de notification : ouvre-la et regarde « Dernier ajout », tout en haut."]],
     ["⚙️ Fiches et sauvegarde", ["Les fiches, dans « Paramètres », contiennent les noms, les doses et les heures à respecter.", "« Sauvegarder » crée un fichier à garder. « Restaurer » le remet dans l'app.", "« Exporter en CSV » crée un tableau pour le médecin."]],
     ["⚠️ Important", ["L'app aide à se souvenir. Elle ne remplace ni la notice, ni un médecin.", "Fais vérifier les doses et les heures des fiches par le pédiatre ou le pharmacien."]],
   ],
   th: [
-    ["💊 บันทึกการให้ยา", ["หลังให้ยาแล้ว แตะ “ให้ยาแล้ว” ข้างชื่อยาทันที", "<b>สีเขียว “ตอนนี้”</b>: ให้ยาได้", "<b>สีส้ม</b>: ต้องรอก่อน เวลาให้ยาครั้งต่อไปแสดงเป็นตัวใหญ่", "<b>“ยังไม่ถึงเวลา”</b>: ยังให้ยาไม่ได้ แอปจะถามให้ยืนยันก่อนบันทึก", "Ponstan และ Algifor นับรวมกัน: ให้อย่างใดอย่างหนึ่งแล้ว ต้องรอก่อนให้อีกอย่างด้วย", "ให้ยาไปก่อนหน้านี้แล้ว? แตะ “บันทึกยาที่ให้เวลาอื่น”"]],
+    ["💊 บันทึกการให้ยา", ["หลังให้ยาแล้ว แตะ “ให้ยาแล้ว” ข้างชื่อยาทันที", "<b>สีเขียว “ตอนนี้”</b>: ให้ยาได้", "<b>สีส้ม</b>: ต้องรอก่อน เวลาให้ยาครั้งต่อไปแสดงเป็นตัวใหญ่", "<b>“ยังไม่ถึงเวลา”</b>: ยังให้ยาไม่ได้ แอปจะถามให้ยืนยันก่อนบันทึก", "<b>⚠️ ครบจำนวนสูงสุด</b>: ให้ยาครบจำนวนที่กำหนดใน 24 ชั่วโมงแล้ว <b>⚠️ ระวัง ยาเกินขนาด</b> (สีแดง): ให้ยามากเกินไป แตะเพื่อดูว่าต้องทำอย่างไร", "Ponstan และ Algifor นับรวมกัน: ให้อย่างใดอย่างหนึ่งแล้ว ต้องรอก่อนให้อีกอย่างด้วย", "ให้ยาไปก่อนหน้านี้แล้ว? แตะ “บันทึกยาที่ให้เวลาอื่น”"]],
     ["🌡️ บันทึกอุณหภูมิ", ["แตะองศา แล้วแตะทศนิยม แอปจะบันทึกทันที", "กดผิด? แตะลูกศรข้างค่าล่าสุดเพื่อยกเลิก", "ต่ำกว่า 37 °C หรือวัดไว้ก่อนหน้านี้: แตะ “เวลาอื่น”"]],
-    ["📈 กราฟ", ["หมุนวงล้อเพื่อเลือกช่วงเวลา ตั้งแต่ 30 นาทีจนถึงทั้งหมด", "💊 และ 🧯 แสดงยาที่ให้ไป “×3” หมายถึงให้ยา 3 ครั้งในเวลาใกล้กัน", "“ค่าเฉลี่ย” ใช้แสดงหรือซ่อนค่าเฉลี่ยและแนวโน้ม"]],
+    ["📈 กราฟ", ["หมุนวงล้อเพื่อเลือกช่วงเวลา ตั้งแต่ 30 นาทีจนถึงทั้งหมด", "💊 และ 🧯 แสดงยาที่ให้ไป “×3” หมายถึงให้ยา 3 ครั้งในเวลาใกล้กัน แตะไอคอนเพื่อดูชื่อยา", "“ค่าเฉลี่ย” ใช้แสดงหรือซ่อนค่าเฉลี่ยและแนวโน้ม"]],
     ["📖 ประวัติ", ["แตะดินสอเพื่อแก้ไข แตะถังขยะเพื่อลบ", "แตะหัวใจเพื่อกดรีแอ็กชัน เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]],
     ["👨‍👩‍👧 แชร์ข้อมูล", ["อยู่ใน “ตั้งค่า” แตะการ์ดของคุณเพื่อเปลี่ยนชื่อ สี และอีโมจิ", "สิ่งที่คุณบันทึกหรือลบ จะเปลี่ยนในโทรศัพท์ทุกเครื่อง", "แอปไม่ส่งการแจ้งเตือน: เปิดแอปแล้วดู “บันทึกล่าสุด” ด้านบน"]],
     ["⚙️ ข้อมูลยาและการสำรองข้อมูล", ["ข้อมูลยาอยู่ใน “ตั้งค่า” มีชื่อยา ขนาดยา และระยะเวลาที่ต้องเว้น", "“สำรองข้อมูล” จะสร้างไฟล์เก็บไว้ “กู้คืนข้อมูล” จะนำไฟล์กลับเข้าแอป", "“ส่งออกเป็น CSV” จะสร้างตารางสำหรับให้หมอดู"]],
