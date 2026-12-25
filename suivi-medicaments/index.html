@@ -136,6 +136,14 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
     <div id="hist" class="days"></div>
   </section>
 
+  <section class="card" id="shareCard" hidden>
+    <h2 style="margin-bottom:4px">Partage</h2>
+    <p id="shareState" style="margin:0" aria-live="polite"></p>
+    <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
+    <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
+    <button class="btn" id="shareOut" style="margin-top:12px" hidden>Se déconnecter</button>
+  </section>
+
   <section class="card">
     <h2 style="margin-bottom:12px">Sauvegarde</h2>
     <div class="pair">
@@ -205,13 +213,20 @@ const shortDay = ms => { const t = new Date(ms).toLocaleDateString("fr-CH", { we
 const isoLocal = ms => { const d = new Date(ms); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + "T" + two(d.getHours()) + ":" + two(d.getMinutes()); };
 
 // ---- Données : tout est gardé (pas d'effacement automatique) ----
-let S = load();
+// Identifiants uniques entre téléphones. Les anciens numéros (1, 2, 3…) deviennent « médicament-heure », pareils partout.
+const newId = () => crypto.randomUUID();
+function fixIds(s) {
+  const seen = new Set();
+  for (const x of [...s.takes, ...s.temps]) { if (typeof x.id !== "string") x.id = (x.med ?? "t" + x.v) + "-" + x.at; if (seen.has(x.id)) x.id = newId(); seen.add(x.id); }
+  return s;
+}
 function load() {
   const fresh = () => structuredClone(DEFAULT_MEDS);
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return { temps: [], n: 1, lastBackup: 0, ...s, meds: Array.isArray(s.meds) && s.meds.length ? s.meds : fresh() }; } catch {}
-  return { takes: [], temps: [], n: 1, lastBackup: 0, meds: fresh() };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return fixIds({ temps: [], lastBackup: 0, ...s, meds: Array.isArray(s.meds) && s.meds.length ? s.meds : fresh() }); } catch {}
+  return { takes: [], temps: [], lastBackup: 0, meds: fresh() };
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(S)); render(); }
+let S = load();
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); render(); window.Sync?.push(); }
 if (navigator.storage?.persist) navigator.storage.persist();
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -240,7 +255,7 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 
 function addTake(med, at) {
   if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast("Déjà noté");
-  const m = S.meds.find(o => o.id === med); S.takes.push({ id: S.n++, med, at, dose: m.dose || undefined }); save();
+  const m = S.meds.find(o => o.id === med); S.takes.push({ id: newId(), med, at, dose: m.dose || undefined, by: S.me }); save();
   toast(m.name + " noté à " + clock(at));
 }
 function askTime(title, init) { return ask(title, init).then(r => r && r.at); }
@@ -261,11 +276,12 @@ function ask(title, init, v) {
 }
 function addTemp(v, at) {
   if (S.temps.some(x => x.v === v && Math.abs(x.at - at) < 60000)) return toast("Déjà noté");
-  S.temps.push({ id: S.n++, at, v }); save();
+  S.temps.push({ id: newId(), at, v, by: S.me }); save();
   toast(fmt(v) + " °C noté" + (Date.now() - at > 120000 ? " (" + clock(at) + ")" : ""));
 }
 
 // ---- Affichage ----
+const by = x => x.by ? ` <span class="sub">par ${esc(x.by)}</span>` : "";
 let win = null, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
@@ -333,12 +349,12 @@ function render() {
     for (const x of list) {
     const m = S.meds.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
     it.innerHTML = x.kind === "take"
-      ? `<span class="dot" style="background:${m.color}"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}</span>`
-      : `<span class="dot" style="background:${heat(x.v)}"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C</span>`;
+      ? `<span class="dot" style="background:${m.color}"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}${by(x)}</span>`
+      : `<span class="dot" style="background:${heat(x.v)}"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C${by(x)}</span>`;
     const e = document.createElement("button"); e.className = "icon"; e.innerHTML = ICON.edit; e.setAttribute("aria-label", "Modifier");
     e.onclick = async () => {
-      if (x.kind === "take") { const at = await askTime("Changer l'heure", x.at); if (at) { S.takes.find(o => o.id === x.id).at = at; save(); } return; }
-      const r = await ask("Modifier la mesure", x.at, x.v); if (!r) return; const o = S.temps.find(o => o.id === x.id); o.at = r.at; o.v = r.v; save();
+      if (x.kind === "take") { const at = await askTime("Changer l'heure", x.at); const o = S.takes.find(o => o.id === x.id); if (at && o) { o.at = at; save(); } return; }
+      const r = await ask("Modifier la mesure", x.at, x.v); if (!r) return; const o = S.temps.find(o => o.id === x.id); if (!o) return; o.at = r.at; o.v = r.v; save();
     };
     const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", "Supprimer");
     del.onclick = () => { if (!confirm("Supprimer cette ligne (" + clock(x.at) + ") ?")) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
@@ -348,7 +364,7 @@ function render() {
 
   // Rappel de sauvegarde
   const count = S.takes.length + S.temps.length, ago = S.lastBackup ? Math.floor((now - S.lastBackup) / DAY) : null;
-  $("saveInfo").innerHTML = `${count} entrée${count > 1 ? "s" : ""} gardée${count > 1 ? "s" : ""} sur ce téléphone. ` +
+  $("saveInfo").innerHTML = `${count} entrée${count > 1 ? "s" : ""} gardée${count > 1 ? "s" : ""} ${window.Sync?.on() ? "sur ce téléphone et dans le partage" : "sur ce téléphone"}. ` +
     (ago === null ? (count ? `<span class="warn">Jamais sauvegardé.</span>` : "") : ago >= 3 ? `<span class="warn">Dernière sauvegarde il y a ${ago} jours.</span>` : `Dernière sauvegarde : ${ago === 0 ? "aujourd'hui" : "il y a " + ago + " j"}.`) +
     ` « Sauvegarder » crée un fichier à garder dans Drive, par mail, etc.`;
 }
@@ -430,7 +446,7 @@ async function giveFile(name, text, type) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
 }
 $("export").onclick = async () => {
-  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), meds: S.meds, takes: S.takes, temps: S.temps, n: S.n }, null, 1);
+  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), meds: S.meds, takes: S.takes, temps: S.temps }, null, 1);
   if (await giveFile("medicaments_" + stamp() + ".json", data, "application/json")) { S.lastBackup = Date.now(); save(); toast("Sauvegarde créée"); }
 };
 $("csv").onclick = () => {
@@ -451,15 +467,15 @@ $("file").onchange = async e => {
     }
     const key = x => (x.med ?? "t" + x.v) + "@" + Math.round(x.at / 60000);
     const have = new Set([...S.takes, ...S.temps].map(key)); let added = 0;
-    for (const x of d.takes) if (S.meds.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: S.n++, med: x.med, at: +x.at, dose: x.dose ? String(x.dose) : undefined }); added++; }
-    for (const x of d.temps ?? []) if (x.v >= 35 && x.v <= 43 && !have.has(key(x))) { S.temps.push({ id: S.n++, at: +x.at, v: +x.v }); added++; }
+    for (const x of d.takes) if (S.meds.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: newId(), med: x.med, at: +x.at, dose: x.dose ? String(x.dose) : undefined }); added++; }
+    for (const x of d.temps ?? []) if (x.v >= 35 && x.v <= 43 && !have.has(key(x))) { S.temps.push({ id: newId(), at: +x.at, v: +x.v }); added++; }
     save(); toast(added + " entrée" + (added > 1 ? "s" : "") + " restaurée" + (added > 1 ? "s" : ""));
   } catch { alert("Ce fichier n'est pas une sauvegarde de cette app."); }
 };
 $("wipe").onclick = () => {
-  if (!confirm("Effacer tout l'historique de ce téléphone ?\nPensez à sauvegarder avant.")) return;
+  if (!confirm((window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?") + "\nPense à sauvegarder avant.")) return;
   if (!confirm("Vraiment tout effacer ?")) return;
-  S = { takes: [], temps: [], n: 1, lastBackup: 0, meds: S.meds }; save(); toast("Historique effacé, réglages des médicaments gardés");
+  S = { ...S, takes: [], temps: [], lastBackup: 0 }; save(); toast("Historique effacé, réglages des médicaments gardés");
 };
 function editMed(m) {
   const d = $("medDlg");
@@ -468,7 +484,7 @@ function editMed(m) {
     if (d.returnValue !== "ok") return;
     const name = $("mName").value.trim(), every = Math.round(parseFloat($("mEvery").value.replace(",", ".")) * 2) / 2, max = parseInt($("mMax").value, 10);
     if (!name || !(every > 0) || !(max >= 1)) return alert("Il faut un nom, un écart et un maximum valides.");
-    Object.assign(m, { name, dose: $("mDose").value.trim(), every, max }); save(); toast(name + " enregistré");
+    Object.assign(S.meds.find(o => o.id === m.id) ?? m, { name, dose: $("mDose").value.trim(), every, max }); save(); toast(name + " enregistré");
   };
   d.returnValue = ""; d.showModal();
 }
@@ -483,5 +499,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>
