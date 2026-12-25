@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "22", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "23", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -106,15 +106,17 @@ const inkOn = h => lum(h) > .19 ? "#141413" : "#fff";
 const paint = (b, v, step) => { b.style.background = `linear-gradient(90deg, ${heat(v)}, ${heat(v + step)})`; b.style.color = inkOn(heat(v + step / 2)); };
 
 // Une dose notée jusqu'à 15 minutes en avance compte déjà.
-// Même règle que le widget : au moins N h après la dernière prise, et pas plus de X prises sur 24 h glissantes.
+// Prochaine heure = dernière dose + l'écart. Si elle dépasse le maximum en 24 h, elle reste affichée avec un ⚠️ (dose tolérée) ;
+// au-delà de cette dose de plus, il faut attendre qu'une ancienne dose ait 24 h. « next » : la dose tolérée, avec l'heure conseillée.
 function plan(m, now) {
-  const list = S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now + SOON).sort((a, b) => a.at - b.at), last = list[list.length - 1];
-  const due = last ? Math.max(last.at + m.every * HOUR, list.length >= m.max ? list[list.length - m.max].at + DAY : 0) : 0;
-  return { last, due, n: list.length, ready: due <= now };
+  const list = S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now + SOON).sort((a, b) => a.at - b.at), last = list[list.length - 1], cap = m.max + tolerated(m);
+  const due = last ? Math.max(last.at + m.every * HOUR, list.length >= cap ? list[list.length - cap].at + DAY : 0) : 0;
+  const at = Math.max(due, now), before = list.filter(x => x.at > at - DAY), next = before.length >= m.max ? { at, before, ok: before[before.length - m.max].at + DAY, tol: before.length < cap } : null;
+  return { last, due, n: list.length, ready: due <= now, next, cap };
 }
 
 // Le médecin tolère une dose de plus en 24 h, jamais davantage : 5e dose de paracétamol, 4e d'anti-inflammatoire. Cela ne vaut que pour les règles « 6 h, 4 doses » et « 8 h, 3 doses » : si la fiche change, il n'y a plus de tolérance.
-// « Maintenant » et la prochaine heure restent calculés sur le maximum normal : la tolérance ne sert que dans « Ensuite », et elle est écrite.
+// La dose tolérée est toujours signalée par un ⚠️ avec son numéro.
 const tri = over => "⚠️".repeat(Math.min(4, Math.max(1, over)));   // un triangle de plus par dose en trop, 4 au plus
 const tolerated = m => (m.id === "d" && m.every >= 6 && m.max === 4) || (m.id === "m" && m.every >= 8 && m.max === 3) ? 1 : 0;
 // Les 4 doses suivantes, toujours espacées de l'écart. Si l'une ferait trop de doses en 24 h, « ok » dit à partir de quand elle serait possible.
@@ -130,7 +132,7 @@ function future(m, now) {
 }
 // Fenêtre d'explication, en phrases simples : les deux règles, avec les vraies doses de l'historique.
 function explain(m, f) {
-  const now = Date.now(), list = f ? f.before : S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now + SOON).sort((a, b) => a.at - b.at), n = list.length, max = m.max; if (n < max) return;
+  const now = Date.now(), list = f ? f.before : S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now + SOON).sort((a, b) => a.at - b.at), n = list.length, max = !f && list.length > m.max ? m.max + tolerated(m) : m.max; if (n < max) return;
   const day = ms => { const d = dayName(ms); return d === dayName(now) ? t("aujourd'hui") : d === dayName(now + DAY) ? t("demain") : d === dayName(now - DAY) ? t("hier") : new Date(ms).toLocaleDateString(locale(), { weekday: "long", day: "numeric" }); };
   const at = ms => `<b>${t("{j} à {h}", { j: day(ms), h: clock(ms) })}</b>`;
   // key : la dose qui doit avoir 24 h pour qu'une place se libère.
@@ -141,7 +143,7 @@ function explain(m, f) {
   if (f?.tol) $("whyTitle").textContent = t("{n}e dose en 24 h", { n: n + 1 });
   $("whyBody").innerHTML = f?.tol ? `<p class="res num">${emo(m)} ${t("Le mieux : attendre {q}", { q: at(res) })}</p>
     <p>${t("À {h}, les {e} heures d'attente sont bien passées. Mais il y a déjà {n} doses dans les 24 heures d'avant, et {max} est le maximum :", { h: clock(f.at), e, n, max })}</p>${rows}
-    <p class="warn">${slight(max + 1)}</p>` : (n > max && !f ? `<p class="warn">${tri(n - max)} ${n <= max + tolerated(m) ? slight(n) : t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n, max }).replace("\n", "<br>")}</p>` : "")
+    <p class="warn">${slight(max + 1)}</p>` : (n > m.max && !f ? `<p class="warn">${tri(n - m.max)} ${n <= m.max + tolerated(m) ? slight(n) : t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n, max: m.max }).replace("\n", "<br>")}</p>` : "")
     + `<p class="res num">${emo(m)} ${t("Pas avant {q}", { q: at(res) })}</p>` + (f
     ? `<p>${t("À {h}, les {e} heures d'attente sont bien passées. Mais il y a déjà {n} doses dans les 24 heures d'avant, et {max} est le maximum :", { h: clock(f.at), e, n, max })}</p>${rows}
       <p>${t("Il faut donc attendre que la dose de {h} ait 24 heures. Elle ne compte alors plus, et on peut en donner une nouvelle.", { h })}</p>`
@@ -242,7 +244,7 @@ function render() {
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
   const linked = window.Sync ? window.Sync.canStop() : true;
   for (const m of sortMeds(now)) {
-    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m); c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
+    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m), nth = p.next ? `<button class="nth">⚠️ ${t("{n}e dose", { n: p.next.before.length + 1 })}</button>` : ""; c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
     const hold = off ? onHold(m) : !admin(), word = t(hold ? "Stand-by" : "Arrêt"), locked = !linked || (off && !hold && !admin());
     const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(word + " : " + t(m.name))}"><i>${hold ? ICON.pause : ICON.checks}</i>${word}</button>`;
     if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
@@ -255,14 +257,15 @@ function render() {
     }
     const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
     c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
-      ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
-        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
+      ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}${nth}</div></div>`
+        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}${nth}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })}${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     if (box) c.querySelector(".stop").onclick = () => setStop(m);
-    c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m); });
+    c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m, p.n > m.max ? null : p.next); });
+    if (p.next) c.querySelector(".nth").onclick = () => explain(m, p.next);
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
