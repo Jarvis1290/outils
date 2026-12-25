@@ -154,6 +154,7 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
     <div id="sharePeople"></div>
     <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
     <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
+    <button class="btn main" id="shareMine" style="width:100%; margin-top:12px" hidden></button>
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px">
       <button class="btn" id="shareSwap" hidden>Échanger les couleurs</button>
       <button class="btn" id="shareOut" hidden>Se déconnecter</button>
@@ -171,6 +172,7 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
     <p class="note" id="saveInfo"></p>
     <input type="file" id="file" accept="application/json,.json" hidden>
   </section>
+  <footer class="sub" style="text-align:center">Version <span id="ver"></span></footer>
 </main>
 
 <dialog id="dlg">
@@ -205,6 +207,8 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
 <div id="toast"></div>
 
 <script>
+// Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
+const VERSION = "12 · 25 décembre 2026";
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
 const DEFAULT_MEDS = [
   { id: "d", name: "Dafalgan", dose: "", every: 6, max: 4, color: "var(--blue)" },
@@ -508,6 +512,7 @@ $("avgBtn").onclick = () => { S.hideAvg = !S.hideAvg; save(); };
 $("tback").onclick = async () => { const r = await ask("Température à une autre heure", Date.now(), 0); if (r) addTemp(r.v, r.at); };
 $("tundo").onclick = () => { const t = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (t && confirm("Annuler la mesure " + fmt(t.v) + " °C de " + clock(t.at) + " ?")) { S.temps = S.temps.filter(x => x.id !== t.id); save(); } };
 
+$("ver").textContent = VERSION;
 render();
 setInterval(render, 30000);
 let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
