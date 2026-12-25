@@ -1,5 +1,5 @@
 rules_version = '2';
-// À coller dans Firebase > Firestore > Règles, avec les deux vraies adresses en minuscules.
+// À coller dans Firebase > Firestore > Règles, avec les vraies adresses en minuscules (parents, grands-parents), séparées par des virgules.
 // Ne pas mettre les vraies adresses ici : ce dépôt est public.
 service cloud.firestore {
   match /databases/{database}/documents {
