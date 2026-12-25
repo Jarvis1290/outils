@@ -167,7 +167,7 @@ function toast(msg) { if (Date.now() - failedAt < 500) return; const t = $("toas
 const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(--soft)", products: [] };
 const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
 // Photo de la boîte, seulement si le nom ET le dosage de la fiche sont les siens. Pour en ajouter une : un fichier dans img/, une ligne ici et une dans sw.js.
-const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
+const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"], [/^dafalgan\b/i, /\b300 ?mg\b/i, "img/dafalgan.webp"], [/^algifor\b/i, /\d ?ml\b/i, "img/algifor.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
 function showPhoto(p) { $("photoTitle").textContent = p.name + (p.dose ? " · " + t(p.dose) : ""); $("photoImg").src = photoOf(p); $("photoImg").alt = p.name; $("photo").showModal(); }
 const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
 // Durée lisible : « 1 h 10 », « 25 min ».
