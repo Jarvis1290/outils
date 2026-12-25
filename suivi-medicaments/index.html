@@ -69,6 +69,8 @@ dialog input{width:100%; font:inherit; font-size:18px; padding:10px; border-radi
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
 .legend i.dash{width:16px; height:0; border-top:2px dashed var(--ink); opacity:.6; border-radius:0; vertical-align:3px;}
 .legend i.dot2{border-top-style:dotted; opacity:.9;}
+.toggle{flex:none; height:44px; padding:0 12px; border:var(--line); border-radius:var(--rs); background:var(--box); color:var(--ink); font-size:14px; font-weight:600;}
+.toggle[aria-pressed="true"]{background:var(--accent); color:var(--onAccent);}
 .trend{font-size:14px; margin:10px 0 0;}
 .eff{display:flex; align-items:center; gap:8px; font-size:14px; padding:6px 0; border-top:1px solid rgba(0,0,0,.08);}
 .eff .t{font-variant-numeric:tabular-nums;}
@@ -98,7 +100,10 @@ dialog input:not([type]){font-size:16px;}
   </section>
 
   <section class="card">
-    <h2 style="margin:0 0 8px">Température et prises de médicaments</h2>
+    <div class="row" style="margin-bottom:8px">
+      <h2 class="grow" style="margin:0">Température et prises de médicaments</h2>
+      <button class="toggle" id="avgBtn" aria-pressed="true">Moyennes</button>
+    </div>
     <div class="tabs" id="wins"></div>
     <div id="curve"></div>
   </section>
@@ -268,9 +273,10 @@ function render() {
   });
   const from = days === 0 ? Math.min(first, now - HOUR) : now - days * DAY;
   const shown = temps.filter(x => x.at >= from), shownT = takes.filter(x => x.at >= from);
-  const tr = trend(shown, shownT, from, now);
+  const showAvg = !S.hideAvg, tr = showAvg ? trend(shown, shownT, from, now) : { segs: [], fit: null };
+  $("avgBtn").setAttribute("aria-pressed", showAvg); $("avgBtn").textContent = showAvg ? "✓ Moyennes" : "Moyennes";
   $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">Pas encore de mesure ni de prise sur cette période</div>` : curveSvg(shown, shownT, from, now, tr) +
-    `<div class="legend">${S.meds.map(m => `<span><i style="background:${m.color}"></i>${esc(m.name)}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>Température</span><span><i class="dash"></i>Moyenne entre prises</span>${tr.fit ? `<span><i class="dash dot2"></i>Tendance</span>` : ""}</div>` + trendText(tr);
+    `<div class="legend">${S.meds.map(m => `<span><i style="background:${m.color}"></i>${esc(m.name)}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>Température</span>${showAvg ? `<span><i class="dash"></i>Moyenne entre prises</span>` : ""}${tr.fit ? `<span><i class="dash dot2"></i>Tendance</span>` : ""}</div>` + (showAvg ? trendText(tr) : "");
 
   // Historique
   $("filters").innerHTML = "";
@@ -439,6 +445,7 @@ function editMed(m) {
   };
   d.returnValue = ""; d.showModal();
 }
+$("avgBtn").onclick = () => { S.hideAvg = !S.hideAvg; save(); };
 $("tback").onclick = async () => { const r = await ask("Température à une autre heure", Date.now(), 0); if (r) addTemp(r.v, r.at); };
 $("tundo").onclick = () => { const t = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (t && confirm("Annuler la mesure " + fmt(t.v) + " °C de " + clock(t.at) + " ?")) { S.temps = S.temps.filter(x => x.id !== t.id); save(); } };
 
