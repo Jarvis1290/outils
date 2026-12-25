@@ -1,15 +1,31 @@
 rules_version = '2';
-// À coller dans Firebase > Firestore > Règles, avec les vraies adresses en minuscules (parents, grands-parents), séparées par des virgules.
+// À coller dans Firebase > Firestore > Règles, avec les vraies adresses en minuscules.
 // Ne pas mettre les vraies adresses ici : ce dépôt est public.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function connecte() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    // Celui qui gère : seul à modifier les fiches des médicaments et à remettre les sauvegardes.
+    function gerant() {
+      return connecte() && request.auth.token.email == 'adresse-1@gmail.com';
+    }
+    // Les autres : notent les doses et les températures. Séparer les adresses par des virgules.
     function membre() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['adresse-1@gmail.com', 'adresse-2@gmail.com'];
+      return gerant() || (connecte() && request.auth.token.email in ['adresse-2@gmail.com', 'adresse-3@gmail.com']);
     }
     match /foyer/principal/entrees/{id} {
-      allow read, write: if membre();
+      allow read: if membre();
+      allow write: if gerant() || (membre() && id != '_medicaments');
+    }
+    // Sauvegardes : tout le monde en crée, personne ne les change, seul le gérant les liste et les efface.
+    match /foyer/principal/sauvegardes/{jour} {
+      allow get, create: if membre();
+      allow list, delete: if gerant();
+    }
+    // Vide : sert seulement à l'app pour savoir si ce compte est le gérant.
+    match /foyer/principal/gerant/{x} {
+      allow get: if gerant();
     }
   }
 }

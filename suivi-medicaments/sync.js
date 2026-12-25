@@ -5,6 +5,18 @@
   if (!cfg) return;
   const card = $("shareCard"), MEDS_ID = "_medicaments";
   let user = null, col = null, stop = null, ready = false, live = false, error = "", loading = true, sent = new Map(), people = [];
+  // Qui gère les fiches ? C'est la règle Firestore qui le dit (firestore.rules), pas ce fichier : aucune adresse ici.
+  // owner : gère les fiches et les sauvegardes ; member : note seulement ; old : anciennes règles, pas encore de différence.
+  const ROLE = "suivi-medicaments-role"; let role = null; try { role = JSON.parse(localStorage.getItem(ROLE))?.role ?? null; } catch {}
+  async function findRole(u) {
+    const may = path => firebase.firestore().doc("foyer/principal/" + path).get({ source: "server" }).then(() => true, e => { if (e.code === "permission-denied") return false; throw e; });
+    try {
+      const r = await may("gerant/moi") ? "owner" : await may("sauvegardes/essai") ? "member" : "old"; if (user !== u) return;
+      const changed = r !== role; role = r; keep(ROLE, JSON.stringify({ uid: u.uid, role }));
+      if (changed) { render(); push(); } daily(); drawSaves(); if ($("fSave").open) listSaves();
+    } catch (e) { console.warn("rôle", e.code); }
+  }
+  const medLock = () => !S.linked || role === "owner" || role === "old" ? "" : role === "member" ? "Seule la personne qui gère l'app peut modifier les fiches." : "Il faut être connecté au partage pour modifier les fiches.";
   const fresh = new Set();   // lignes venues de l'autre téléphone, pas encore vues
 
   // ---- Conversion : une écriture stable pour pouvoir comparer ----
@@ -23,7 +35,7 @@
   }
   function pending() {      // id -> texte, ou null pour une suppression
     const known = new Map(Object.entries(S.known ?? {})), now = local(), out = new Map();
-    for (const [id, t] of now) if (known.get(id) !== t) out.set(id, t);
+    for (const [id, t] of now) if (known.get(id) !== t && (id !== MEDS_ID || role === "owner" || role === "old")) out.set(id, t);   // les fiches ne partent que du compte qui les gère
     for (const id of known.keys()) if (!now.has(id)) out.set(id, null);
     return out;
   }
@@ -51,7 +63,7 @@
   // Les 5 dernières connexions : une nouvelle ligne si l'app n'était plus ouverte ici depuis 10 minutes.
   // Le téléphone retient lui-même l'ouverture, et l'envoie dès que le réseau est là : elle ne peut plus être ratée.
   const VU = "suivi-medicaments-vu"; let vu = {}; try { vu = JSON.parse(localStorage.getItem(VU)) ?? {}; } catch {}
-  const keepVu = () => localStorage.setItem(VU, JSON.stringify(vu));
+  const keepVu = () => keep(VU, JSON.stringify(vu));
   function noteOpen() { const now = Date.now(); if (now - (vu.last ?? 0) > 600000) vu.open = now; vu.last = now; keepVu(); }
   function visit() {
     const mine = people.find(p => p.uid === user.uid), prev = mine?.hist ?? [];
@@ -114,14 +126,17 @@
     b.set(col.doc(PRES + mine.uid), { c }, { merge: true }); if (other) b.set(col.doc(PRES + other.uid), { c: mine.color }, { merge: true });
     b.commit().catch(fail);
   };
-  setInterval(() => { if (document.visibilityState === "visible") { noteOpen(); beat(true); drawPeople(); } }, 60000);
-  document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; noteOpen(); beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
+  setInterval(() => { if (document.visibilityState === "visible") { noteOpen(); beat(true); drawPeople(); if (live) keep(SEEN_LIVE, Date.now()); daily(); } }, 60000);
+  document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; noteOpen();
+    // Au retour, on ne se croit à jour qu'après une vraie réponse du serveur.
+    if (!on) hiddenAt = Date.now(); else if (Date.now() - hiddenAt > 30000) { bigSince = 0; setLive(false); draw(); }
+    beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
   function when(ms, exact) { const n = Date.now(), d = dayName(ms); return !exact && n - ms < 60000 ? t("à l'instant") : t(d === dayName(n) ? "aujourd'hui à {h}" : d === dayName(n - DAY) ? "hier à {h}" : "le {j} à {h}", { h: clock(ms), j: shortDay(ms).toLowerCase() }); }
   // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
   const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
   $("shareMine").onclick = () => {
     const n = unnamed().length; if (!n || !confirm(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: nameOf(S.me), n }))) return;
-    unnamed().forEach(x => { x.by = S.me; }); save(); toast(t("C'est à ton nom"));
+    unnamed().forEach(x => { x.by = S.me; }); if (save()) toast(t("C'est à ton nom"));
   };
   function drawPeople() {
     if (document.activeElement?.id === "myName") return;   // on est en train d'écrire
@@ -134,6 +149,62 @@
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
         ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><form class="nameForm"><label>${t("Mon nom")}<input id="myName" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(p.nick || p.name)}"></label><button class="btn main">${t("Enregistrer")}</button></form><div class="sub" style="margin-bottom:10px">${t("Compte : {e}", { e: esc(p.email) })}</div><div class="sub">${t("Ma couleur")}</div><div class="swatches">${Object.keys(PALETTE).map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
     }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
+  }
+
+  // ---- Bandeau « Hors ligne » : les doses des autres peuvent manquer ----
+  const SEEN_LIVE = "suivi-medicaments-live"; let offSince = Date.now(), hiddenAt = Date.now();
+  function setLive(v) { if (v) keep(SEEN_LIVE, Date.now()); else if (live) offSince = Date.now(); if (v !== live || !v) setTimeout(drawBar, v ? 0 : 6100); live = v; }
+  const settling = () => navigator.onLine && Date.now() - offSince < 6000;
+  const age = ms => ms >= 2 * DAY ? tn(Math.floor(ms / DAY), "{n} jour", "{n} jours") : ms >= HOUR ? t("{h} h", { h: Math.floor(ms / HOUR) }) : dur(ms);
+  let bigSince = 0;   // le grand message reste 10 secondes, à l'ouverture ou quand le réseau part, puis une petite ligne
+  function drawBar() {
+    const out = !loading && !user, off = !live || !navigator.onLine, bar = $("offBar"), at = +localStorage.getItem(SEEN_LIVE) || 0;
+    big = () => Date.now() - bigSince < 10000;
+    bar.hidden = !S.linked || !(out || (off && !settling())); if (bar.hidden) { bigSince = 0; return; }
+    if (!bigSince) { bigSince = Date.now(); setTimeout(drawBar, 10100); }
+    const d = at && age(Math.max(0, Date.now() - at)), state = d ? t(out ? "Pas connecté au partage depuis {d}." : "Hors ligne depuis {d}.", { d }) : t(out ? "Pas connecté au partage." : "Hors ligne.");
+    bar.classList.toggle("mini", !big()); bar.textContent = big() ? "⚠️ " + state + " " + t("Les doses données par les autres peuvent manquer : demande avant de donner.") : state;
+  }
+  $("offBar").onclick = () => { $("fSet").open = card.open = true; card.scrollIntoView({ behavior: "smooth" }); };
+
+  // ---- Sauvegarde automatique : une copie par jour dans Firebase, faite par le premier téléphone qui ouvre l'app ----
+  const SAVED = "suivi-medicaments-sauvegarde", saves = () => firebase.firestore().collection("foyer/principal/sauvegardes"), canSave = () => ready && (role === "owner" || role === "member");
+  let saving = false, list = null;
+  const content = () => { const last = l => [...l].sort((a, b) => a.at - b.at).slice(-3500); return { k: "save", at: stampNow(), by: S.me ?? "", nT: S.takes.length, nM: S.temps.length, data: JSON.stringify({ meds: S.meds, takes: last(S.takes), temps: last(S.temps) }) }; };
+  async function daily() {
+    const day = isoLocal(Date.now()).slice(0, 10); if (saving || !canSave() || !live || localStorage.getItem(SAVED) === day || pending().size || !(S.takes.length + S.temps.length)) return;
+    saving = true;
+    try {
+      const ref = saves().doc(day); if (!(await ref.get({ source: "server" })).exists) await ref.set(content());
+      keep(SAVED, day); if (role === "owner") { const all = await saves().get({ source: "server" }); for (const d of all.docs.slice(0, -30)) await d.ref.delete(); }   // on garde les 30 dernières
+      list = null; drawSaves(); if ($("fSave").open) listSaves();
+    } catch (e) { console.warn("sauvegarde", e.code); }
+    saving = false;
+  }
+  // Avant « Effacer l'historique ». Rend vrai si la copie est bien arrivée.
+  async function backup() {
+    if (!canSave() || !navigator.onLine) return false; if (!(S.takes.length + S.temps.length)) return true;
+    const send = saves().doc(isoLocal(Date.now()).replace(":", "h") + "-" + two(new Date().getSeconds()) + "-avant-effacement").set(content()).then(() => true, e => { console.warn("sauvegarde", e.code); return false; });
+    const ok = await Promise.race([send, new Promise(r => setTimeout(r, 8000, false))]); list = null; if (ok && $("fSave").open) listSaves(); return ok;
+  }
+  async function listSaves() {
+    if (role !== "owner" || !ready) return drawSaves();
+    try { list = (await saves().get({ source: "server" })).docs.reverse().map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn("sauvegarde", e.code); }
+    drawSaves();
+  }
+  function drawSaves() {
+    const box = $("autoSaves"), day = localStorage.getItem(SAVED), name = s => shortDay(new Date(s.id.slice(0, 10) + "T12:00").getTime()) + (s.id.length > 10 ? " " + t("avant effacement") : ""); box.replaceChildren(); if (!S.linked || !user) return;
+    const p = document.createElement("p"); p.className = "note"; box.append(p);
+    p.textContent = role === "old" ? t("Sauvegarde automatique : pas encore active, il faut coller les nouvelles règles dans Firebase.") : !day ? t("Sauvegarde automatique : une par jour, 30 gardées.")
+      : t("Sauvegarde automatique : une par jour, 30 gardées. Dernière : {d}.", { d: shortDay(new Date(day + "T12:00").getTime()).toLowerCase() });
+    if (role === "owner") for (const s of list ?? []) {
+      const r = document.createElement("div"); r.className = "saveRow"; r.innerHTML = `<span class="grow"><b>${esc(name(s))}</b><br><span class="sub">${tn(+s.nT || 0, "{n} prise", "{n} prises")} · ${tn(+s.nM || 0, "{n} mesure", "{n} mesures")}</span></span><button class="text">${t("Remettre")}</button>`;
+      r.querySelector("button").onclick = () => {
+        if (!confirm(t("Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.", { d: name(s) }))) return;
+        try { mergeSave(JSON.parse(s.data), true); } catch { alert(t("Cette sauvegarde est illisible.")); }
+      };
+      box.append(r);
+    }
   }
 
   // ---- Envoi et réception ----
@@ -150,7 +221,7 @@
     }
   }
   function receive(snap) {
-    live = !snap.metadata.fromCache;
+    if (snap.metadata.fromCache) { if (live) setLive(false); } else if (!snap.metadata.hasPendingWrites) setLive(true);
     // On n'utilise que l'état confirmé : jamais un état partiel, qui ferait croire à des suppressions.
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
@@ -159,7 +230,7 @@
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = colorPeople();
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
-    if (ready && !changed.length && !pending().size) return recolored ? save() : draw();   // seule la présence a bougé
+    if (ready && !changed.length && !pending().size) { recolored ? save(true) : draw(); return daily(); }   // seule la présence a bougé
     // Ce qui a changé ailleurs que sur ce téléphone.
     const here = local(), news = S.linked ? changed.filter(id => here.get(id) !== remote.get(id)).map(id => [id, remote.get(id) ?? null]) : [];
     if (!S.linked) {        // première connexion : on réunit les deux historiques, les réglages déjà partagés gagnent
@@ -177,8 +248,8 @@
     news.forEach(([id, t]) => t && id !== MEDS_ID && fresh.add(id));
     const added = news.filter(([id, t]) => t && id !== MEDS_ID && !before[id]).sort((a, b) => JSON.parse(b[1]).at - JSON.parse(a[1]).at)[0];
     if (added) S.latest = added[0];
-    save();                 // garde sur le téléphone, affiche, puis envoie ce qui manque
-    if (start) { beat(); claimColor(); }
+    save(true);             // garde sur le téléphone, affiche, puis envoie ce qui manque
+    if (start) { beat(); claimColor(); } daily();
     if (news.length) {
       const others = people.filter(p => p.uid !== user?.uid), ev = toEvent(news, before), added = ev.act === "a noté {q}" && JSON.parse(ev.x).by, name = added || (others.length === 1 && others[0].name);
       toast(ev.x && name ? nameOf(name) + " " + describe(ev) : tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues"));
@@ -190,10 +261,12 @@
     draw();
   }
   function connect(u) {
-    stop?.(); stop = null; ready = live = false; sent = new Map(); people = []; user = u; loading = false; error = "";
+    stop?.(); stop = null; ready = false; setLive(false); sent = new Map(); people = []; list = null; user = u; loading = false; error = "";
     if (u) {
+      try { if (JSON.parse(localStorage.getItem(ROLE))?.uid !== u.uid) role = null; } catch { role = null; }
+      findRole(u);
       S.me = (u.displayName || u.email || "").split(/[ @]/)[0];
-      stop = col.onSnapshot({ includeMetadataChanges: true }, receive, e => { ready = live = false; stop = null; fail(e); });
+      stop = col.onSnapshot({ includeMetadataChanges: true }, receive, e => { ready = false; setLive(false); stop = null; fail(e); });
     }
     render(); draw();
   }
@@ -202,11 +275,11 @@
   function draw() {
     const n = S.linked ? pending().size : 0;
     $("shareState").textContent = loading ? t("Connexion…") : error ? t(error) : !user ? t("Connecte-toi pour voir les mêmes prises et températures sur tous les téléphones.")
-      : !live || !navigator.onLine ? n ? tn(n, "Hors ligne : {n} changement à envoyer.", "Hors ligne : {n} changements à envoyer.") : t("Hors ligne.")
+      : !live && settling() ? t("Connexion…") : !live || !navigator.onLine ? n ? tn(n, "Hors ligne : {n} changement à envoyer.", "Hors ligne : {n} changements à envoyer.") : t("Hors ligne.")
       : t(n ? "Envoi en cours…" : "À jour sur les téléphones connectés.");
     $("shareState").classList.toggle("warn", !!error);
     $("shareWho").textContent = user && !ready ? user.email : ""; drawPeople();
-    $("shareIn").hidden = !!user || loading; $("shareOut").hidden = !user;
+    $("shareIn").hidden = !!user || loading; $("shareOut").hidden = !user; drawBar(); drawSaves();
   }
   $("shareIn").onclick = async () => {
     if (!window.firebase?.auth) return toast(t("Il faut internet pour se connecter"));
@@ -220,9 +293,9 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, backup, listSaves };
   if (document.visibilityState === "visible") noteOpen();
-  window.addEventListener("online", () => { draw(); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
+  window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;
   // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
   if (!("fSet" in foldState) && !S.linked) $("fSet").open = true; draw();
