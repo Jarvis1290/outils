@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- La page n'exécute que ses propres fichiers et ne parle qu'à Google et Firebase. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com; frame-src https://suivi-medicaments-67c23.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Suivi des médicaments</title>
 <meta name="theme-color" content="#E9E6DF">
 <meta name="color-scheme" content="only light">
@@ -96,7 +98,7 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
 .next b{display:block; font-size:17px;}
 .next .tom{background:var(--box); border-style:dashed;}
 .next button.tom,.next button{border:1.5px solid var(--red);}
-.why{width:44px; height:44px; min-height:0; margin:-13px -8px -13px -4px; padding:0; border:0; background:none; font-size:18px; vertical-align:middle;}
+.why{min-width:44px; height:44px; min-height:0; margin:-13px -8px -13px -4px; padding:0; border:0; background:none; font-size:18px; vertical-align:middle; white-space:nowrap;}
 #why p{margin:6px 0; font-size:16px; line-height:1.5;} #why h3{font-size:16px; margin:18px 0 2px;}
 #why ul{list-style:none; margin:8px 0; padding:0; border:1px solid var(--rule); border-radius:var(--rs); overflow:hidden;} #why li{padding:8px 12px; font-size:16px;} #why li + li{border-top:1px solid var(--rule);} #why .key{background:#FBE6C4; box-shadow:inset 4px 0 0 #E08A1E;}
 #why .res{margin:0 0 14px; padding:12px; border:var(--line); border-radius:var(--rs); background:#F4AE45; font-size:18px; font-weight:600; text-align:center;} #why .btn{width:100%; margin-top:16px;}
@@ -241,6 +243,15 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 #toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--box);
   padding:12px 16px; border-radius:var(--rs); font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;}
 #toast.show{opacity:1;}
+#undoBar{position:fixed; z-index:6; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 24px); padding:4px 4px 4px 16px; border-radius:var(--r); background:var(--ink); color:var(--box); font-size:15px;}
+#undoBar button{min-height:44px; padding:0 16px; border:0; border-radius:var(--rs); background:#F4AE45; color:var(--ink); font-size:15px; font-weight:700;}
+#undoBar:not([hidden]) + #toast{bottom:calc(78px + env(safe-area-inset-bottom));}
+.alertBar{display:block; width:100%; min-height:48px; padding:10px 14px; border:var(--line); border-radius:var(--r); background:var(--red); color:#fff; font-size:15px; font-weight:600; line-height:1.4; text-align:center;}
+.alertBar.mini{min-height:32px; padding:4px; border:0; background:none; color:var(--red); font-size:13px;}
+.soon{margin:8px 0 0; color:var(--red); font-size:14px; font-weight:600; text-align:center;}
+#medAsk{margin:0 0 14px; padding:10px 12px; border:var(--line); border-radius:var(--rs); font-size:15px; line-height:1.5;}
+#medAsk.risk{border-color:var(--red); background:var(--red); color:#fff;}
+.saveRow{display:flex; align-items:center; gap:8px; min-height:52px; border-top:1px solid var(--rule); font-size:14px;}
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
 </style>
 </head>
@@ -252,6 +263,8 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     <span class="sub" id="todayTxt"></span>
     <button class="btn" id="langBtn"></button>
   </header>
+  <button class="alertBar" id="offBar" aria-live="polite" hidden></button>
+  <p class="alertBar" id="fullBar" role="alert" style="margin:0" hidden>Le téléphone est plein : ce qui arrive du partage n'est pas gardé. Libère de la place.</p>
   <p id="latest" class="num" aria-live="polite" hidden></p>
 
   <section class="card meds" aria-label="Prochaines doses">
@@ -287,6 +300,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     <details class="fold sub-fold" id="fMeds">
       <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><h2>Fiches des médicaments</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
       <div id="medList"></div>
+      <p class="note" id="medLock" hidden></p>
     </details>
     <details class="fold sub-fold" id="shareCard" open hidden>
       <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.800 3.500 5.500"/></svg><h2>Partage</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
@@ -308,6 +322,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
         <button class="btn danger" id="wipe">Effacer l'historique</button>
       </div>
       <p class="note" id="saveInfo"></p>
+      <div id="autoSaves"></div>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </details>
   </details>
@@ -341,568 +356,20 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
       <label>Maximum par 24 h<input id="mMax" type="number" min="1" max="24" step="1" inputmode="numeric" required></label>
     </div>
     <p class="note" style="margin:0 0 14px">Les prises déjà notées ne changent pas. Seule la prochaine heure est recalculée.</p>
+    <div id="medAsk" role="alert" hidden></div>
     <div class="pair">
       <button class="btn" value="cancel" formnovalidate>Annuler</button>
-      <button class="btn main" value="ok">Enregistrer</button>
+      <button class="btn main" value="ok" id="medOk">Enregistrer</button>
     </div>
   </form>
 </dialog>
 <dialog id="why"><h2 id="whyTitle"></h2><div id="whyBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <dialog id="guide"><h2>Mode d'emploi</h2><div id="guideBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
+<div id="undoBar" role="status" hidden><span></span><button></button></div>
 <div id="toast"></div>
 
 <script src="lang.js"></script>
-<script>
-// Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "20", VERSION_DATE = "2026-12-25T12:00";
-const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
-// Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
-const DEFAULT_MEDS = [
-  { id: "d", name: "Paracétamol", every: 6, max: 4, color: "var(--blue)", old: "Dafalgan", products: [{ name: "Dafalgan", dose: "300 mg, suppositoire" }] },
-  { id: "m", name: "Anti-inflammatoire", every: 8, max: 3, color: "var(--orange)", old: "Méfénamique", products: [{ name: "Ponstan", dose: "125 mg, suppositoire" }, { name: "Algifor", dose: "7,5 ml" }] },
-];
-// Anciennes fiches (un médicament par colonne) -> groupes. Les règles, le nom et la dose déjà réglés sont gardés.
-function groupMeds(list) {
-  return list.map(m => {
-    if (Array.isArray(m.products) && m.products.length) return m;
-    const def = DEFAULT_MEDS.find(o => o.id === m.id), mine = { name: m.name, dose: m.dose ?? "" };
-    if (!def) return { ...m, dose: undefined, old: m.name, products: [mine] };
-    let products = structuredClone(def.products);
-    const same = products.find(p => p.name.toLowerCase() === String(m.name).trim().toLowerCase());
-    if (same) same.dose = mine.dose || same.dose;
-    return { id: m.id, name: def.name, every: m.every, max: m.max, color: m.color, old: m.name === def.name ? def.old : m.name, products };
-  });
-}
-const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-// Icônes au trait, même épaisseur partout.
-const svgIcon = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON = {
-  edit: svgIcon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),
-  del: svgIcon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>'),
-  undo: svgIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
-  check: svgIcon('<path d="M5 12l5 5 9-10"/>', 14),
-  heart: svgIcon('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/>'),
-  gear: svgIcon('<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>'),
-};
-const $ = id => document.getElementById(id);
-const two = n => String(n).padStart(2, "0");
-const clock = ms => { const d = new Date(ms); return two(d.getHours()) + (LANG === "th" ? ":" : "h") + two(d.getMinutes()); };
-const dec = s => LANG === "th" ? s : s.replace(".", ",");
-const fmt = v => dec(v.toFixed(1));
-// Toujours en français : sert de clé pour comparer les jours, jamais affiché.
-const dayName = ms => new Date(ms).toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const shortDay = ms => { const t = new Date(ms).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", ...(new Date(ms).getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }); return t[0].toUpperCase() + t.slice(1); };
-const isoLocal = ms => { const d = new Date(ms); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + "T" + two(d.getHours()) + ":" + two(d.getMinutes()); };
-
-// ---- Données : tout est gardé (pas d'effacement automatique) ----
-// Identifiants uniques entre téléphones. Les anciens numéros (1, 2, 3…) deviennent « médicament-heure », pareils partout.
-const newId = () => crypto.randomUUID();
-function fixIds(s) {
-  const seen = new Set();
-  for (const x of [...s.takes, ...s.temps]) { if (typeof x.id !== "string") x.id = (x.med ?? "t" + x.v) + "-" + x.at; if (seen.has(x.id)) x.id = newId(); seen.add(x.id); }
-  return s;
-}
-function load() {
-  const fresh = () => structuredClone(DEFAULT_MEDS);
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.takes)) return fixIds({ temps: [], lastBackup: 0, ...s, meds: Array.isArray(s.meds) && s.meds.length ? groupMeds(s.meds) : fresh() }); } catch {}
-  return { takes: [], temps: [], lastBackup: 0, meds: fresh() };
-}
-let S = load();
-function save() { localStorage.setItem(KEY, JSON.stringify(S)); render(); window.Sync?.push(); }
-if (navigator.storage?.persist) navigator.storage.persist();
-
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const mix = (a, b, t) => "#" + rgb(a).map((x, i) => Math.round(x + (rgb(b)[i] - x) * t).toString(16).padStart(2, "0")).join("");
-// Vert herbe à 37, jaune, orange, puis rouge sang : couleur de chaque température.
-const HEAT = [[37, "#6FD72B"], [37.6, "#B9DC22"], [38.1, "#F7CF1D"], [38.7, "#FF9F1A"], [39.3, "#F5641E"], [39.9, "#E02A1B"], [40.4, "#BE0712"], [40.9, "#8A0010"]];
-const heat = v => { const x = Math.min(Math.max(v, 37), 40.9), i = Math.max(1, HEAT.findIndex(h => x <= h[0])), [a, ca] = HEAT[i - 1], [b, cb] = HEAT[i]; return mix(ca, cb, (x - a) / (b - a)); };
-// Couleurs au choix pour les personnes, rangées en arc-en-ciel.
-const PALETTE = { rouge: "#D62828", corail: "#E4694B", orange: "#F08A24", ambre: "#F2A900", jaune: "#DDB012", citron: "#B9C71F", lime: "#8CC63F", vert: "#5D9E3A", foret: "#2F7D4F", menthe: "#3DBB8F", turquoise: "#12A19A", cyan: "#1FB0D0",
-  ciel: "#5BB8F5", azur: "#1A86E8", marine: "#234E9E", indigo: "#5A62D6", lavande: "#9A8CF0", violet: "#BF55CF", prune: "#7D2E8D", magenta: "#E0359A", rose: "#E8558F", brun: "#8B5A3C", gris: "#7C8289", noir: "#2E2E30" };
-// Texte noir ou blanc : celui qui contraste le plus avec la case.
-const lum = h => rgb(h).map(c => c / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
-const inkOn = h => lum(h) > .19 ? "#141413" : "#fff";
-// Fond en dégradé assez clair pour le texte noir, et couleur du nom assez foncée pour rester lisible.
-{ const css = Object.entries(PALETTE).map(([k, p]) => { let a = .3, l, n = 0, d; do l = mix(p, "#F5F3EE", a += .02); while (lum(l) < .38); do d = mix(p, "#000000", n += .02); while ((lum(l) + .05) / (lum(d) + .05) < 4.6);
-    return `.${k}{--p:${p};--pt:${d};--l:${l};--m2:${mix(p, "#F5F3EE", Math.max(a, .74))}}`; }).join("");
-  const s = document.createElement("style"); s.textContent = css; document.head.append(s); }
-const paint = (b, v, step) => { b.style.background = `linear-gradient(90deg, ${heat(v)}, ${heat(v + step)})`; b.style.color = inkOn(heat(v + step / 2)); };
-
-// Même règle que le widget : au moins N h après la dernière prise, et pas plus de X prises sur 24 h glissantes.
-function plan(m, now) {
-  const list = S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), last = list[list.length - 1];
-  const due = last ? Math.max(last.at + m.every * HOUR, list.length >= m.max ? list[list.length - m.max].at + DAY : 0) : 0;
-  return { last, due, n: list.length, ready: due <= now };
-}
-
-// Les 4 doses suivantes, toujours espacées de l'écart. Si l'une ferait trop de doses en 24 h, « ok » dit à partir de quand elle serait possible.
-function future(m, now) {
-  const p = plan(m, now), list = S.takes.filter(x => x.med === m.id && x.at <= now).sort((a, b) => a.at - b.at), out = [];
-  let at = p.ready ? now : p.due; list.push({ med: m.id, at, soon: true });
-  for (let i = 0; i < 4; i++) {
-    at += m.every * HOUR; const before = list.filter(x => x.at > at - DAY);
-    out.push({ at, before, ok: before.length >= m.max ? before[before.length - m.max].at + DAY : 0 });
-    list.push({ med: m.id, at, soon: true });
-  }
-  return out;
-}
-// Fenêtre d'explication, en phrases simples : les deux règles, avec les vraies doses de l'historique.
-function explain(m, f) {
-  const now = Date.now(), list = f ? f.before : S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), n = list.length, max = m.max; if (n < max) return;
-  const day = ms => { const d = dayName(ms); return d === dayName(now) ? t("aujourd'hui") : d === dayName(now + DAY) ? t("demain") : d === dayName(now - DAY) ? t("hier") : new Date(ms).toLocaleDateString(locale(), { weekday: "long", day: "numeric" }); };
-  const at = ms => `<b>${t("{j} à {h}", { j: day(ms), h: clock(ms) })}</b>`;
-  // key : la dose qui doit avoir 24 h pour qu'une place se libère.
-  const key = list[n - max], free = key.at + DAY, prev = list[n - 1], gap = prev.at + m.every * HOUR, res = Math.max(gap, free), e = dec(String(m.every)), h = clock(key.at);
-  const rows = `<ul class="num">${list.map(x => `<li class="${x === key ? "key" : ""}">${at(x.at)} <span class="sub">${x.soon ? t("dose prévue") : esc(drug(x))}</span></li>`).join("")}</ul>`;
-  $("whyTitle").textContent = f ? t("Pourquoi attendre {h} ?", { h: clock(res) }) : t("Quand donner la prochaine dose ?");
-  $("whyBody").innerHTML = (n > max && !f ? `<p class="warn">${t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n, max }).replace("\n", "<br>")}</p>` : "")
-    + `<p class="res num">${emo(m)} ${t("Pas avant {q}", { q: at(res) })}</p>` + (f
-    ? `<p>${t("À {h}, les {e} heures d'attente sont bien passées. Mais il y a déjà {n} doses dans les 24 heures d'avant, et {max} est le maximum :", { h: clock(f.at), e, n, max })}</p>${rows}
-      <p>${t("Il faut donc attendre que la dose de {h} ait 24 heures. Elle ne compte alors plus, et on peut en donner une nouvelle.", { h })}</p>`
-    : `<p>${t("Il y a deux règles à respecter.")}</p>
-      <h3>1. ${t("Attendre {e} heures entre deux doses", { e })}</h3><p>${t("La dernière dose a été donnée à {a}. {e} heures plus tard, on est {b}.", { a: clock(prev.at), e, b: at(gap) })}</p>
-      <h3>2. ${t("Pas plus de {max} doses en 24 heures", { max })}</h3><p>${t("Dans les dernières 24 heures, {n} doses ont été données :", { n })}</p>${rows}
-      <p>${t("On doit attendre que la dose de {h} ait 24 heures. Elle ne compte alors plus. Ce sera {b}.", { h, b: at(free) })}</p>
-      <h3>${t("Donc")}</h3><p>${t("Les deux règles doivent être respectées. On prend donc l'heure la plus tardive : {b}.", { b: at(res) })}</p>`);
-  $("why").showModal(); $("why").scrollTop = 0;
-}
-
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
-
-const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(--soft)", products: [] };
-const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
-const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
-// Durée lisible : « 1 h 10 », « 25 min ».
-const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
-
-function addTake(med, at, prod) {
-  if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
-  S.latest = newId(); S.takes.push({ id: S.latest, med, at, dose: prod.dose || undefined, prod: prod.name, by: S.me }); save();
-  toast(t("{m} noté à {h}", { m: prod.name, h: clock(at) }));
-}
-// Prise du même groupe trop proche de cette heure (pour éviter une dose notée ou donnée deux fois).
-const tooClose = (m, at, id) => S.takes.filter(x => x.med === m.id && x.id !== id && Math.abs(x.at - at) < m.every * HOUR).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
-const okClose = (m, at, id) => { const c = tooClose(m, at, id); return !c || confirm(t("{p} est déjà noté à {h}. Il faut {e} h entre deux doses du même groupe.\nNoter quand même ?", { p: drug(c), h: clock(c.at), e: dec(String(m.every)) })); };
-
-// Fenêtre date + heure, avec en option la température (o.v) ou le choix du médicament (o.list, o.prod).
-function ask(title, init, o = {}) {
-  return new Promise(res => {
-    const d = $("dlg"), withT = "v" in o, ti = $("dlgTemp"), sel = $("dlgProd");
-    $("dlgTitle").textContent = title; $("dlgWhen").value = isoLocal(init);
-    $("dlgTempBox").hidden = !withT; ti.required = withT; ti.value = withT && o.v ? o.v.toFixed(1) : "";
-    $("dlgProdBox").hidden = !o.list; sel.replaceChildren(...(o.list ?? []).map((p, i) => new Option(p.name + (p.dose ? " · " + t(p.dose) : ""), i, false, p.name === o.prod)));
-    sel.required = !!o.list; if (o.list && o.list.length > 1 && !o.prod) sel.prepend(new Option(t("Choisir…"), "", true, true));
-    d.onclose = () => {
-      if (d.returnValue !== "ok" || !$("dlgWhen").value) return res(null);
-      const at = new Date($("dlgWhen").value).getTime(), deg = Math.round(parseFloat(String(ti.value).replace(",", ".")) * 10) / 10;
-      if (withT && !(deg >= 35 && deg <= 42)) { alert(t("Température entre 35 et 42 °C, svp.")); return res(null); }
-      res({ at, v: withT ? deg : undefined, prod: o.list?.[sel.value] });
-    };
-    d.returnValue = ""; d.showModal(); if (withT) setTimeout(() => ti.focus(), 50);
-  });
-}
-function addTemp(v, at) {
-  if (S.temps.some(x => x.v === v && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
-  deg = null; S.latest = newId(); S.temps.push({ id: S.latest, at, v, by: S.me }); save();
-  toast(t(Date.now() - at > 120000 ? "{v} °C noté ({h})" : "{v} °C noté", { v: fmt(v), h: clock(at) }));
-}
-
-// ---- Affichage ----
-const nameOf = by => S.names?.[by] || by;   // nom choisi, sinon celui du compte
-const who = by => (S.icons?.[by] ? S.icons[by] + " " : "") + esc(nameOf(by));
-const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: who(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
-// Tout en haut : la dernière chose notée, sur ce téléphone ou un autre.
-function drawLatest(now) {
-  const all = [...S.takes, ...S.temps], x = all.find(o => o.id === S.latest) ?? all.filter(o => o.at <= now).sort((a, b) => b.at - a.at)[0], p = $("latest");
-  p.hidden = !x; if (!x) return;
-  const fresh = !!window.Sync?.isNew(x.id), day = dayName(x.at) === dayName(now) ? "" : dayName(x.at) === dayName(now - DAY) ? t("hier") + " " : shortDay(x.at) + " ";
-  p.className = "num" + (fresh ? " isNew" : "");
-  p.innerHTML = `${x.med ? `<span>${emo(medOf(x))}</span>` : `<span class="dot" style="background:${heat(x.v)}"></span>`}<span class="grow"><span class="sub">${t("Dernier ajout")}</span> <b>${x.med ? esc(drug(x)) : fmt(x.v) + " °C"}</b> · ${day}${clock(x.at)}${by(x)}</span>`;
-}
-let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null, tCut = null, tUp = true;   // tCut : température choisie sur la roulette fine
-const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
-const openDays = new Set(), closedDays = new Set(), cutClosed = new Set();
-function render() {
-  const now = Date.now();
-  $("todayTxt").textContent = new Date(now).toLocaleDateString(locale(), { weekday: "short" }) + " " + new Date(now).toLocaleDateString(locale(), { day: "numeric", month: "short" }).replace(/ /g, "\u00a0");
-  drawLatest(now);
-  $("meds").innerHTML = "";
-  const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
-  for (const m of S.meds) {
-    const p = plan(m, now), c = document.createElement("div"), after = future(m, now); c.className = "med";
-    const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
-    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">⚠️ ${t("Attention surdose")}</button>` : ""}</h2>
-      ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
-        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
-      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">⚠️</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
-      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
-      <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
-    c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m); });
-    c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
-    for (const prod of m.products) {
-      const r = document.createElement("div"); r.className = "prod";
-      r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
-      r.querySelector("button").onclick = () => {
-        const q = plan(m, Date.now());
-        if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;
-        addTake(m.id, Date.now(), prod);
-      };
-      c.querySelector(".give").append(r);
-    }
-    c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
-    $("meds").append(c);
-  }
-  $("medList").innerHTML = "";
-  for (const m of S.meds) {
-    const r = document.createElement("div"); r.className = "sheet";
-    r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div>${esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div>`).join("")}
-      <div class="sub">${t("Au moins {e} h entre deux doses, {max} par 24 h au plus", { e: dec(String(m.every)), max: m.max })}</div></div><button class="text edit" aria-label="${t("Modifier {m}", { m: esc(t(m.name)) })}">${t("Modifier")}</button>`;
-    r.querySelector("button").onclick = () => editMed(m); $("medList").append(r);
-  }
-
-  const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
-  $("lastTemp").textContent = lastT ? fmt(lastT.v) + " °C · " + clock(lastT.at) : t("Aucune mesure");
-  $("tundo").hidden = !lastT; $("tundo").innerHTML = ICON.undo;
-  // Deux touches : le degré, puis le dixième. Le degré de la dernière mesure est déjà ouvert.
-  const recent = lastT && now - lastT.at < 6 * HOUR ? lastT : null, d0 = deg ?? Math.min(40, Math.max(37, Math.floor(recent ? recent.v : 37)));
-  $("degs").innerHTML = ""; $("chips").innerHTML = "";
-  for (let d = 37; d <= 40; d++) {
-    const b = document.createElement("button"); b.className = d === d0 ? "on" : ""; b.setAttribute("aria-pressed", d === d0); b.textContent = d + "°"; paint(b, d, 1);
-    b.onclick = () => { deg = d; render(); }; $("degs").append(b);
-  }
-  for (let i = 0; i < 10; i++) {
-    const v = (d0 * 10 + i) / 10, b = document.createElement("button"); b.className = "chip" + (recent && recent.v === v ? " on" : ""); b.textContent = fmt(v); paint(b, v, .1);
-    b.onclick = () => { addTemp(v, Date.now()); }; $("chips").append(b);
-  }
-
-  // Courbe
-  const takes = [...S.takes].filter(x => x.at <= now).sort((a, b) => a.at - b.at);
-  // La période demandée commence à la première donnée : pas de vide au début.
-  const start = win === 0 ? -Infinity : now - win * DAY, firstIn = Math.min(temps.find(x => x.at >= start)?.at ?? now, takes.find(x => x.at >= start)?.at ?? now);
-  const from = Math.max(start, Math.min(firstIn, now - HOUR / 2)), cutStart = win && from - start > win * DAY * .08;
-  const shown = temps.filter(x => x.at >= from), shownT = takes.filter(x => x.at >= from);
-  const showAvg = !!S.lines, tr = trend(shown, shownT, from, now), some = shown.length || shownT.length;
-  for (const [id, on] of [["lineBtn", showAvg], ["textBtn", !S.hideText]]) { $(id).setAttribute("aria-pressed", on); $(id).firstElementChild.innerHTML = ICON.check; }
-  $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : new Date(from).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, now, showAvg ? tr : { segs: [], fit: null }) +
-    `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="width:22px; background:linear-gradient(90deg,${[37, 38, 39, 40, 40.9].map(heat).join()})"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne entre prises")}</span>` : ""}${showAvg && tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>`;
-  $("curveText").innerHTML = some && !S.hideText ? trendText(tr) : "";
-  drawBadge(shownT);
-
-  // Historique
-  const isT = filter === "t", tenth = v => Math.round(v * 10);
-  if ($("tFilter").hidden === isT) { $("tFilter").hidden = !isT; tWheel.draw(); }
-  syncTemps(); $("tDir").children[0].className = tUp ? "on" : ""; $("tDir").children[1].className = tUp ? "" : "on"; $("tDir").setAttribute("aria-label", t(tUp ? "Au-dessus, toucher pour en dessous" : "En dessous, toucher pour au-dessus"));
-  const cut = isT ? tCut : null;
-  const ev = [...S.takes.map(x => ({ ...x, kind: "take" })), ...S.temps.map(x => ({ ...x, kind: "temp" }))]
-    .filter(x => filter === "all" || (filter === "meds" ? x.kind === "take" : isT ? x.kind === "temp" && (cut === null || (tUp ? tenth(x.v) >= tenth(cut) : tenth(x.v) <= tenth(cut))) : x.med === filter)).sort((a, b) => b.at - a.at);
-  $("tInfo").hidden = cut === null; if (cut !== null) $("tInfo").textContent = t(tUp ? "{v} °C et plus" : "{v} °C et moins", { v: fmt(cut) }) + " : " + tn(ev.length, "{n} mesure", "{n} mesures");
-  const h = $("hist"); h.innerHTML = ev.length ? "" : `<div class="empty">${t("Rien de noté pour l'instant")}</div>`;
-  const today = dayName(now), groups = new Map();
-  for (const x of ev) { const dn = dayName(x.at); if (!groups.has(dn)) groups.set(dn, []); groups.get(dn).push(x); }
-  for (const [dn, list] of groups) {
-    const nT = list.filter(x => x.kind === "take").length, nM = list.length - nT;
-    const det = document.createElement("details"); det.className = "dayBox"; det.open = cut !== null ? !cutClosed.has(dn) : openDays.has(dn) || (dn === today && !closedDays.has(dn));
-    det.innerHTML = `<summary><svg class="arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span class="grow">${dn === today ? t("Aujourd'hui") : shortDay(list[0].at)}</span><span class="sub">${[nT && tn(nT, "{n} prise", "{n} prises"), nM && tn(nM, "{n} mesure", "{n} mesures")].filter(Boolean).join(" · ")}</span></summary>`;
-    det.ontoggle = () => { if (cut !== null) det.open ? cutClosed.delete(dn) : cutClosed.add(dn); else if (det.open) { openDays.add(dn); closedDays.delete(dn); } else { openDays.delete(dn); closedDays.add(dn); } };
-    h.append(det);
-    for (const x of list) {
-    const m = medOf(x), it = document.createElement("div"), c = S.colors?.[x.by], likes = S.likes?.[x.id] ?? [], mine = window.Sync?.myLike(x.id), can = window.Sync?.canLike();
-    it.className = "item " + (x.kind === "take" ? "isMed " : "") + (c in PALETTE ? "own " + c : ""); it.dataset.id = x.id;
-    const loved = likes.length ? `<div class="likes">${likes.map(([n, r]) => r + " " + esc(nameOf(n))).join(" · ")}</div>` : "";
-    it.innerHTML = (can ? `<button class="like" aria-expanded="${likeOpen === x.id}" aria-label="${t("Réagir")}">${mine || ICON.heart}</button>` : "") + (x.kind === "take"
-      ? `<span class="mTile" style="--m:${m.color}" aria-hidden="true">${emo(m)}</span><div class="grow"><span class="t">${clock(x.at)}</span> <b>${esc(drug(x))}</b>${x.dose ? `<div class="sub">${esc(t(x.dose))}</div>` : ""}<div>${by(x)}</div>${loved}</div>`
-      : `<span class="pill num" style="background:${heat(x.v)}; color:${inkOn(heat(x.v))}">${fmt(x.v)} °C</span><div class="grow"><span class="t">${clock(x.at)}</span>${by(x)}${loved}</div>`);
-    if (can) it.querySelector(".like").onclick = () => { likeOpen = likeOpen === x.id ? null : x.id; render(); };
-    const e = document.createElement("button"); e.className = "icon"; e.innerHTML = ICON.edit; e.setAttribute("aria-label", t("Modifier"));
-    e.onclick = async () => {
-      if (x.kind === "take") {
-        const g = medOf(x), now = { name: drug(x), dose: x.dose ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
-        const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }), o = S.takes.find(o => o.id === x.id); if (!r || !o || !okClose(g, r.at, x.id)) return;
-        o.at = r.at; if (r.prod.name !== now.name) { o.prod = r.prod.name; o.dose = r.prod.dose || undefined; } save(); return;
-      }
-      const r = await ask(t("Modifier la mesure"), x.at, { v: x.v }); if (!r) return; const o = S.temps.find(o => o.id === x.id); if (!o) return; o.at = r.at; o.v = r.v; save();
-    };
-    const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", t("Supprimer"));
-    del.onclick = () => { if (!confirm(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }))) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
-    it.append(e, del); det.append(it);
-    if (can && likeOpen === x.id) {
-      const row = document.createElement("div"); row.className = "likeRow"; row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Réagir"));
-      for (const r of REACTIONS) { const b = document.createElement("button"); b.textContent = r; b.className = r === mine ? "on" : ""; b.setAttribute("aria-pressed", r === mine); b.onclick = () => { likeOpen = null; window.Sync.like(x.id, r === mine ? "" : r); render(); }; row.append(b); }
-      det.append(row);
-    }
-    }
-  }
-
-  // Rappel de sauvegarde
-  const count = S.takes.length + S.temps.length, ago = S.lastBackup ? Math.floor((now - S.lastBackup) / DAY) : null;
-  const shared = window.Sync?.on();
-  $("saveInfo").innerHTML = [
-    tn(count, shared ? "{n} entrée gardée sur ce téléphone et dans le partage." : "{n} entrée gardée sur ce téléphone.", shared ? "{n} entrées gardées sur ce téléphone et dans le partage." : "{n} entrées gardées sur ce téléphone."),
-    ago === null ? (count ? `<span class="warn">${t("Jamais sauvegardé.")}</span>` : "") : ago >= 3 ? `<span class="warn">${t("Dernière sauvegarde il y a {n} jours.", { n: ago })}</span>` : t(ago ? "Dernière sauvegarde : il y a {n} j." : "Dernière sauvegarde : aujourd'hui.", { n: ago }),
-    t("« Sauvegarder » crée un fichier à garder dans Drive, par mail, etc."),
-  ].filter(Boolean).join(" ");
-}
-
-// Moyenne de la température entre deux prises (tous médicaments), et pente générale (droite de tendance).
-const pct = (a, b) => (b - a) / a * 100;
-const arrow = (a, b) => { const d = b - a; return Math.abs(d) < 0.1 ? { s: "≈", c: "var(--soft)", w: "stable" } : d < 0 ? { s: "▼", c: "#3F6E4E", w: "en baisse" } : { s: "▲", c: "#A8312A", w: "en hausse" }; };
-const pc = v => (v > 0 ? "+" : v < 0 ? "−" : "") + dec(Math.abs(v).toFixed(1)) + " %";
-function trend(pts, takes, from, to) {
-  const cuts = [from, ...takes.map(k => k.at), to], segs = [];
-  for (let i = 0; i < cuts.length - 1; i++) {
-    const a = cuts[i], b = cuts[i + 1], inn = pts.filter(p => p.at >= a && (p.at < b || (i === cuts.length - 2 && p.at <= b)));
-    segs.push({ a, b, take: i > 0 ? takes[i - 1] : null, avg: inn.length ? inn.reduce((s, p) => s + p.v, 0) / inn.length : null, n: inn.length });
-  }
-  segs.forEach((g, i) => { const prev = segs.slice(0, i).reverse().find(o => o.avg != null); g.prev = g.avg != null && prev ? prev.avg : null; });
-  let fit = null;
-  if (pts.length >= 3 && pts[pts.length - 1].at - pts[0].at >= HOUR) {
-    const n = pts.length, mx = pts.reduce((s, p) => s + p.at, 0) / n, my = pts.reduce((s, p) => s + p.v, 0) / n;
-    const k = pts.reduce((s, p) => s + (p.at - mx) * (p.v - my), 0) / pts.reduce((s, p) => s + (p.at - mx) ** 2, 0);
-    const t0 = pts[0].at, t1 = pts[n - 1].at; fit = { t0, t1, v0: my + k * (t0 - mx), v1: my + k * (t1 - mx), perHour: k * HOUR };
-  }
-  return { segs, fit };
-}
-function trendText(tr) {
-  let s = "";
-  if (tr.fit) { const f = tr.fit, a = arrow(f.v0, f.v1), d = f.v1 - f.v0;
-    s += `<p class="trend"><b style="color:${a.c}">${a.s} ${t("Tendance " + a.w)}</b> : ${t("{d} °C sur la période ({p}), environ {r} °C par heure.", { d: (d >= 0 ? "+" : "−") + fmt(Math.abs(d)), p: pc(pct(f.v0, f.v1)), r: (d >= 0 ? "+" : "−") + fmt(Math.abs(f.perHour)) })}</p>`; }
-  const eff = tr.segs.filter(g => g.take && g.avg != null && g.prev != null).reverse().slice(0, 5);
-  if (eff.length) s += `<div class="effects"><div class="sub" style="margin:8px 0 4px">${t("Après chaque prise (moyenne avant → après)")}</div>` + eff.map(g => {
-    const m = medOf(g.take), a = arrow(g.prev, g.avg);
-    return `<div class="eff"><span>${emo(m)}</span><span class="grow">${esc(t(m.name))} ${clock(g.take.at)}</span><span class="t">${fmt(g.prev)} → ${fmt(g.avg)}</span><b style="color:${a.c}; min-width:74px; text-align:right">${a.s} ${pc(pct(g.prev, g.avg))}</b></div>`;
-  }).join("") + `</div>`;
-  else if (!tr.fit) s += `<p class="trend sub"><i>${t("Il faut des mesures avant et après une prise pour voir l'effet.")}</i></p>`;
-  return s;
-}
-
-// Toucher une icône du graphique : un écusson dit quel médicament a été donné. Un seul ouvert à la fois.
-function drawBadge(takes) {
-  $("curve").querySelector(".badge")?.remove();
-  const pin = [...$("curve").querySelectorAll(".pin")].find(g => g.dataset.k === pinOpen); if (!pin) { pinOpen = null; return; }
-  const i = takes.findIndex(k => k.id === pinOpen), m = medOf(takes[i]), all = takes.slice(i).filter(k => k.med === m.id).slice(0, +pin.dataset.n).reverse(), svg = $("curve").querySelector("svg");
-  const at = k => (dayName(k.at) === dayName(Date.now()) ? "" : new Date(k.at).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(k.at);
-  const d = document.createElement("div"); d.className = "badge"; d.style.setProperty("--m", m.color); d.setAttribute("role", "status");
-  d.innerHTML = `<div class="num">${all.length === 1 ? `<b>${esc(drug(all[0]))}</b><br>${all[0].dose ? esc(t(all[0].dose)) + "<br>" : ""}${at(all[0])}` : all.slice(0, 4).map(k => `<b>${esc(drug(k))}</b> ${at(k)}`).join("<br>") + (all.length > 4 ? `<br>${t("et {n} de plus", { n: all.length - 4 })}` : "")}</div>`;
-  $("curve").append(d);
-  const w = d.offsetWidth / 2, x = +pin.dataset.x; d.style.left = Math.min(Math.max(x, w), $("curve").clientWidth - w) + "px"; d.style.top = svg.getBoundingClientRect().top - $("curve").getBoundingClientRect().top + +pin.dataset.y + "px";
-}
-const touchPin = e => { const k = e.target.closest?.(".pin")?.dataset.k ?? null, next = k === pinOpen ? null : k; if (next !== pinOpen) { pinOpen = next; render(); } };
-document.addEventListener("click", touchPin);
-$("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchPin(e); } });
-
-function curveSvg(pts, takes, from, to, tr) {
-  const long = to - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id));
-  const vs = pts.map(p => p.v), lo = Math.min(36.8, ...vs.map(v => v - 0.2)), hi = Math.max(40.2, ...vs.map(v => v + 0.2));
-  const W = Math.max($("curve").clientWidth, 260), T = 12 + lanes.length * 22, H = 160 + T, L = 34, R = 34, B = 34, A = H - 20;   // A : bas du dessin, au-dessus des heures
-  const x = t => L + (t - from) / Math.max(to - from, 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${t("Courbe de température et prises de médicaments")}">`;
-  for (let g = Math.ceil(lo); g <= Math.floor(hi); g++) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity=".15"/><text x="4" y="${y(g) + 4}" font-size="11" fill="currentColor" opacity=".6">${g}°</text>`;
-  // Heures, ou dates à chaque minuit si la période est longue, jamais plus que la place disponible.
-  const tick = (at, lab) => { s += `<text x="${Math.min(Math.max(x(at), L + 14), W - 18)}" y="${H - 4}" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">${lab}</text>`; };
-  if (to - from > 36 * HOUR) {
-    const nights = []; const d = new Date(from); d.setHours(24, 0, 0, 0); while (d.getTime() <= to) { nights.push(d.getTime()); d.setDate(d.getDate() + 1); }
-    const step = Math.ceil(nights.length / Math.max(1, Math.floor((W - L - R) / 42))); nights.filter((_, i) => i % step === 0).forEach(at => { const d = new Date(at); s += `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${A}" stroke="currentColor" stroke-opacity=".1"/>`; tick(at, two(d.getDate()) + "." + two(d.getMonth() + 1)); });
-  } else for (let i = 0; i <= 4; i++) { const at = from + (to - from) * i / 4; tick(at, clock(at)); }
-  // Prises : une ligne par groupe. Trop serrées, elles se regroupent en une icône avec leur nombre.
-  lanes.forEach((m, row) => {
-    const cy = 12 + row * 22, bins = [];
-    for (const k of takes.filter(k => k.med === m.id)) {
-      const X = x(k.at), b = bins[bins.length - 1];
-      const joined = b && X - b.x < 44; if (joined) b.list.push(k); else bins.push({ x: X, list: [k] });
-      if (joined && long) continue;   // un seul trait par icône sur une longue période
-      s += `<line x1="${X}" x2="${X}" y1="${T - 2}" y2="${A}" style="stroke:${m.color}" stroke-width="${long ? 1 : 1.5}" opacity="${long ? .3 : .55}"/>`;
-    }
-    let end = 2;
-    bins.forEach((b, i) => {
-      const n = b.list.length, next = bins[i + 1]?.x ?? 1e9, lab = n > 1 ? "×" + n : long ? "" : clock(b.list[0].at), w = n > 1 ? 9 + 7 * String(n).length : 36;
-      const right = b.x + 9 + w <= W && b.x + 9 + w < next - 10, left = !right && b.x - 9 - w > end;
-      s += `<g class="pin" role="button" tabindex="0" data-k="${b.list[0].id}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : 0}" width="44" height="${row === lanes.length - 1 ? T + 18 - (row ? cy - 11 : 0) : cy + 11}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><text x="${b.x}" y="${cy + 5}" font-size="14" text-anchor="middle">${emo(m)}</text>`;
-      if (lab && (right || left)) s += `<text x="${right ? b.x + 10 : b.x - 10}" y="${cy + 4}" font-size="10" font-weight="700" text-anchor="${right ? "start" : "end"}" style="fill:${m.color}">${lab}</text>`;
-      s += `</g>`; end = b.x + 9 + (right && lab ? w : 0);
-    });
-  });
-  // Moyennes entre prises : trait gris pointillé à la hauteur de la moyenne, avec la variation en %.
-  for (const g of tr.segs) if (g.avg != null) {
-    const xa = x(g.a) + 6, xb = x(g.b) - 6, Y = y(g.avg); if (xb - xa < 14) continue;
-    s += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" opacity=".16"><title>${t("Moyenne {v} °C", { v: fmt(g.avg) })}</title></line>`;
-    if (!long && g.prev != null && xb - xa > 50) { const a = arrow(g.prev, g.avg); s += `<text x="${(xa + xb) / 2}" y="${A - 3}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${a.c}; paint-order:stroke; stroke:var(--box); stroke-width:4px">${a.s} ${pc(pct(g.prev, g.avg))}</text>`; }
-  }
-  if (tr.fit) s += `<line x1="${x(tr.fit.t0)}" x2="${x(tr.fit.t1)}" y1="${y(tr.fit.v0)}" y2="${y(tr.fit.v1)}" stroke="var(--ink)" stroke-width="3.5" stroke-dasharray="0 8" stroke-linecap="round" opacity=".85"><title>${t("Tendance")}</title></line>`;
-  if (pts.length) {
-    // D'un point à l'autre, la couleur passe de celle du premier à celle du second.
-    if (pts.length > 1) {
-      s += `<polyline fill="none" stroke="#1B1B1A" stroke-width="${long ? 3.5 : 5}" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => x(p.at) + "," + y(p.v)).join(" ")}"/>`;
-      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], c = `x1="${x(a.at)}" y1="${y(a.v)}" x2="${x(b.at)}" y2="${y(b.v)}"`, ca = heat(a.v), cb = heat(b.v);
-        if (ca !== cb) s += `<linearGradient id="g${i}" gradientUnits="userSpaceOnUse" ${c}><stop stop-color="${ca}"/><stop offset="1" stop-color="${cb}"/></linearGradient>`;
-        s += `<line class="seg" ${c} stroke="${ca === cb ? ca : `url(#g${i})`}" stroke-width="${long ? 2 : 3}" stroke-linecap="round"/>`; }
-    }
-    for (const p of pts) s += `<circle cx="${x(p.at)}" cy="${y(p.v)}" r="${long ? 2.8 : 4.5}" fill="${heat(p.v)}" stroke="#1B1B1A"><title>${fmt(p.v)} °C · ${clock(p.at)}</title></circle>`;
-  }
-  return s + `</svg>`;
-}
-
-// ---- Sauvegarde / restauration ----
-const stamp = () => { const d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + "_" + two(d.getHours()) + "h" + two(d.getMinutes()); };
-async function giveFile(name, text, type) {
-  const file = new File([text], name, { type });
-  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return true; } catch (e) { if (e.name === "AbortError") return false; } }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
-}
-$("export").onclick = async () => {
-  const data = JSON.stringify({ app: "suivi-medicaments", version: 1, saved: new Date().toISOString(), meds: S.meds, takes: S.takes, temps: S.temps }, null, 1);
-  if (await giveFile("medicaments_" + stamp() + ".json", data, "application/json")) { S.lastBackup = Date.now(); save(); toast(t("Sauvegarde créée")); }
-};
-$("csv").onclick = () => inFrench(() => {   // toujours en français, pour le médecin
-  const cell = t => /[;"\n]/.test(t) ? '"' + String(t).replace(/"/g, '""') + '"' : t;
-  const rows = [["date", "heure", "type", "valeur", "dose", "groupe"], ...[...S.takes.map(x => [x.at, "prise", drug(x), x.dose ?? "", medOf(x).name]), ...S.temps.map(x => [x.at, "température", fmt(x.v), "", ""])]
-    .sort((a, b) => a[0] - b[0]).map(([at, k, v, d, g]) => [new Date(at).toLocaleDateString("fr-CH"), clock(at).replace("h", ":"), k, cell(v), cell(d), cell(g)])];
-  giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
-});
-$("import").onclick = () => $("file").click();
-$("file").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try {
-    const d = JSON.parse(await f.text()); if (!Array.isArray(d.takes)) throw 0;
-    // Fusion : on ajoute ce qui manque, sans doublon (même type + même minute).
-    const meds = Array.isArray(d.meds) && d.meds.every(m => m.id && m.name && m.every > 0 && m.max > 0) ? groupMeds(d.meds) : [];
-    if (meds.length && JSON.stringify(meds) !== JSON.stringify(S.meds)
-      && confirm(t("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?"))) {
-      for (const m of meds) {
-        const o = S.meds.find(x => x.id === m.id), v = { id: m.id, name: String(m.name), every: +m.every, max: +m.max, color: o?.color ?? (/^var\(--\w+\)$/.test(m.color) ? m.color : "var(--soft)"), old: String(m.old ?? ""), products: m.products.map(p => ({ name: String(p.name), dose: String(p.dose ?? "") })) };
-        if (o) Object.assign(o, v); else S.meds.push(v);
-      }
-    }
-    const key = x => (x.med ?? "t" + x.v) + "@" + Math.round(x.at / 60000);
-    const have = new Set([...S.takes, ...S.temps].map(key)); let added = 0;
-    for (const x of d.takes) if (S.meds.some(m => m.id === x.med) && !have.has(key(x))) { S.takes.push({ id: newId(), med: x.med, at: +x.at, dose: x.dose ? String(x.dose) : undefined, prod: x.prod ? String(x.prod) : undefined, by: x.by ? String(x.by) : undefined }); added++; }
-    for (const x of d.temps ?? []) if (x.v >= 35 && x.v <= 43 && !have.has(key(x))) { S.temps.push({ id: newId(), at: +x.at, v: +x.v, by: x.by ? String(x.by) : undefined }); added++; }
-    save(); toast(tn(added, "{n} entrée restaurée", "{n} entrées restaurées"));
-  } catch { alert(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
-};
-$("wipe").onclick = () => {
-  if (!confirm(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?\nPense à sauvegarder avant." : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."))) return;
-  if (!confirm(t("Vraiment tout effacer ?"))) return;
-  S = { ...S, takes: [], temps: [], lastBackup: 0 }; save(); toast(t("Historique effacé, réglages des médicaments gardés"));
-};
-function prodRow(p = { name: "", dose: "" }) {
-  const r = document.createElement("div"); r.className = "prodRow";
-  r.innerHTML = `<label>${t("Nom")}<input class="pName" required maxlength="30" autocomplete="off"></label><label>${t("Dose")}<input class="pDose" maxlength="40" autocomplete="off" placeholder="5 ml"></label><button type="button" class="icon" aria-label="${t("Retirer")}">${ICON.del}</button>`;
-  r.querySelector(".pName").value = p.name; r.querySelector(".pDose").value = t(p.dose); r.dose = p.dose;
-  r.querySelector("button").onclick = () => { if ($("prodRows").children.length > 1) r.remove(); else toast(t("Il faut au moins un médicament")); };
-  return r;
-}
-$("prodAdd").onclick = () => { const r = prodRow(); $("prodRows").append(r); r.querySelector("input").focus(); };
-function editMed(m) {
-  const d = $("medDlg");
-  $("medTitle").textContent = t(m.name); $("prodRows").replaceChildren(...m.products.map(prodRow)); $("mEvery").value = m.every; $("mMax").value = m.max;
-  d.onclose = () => {
-    if (d.returnValue !== "ok") return;
-    // Une dose non modifiée garde son texte d'origine, pour rester traduisible sur l'autre téléphone.
-    const products = [...$("prodRows").children].map(r => { const v = r.querySelector(".pDose").value.trim(); return { name: r.querySelector(".pName").value.trim(), dose: v === t(r.dose ?? "") ? r.dose ?? "" : v }; }).filter(p => p.name);
-    const every = Math.round(parseFloat($("mEvery").value.replace(",", ".")) * 2) / 2, max = parseInt($("mMax").value, 10);
-    if (!products.length || !(every > 0) || !(max >= 1)) return alert(t("Il faut un nom, un écart et un maximum valides."));
-    Object.assign(S.meds.find(o => o.id === m.id) ?? m, { products, every, max }); save(); toast(t("{m} enregistré", { m: t(m.name) }));
-  };
-  d.returnValue = ""; d.showModal();
-}
-// ---- Roulettes : un tambour gravé couché, qu'on lance du doigt ----
-// o : last (dernier cran), step (largeur d'un cran), text(i), pick(i), start, loop (tourne à l'infini), color(i) en option.
-function makeDrum(el, o) {
-  const ring = el.querySelector(".rg"), norm = i => { const count = o.last + 1; return o.loop ? ((i % count) + count) % count : i; }, hold = v => o.loop ? v : Math.min(o.last, Math.max(0, v));
-  let pos = o.start ?? 0, picked = pos, notch = pos, speed = 0, drag = null, spin = 0, goal = null, angle = 16, radius = 200, width = 0;
-  el.style.setProperty("--w", o.step + "px"); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", o.last);
-  // Le tambour a toujours la largeur de la fenêtre. Avant le premier cran et après le dernier, le métal continue sans gravure.
-  function turn() {
-    const W = el.clientWidth; if (!W) return;
-    if (W !== width) {
-      width = W; for (let k = 0; k < 8; k++) radius = W / 2 * 1.03 * Math.sqrt(1 + 2 * radius / 1600);
-      angle = 2 * Math.atan(o.step / 2 / radius) * 180 / Math.PI;
-      ring.innerHTML = '<div class="lb"></div>'.repeat(2 * Math.ceil(90 / angle) + 3); ring.style.transform = `translateZ(${-radius}px)`;
-    }
-    const n = Math.round(pos), half = (ring.children.length - 1) / 2;
-    if (n !== notch) { notch = n; if (drag || spin) navigator.vibrate?.(4); }
-    [...ring.children].forEach((b, k) => {
-      const i = n + k - half, a = (i - pos) * angle, far = Math.abs(a) > 90; b.style.display = far ? "none" : ""; if (far) return;
-      b.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`; b.classList.toggle("cur", i === n);
-      if (b.i !== i || b.lang !== LANG) {
-        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : "";
-        b.classList.toggle("hot", !!c); b.style.background = c ? `linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.28)),linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
-      }
-    });
-    el.setAttribute("aria-valuenow", norm(n)); el.setAttribute("aria-valuetext", o.text(norm(n)));
-  }
-  function roll() {   // élan, puis arrêt pile sur un cran ; la page ne se redessine qu'à l'arrêt
-    if (drag) { spin = 0; return; }
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { speed = 0; pos = goal ?? Math.round(pos); }
-    if (goal === null && Math.abs(speed) > .03) { pos += speed; speed *= .94; if (pos !== hold(pos)) { pos = hold(pos); speed = 0; } }
-    else {
-      const to = goal ?? Math.round(pos), d = to - pos;
-      if (Math.abs(d) < .01) { pos = to; goal = null; turn(); spin = 0; if (picked !== norm(to)) { picked = norm(to); o.pick(picked); } return; }
-      pos += d * .25;
-    }
-    turn(); spin = requestAnimationFrame(roll);
-  }
-  const rollTo = i => { goal = hold(i); speed = 0; if (!spin) spin = requestAnimationFrame(roll); };
-  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); cancelAnimationFrame(spin); spin = 0; goal = null; speed = 0; drag = { x: e.clientX, t: e.timeStamp, x0: e.clientX, v: 0 }; });
-  el.addEventListener("pointermove", e => { if (!drag) return; const d = (drag.x - e.clientX) / o.step, dt = Math.max(4, e.timeStamp - drag.t); drag.v = drag.v * .5 + d / dt * 16 * .5; pos = hold(pos + d); drag.x = e.clientX; drag.t = e.timeStamp; turn(); });
-  const letGo = e => {
-    if (!drag) return; const g = drag; drag = null;
-    if (e.type === "pointerup" && Math.abs(e.clientX - g.x0) < 6) { const r = el.getBoundingClientRect(), a = Math.asin(Math.max(-.95, Math.min(.95, (e.clientX - r.left - r.width / 2) / radius))); return rollTo(Math.round(pos + a * 180 / Math.PI / angle)); }
-    speed = e.timeStamp - g.t > 90 ? 0 : Math.max(-1.6, Math.min(1.6, g.v)); spin = requestAnimationFrame(roll);
-  };
-  el.addEventListener("pointerup", letGo); el.addEventListener("pointercancel", letGo);
-  el.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); rollTo((goal ?? Math.round(pos)) + d); } });
-  return { draw: turn, get picked() { return picked; }, get busy() { return !!(drag || spin); },
-    // Nouvelle liste de crans, sans rien déclencher.
-    refill(last, i) { o.last = last; el.setAttribute("aria-valuemax", last); pos = picked = notch = i; goal = null; speed = 0; for (const b of ring.children) b.i = null; turn(); },
-    set(i) { cancelAnimationFrame(spin); spin = 0; goal = null; speed = 0; pos = picked = i; turn(); o.pick(i); } };
-}
-// Période : 30 min, chaque heure jusqu'à 24, chaque jour jusqu'à 7, puis tout.
-const periodDays = i => i === 0 ? 1 / 48 : i <= 24 ? i / 24 : i <= 30 ? i - 23 : 0;
-const periodName = (i = period.picked) => i === 0 ? t("30 min") : i <= 24 ? t("{h} h", { h: i }) : i <= 30 ? t("{n} j", { n: i - 23 }) : t("Tout");
-const period = makeDrum($("drum"), { last: 31, step: 58, start: 24, text: periodName, pick: i => { win = periodDays(i); render(); } });
-// Filtre de l'historique : tourne à l'infini.
-const FILTERS = [["all", () => t("Tout")], ["meds", () => "💊🧯 " + t("Médicaments")], ...S.meds.map(m => [m.id, () => emo(m) + " " + t(S.meds.find(o => o.id === m.id)?.name ?? m.name)]), ["t", () => "🌡️ " + t("Température")]];
-const fWheel = makeDrum($("fDrum"), { last: FILTERS.length - 1, step: 176, loop: true, text: i => FILTERS[i][1](), pick: i => { filter = FILTERS[i][0]; render(); } });
-// Filtre fin des températures : « Toutes », puis seulement celles notées dans l'historique, jusqu'à 40,9.
-let tVals = [];
-const tWheel = makeDrum($("tDrum"), { last: 0, step: 52, text: i => i ? fmt(tVals[i - 1]) : t("Toutes"),
-  color: i => { if (!i) return null; const v = tVals[i - 1], a = tVals[i - 2] ?? v, b = tVals[i] ?? v; return [heat((a + v) / 2), heat((v + b) / 2), inkOn(heat(v))]; },
-  pick: i => { tCut = i ? tVals[i - 1] : null; cutClosed.clear(); render(); } });
-function syncTemps() {
-  if (tWheel.busy) return;   // on ne change pas les crans sous le doigt
-  const list = [...new Set(S.temps.map(x => Math.round(x.v * 10)))].filter(n => n < 410).sort((a, b) => a - b).map(n => n / 10); if (list.join() === tVals.join()) return;
-  tVals = list; const i = tCut === null ? 0 : list.indexOf(tCut) + 1; if (!i) tCut = null; tWheel.refill(list.length, i);
-}
-$("tDir").onclick = () => { tUp = !tUp; navigator.vibrate?.(8); cutClosed.clear(); render(); };
-const drawWheels = () => { period.draw(); fWheel.draw(); tWheel.draw(); };
-// Mode d'emploi, dans la langue choisie
-$("guideBtn").onclick = () => { $("guideBody").innerHTML = GUIDE[LANG].map(([title, lines]) => `<h3>${title}</h3><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>`).join(""); $("guide").showModal(); $("guide").scrollTop = 0; };
-// Sections ouvertes ou fermées : gardé sur ce téléphone.
-const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];
-let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
-const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
-folds.forEach(f => {
-  if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
-  f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
-});
-// La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
-$("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
-$("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
-$("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
-$("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
-$("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && confirm(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }))) { S.temps = S.temps.filter(x => x.id !== last.id); save(); } };
-
-function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
-$("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; localStorage.setItem(LANG_KEY, LANG); drawLang(); };
-drawLang();
-setInterval(render, 30000);
-let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; drawWheels(); render(); } });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
-window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); render(); } });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-</script>
+<script src="app.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
 </body>
