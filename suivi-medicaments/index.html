@@ -20,7 +20,7 @@ html{scrollbar-width:none; -webkit-text-size-adjust:100%;} html::-webkit-scrollb
 body{margin:0; background:var(--ground); color:var(--ink); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
 main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:16px;}
-html[lang=th] body{line-height:1.55;} html[lang=th] h1{line-height:1.45;} html[lang=th] .now .big{font-size:32px; line-height:1.3;} html[lang=th] #wins button{font-size:12px;} @media (max-width:360px){ html[lang=th] #wins button{font-size:9.5px; padding:0 1px;} }
+html[lang=th] body{line-height:1.55;} html[lang=th] h1{line-height:1.45;} html[lang=th] .now .big{font-size:32px; line-height:1.3;}
 header{text-align:center;}
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
 #langBtn{min-height:44px; padding:0 12px; font-size:14px;}
@@ -102,6 +102,14 @@ svg{display:block;}
 .tabs button.on{background:var(--accent); color:var(--onAccent);}
 .tabs button:focus-visible{outline-offset:-3px;}
 .bar{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px;}
+/* Roulette de période : on la fait défiler, la valeur au centre est choisie */
+.period{display:flex; align-items:center; justify-content:center; gap:20px; margin:4px 0 8px;}
+.wheel{position:relative; width:124px; height:120px; flex:none; border:var(--line); border-radius:var(--r); overflow:hidden;}
+.wheel::before{content:""; position:absolute; inset:40px 5px; border-radius:var(--rs); background:#F4AE45;}
+#wins{position:relative; height:100%; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; padding:40px 0; box-sizing:border-box;}
+#wins::-webkit-scrollbar{display:none;}
+#wins button{display:block; width:100%; height:40px; min-height:0; padding:0; border:0; background:none; color:var(--soft); font-size:15px; scroll-snap-align:center;}
+#wins .on{color:var(--ink); font-size:18px; font-weight:700;}
 .toggle{display:flex; align-items:center; gap:8px; min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600;}
 .toggle i{width:20px; height:20px; border:var(--line); border-radius:3px; display:grid; place-items:center; color:transparent;}
 .toggle[aria-pressed="true"] i{background:var(--accent); color:var(--onAccent);}
@@ -192,8 +200,8 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 
   <details class="card fold" id="fCurve" open>
     <summary><h2>Température et prises</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div class="tabs" id="wins"></div>
-    <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button>
+    <div class="period"><div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
+      <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button></div>
     <div id="curve"></div>
   </details>
 
@@ -386,7 +394,7 @@ function addTemp(v, at) {
 
 // ---- Affichage ----
 const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: esc(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
-let win = null, filter = "all";
+let win = 1, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
   const now = Date.now();
@@ -436,11 +444,7 @@ function render() {
 
   // Courbe
   const takes = [...S.takes].filter(x => x.at <= now).sort((a, b) => a.at - b.at);
-  const first = Math.min(temps[0]?.at ?? now, takes[0]?.at ?? now), span = now - first, auto = span > 3 * DAY ? 7 : span > DAY ? 3 : span > 12 * HOUR ? 1 : span > 6 * HOUR ? 0.5 : 0.25, days = win ?? auto;
-  $("wins").innerHTML = "";
-  [[null, "Auto"], [0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]].forEach(([d, name]) => {
-    const b = document.createElement("button"); b.textContent = t(name); b.className = win === d ? "on" : ""; b.onclick = () => { win = d; render(); }; $("wins").append(b);
-  });
+  const first = Math.min(temps[0]?.at ?? now, takes[0]?.at ?? now), days = win;
   const from = days === 0 ? Math.min(first, now - HOUR) : now - days * DAY;
   const shown = temps.filter(x => x.at >= from), shownT = takes.filter(x => x.at >= from);
   const showAvg = !S.hideAvg, tr = showAvg ? trend(shown, shownT, from, now) : { segs: [], fit: null };
@@ -627,20 +631,31 @@ function editMed(m) {
   };
   d.returnValue = ""; d.showModal();
 }
+// Roulette de période
+const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], ROW = 40, wheel = $("wins");
+const drawWheel = () => PERIODS.forEach(([d, name], i) => { const b = wheel.children[i]; b.textContent = t(name); b.className = win === d ? "on" : ""; b.setAttribute("aria-pressed", win === d); });
+const placeWheel = () => { wheel.scrollTop = PERIODS.findIndex(p => p[0] === win) * ROW; };
+PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ top: i * ROW, behavior: "smooth" }); wheel.append(b); });
+let wheelTimer = 0;
+wheel.addEventListener("scroll", () => { clearTimeout(wheelTimer); wheelTimer = setTimeout(() => {
+  if (!wheel.clientHeight) return;   // section fermée
+  const d = PERIODS[Math.max(0, Math.min(PERIODS.length - 1, Math.round(wheel.scrollTop / ROW)))][0];
+  if (d !== win) { win = d; drawWheel(); render(); }
+}, 90); }, { passive: true });
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
 const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];
 let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
 const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
   if (f.id in foldState) f.open = foldState[f.id];
-  f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fCurve" && f.open) render(); });
+  f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fCurve" && f.open) { render(); placeWheel(); } });
 });
 $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
 $("avgBtn").onclick = () => { S.hideAvg = !S.hideAvg; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
 $("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && confirm(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }))) { S.temps = S.temps.filter(x => x.id !== last.id); save(); } };
 
-function drawLang() { applyLang(); foldText(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
+function drawLang() { applyLang(); foldText(); drawWheel(); placeWheel(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; localStorage.setItem(LANG_KEY, LANG); drawLang(); };
 drawLang();
 setInterval(render, 30000);
