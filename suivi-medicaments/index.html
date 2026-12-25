@@ -21,13 +21,16 @@ body{margin:0; background:var(--ground); color:var(--ink); font:15px/1.4 system-
   padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
 main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:16px;}
 html[lang=th] body{line-height:1.55;} html[lang=th] h1{line-height:1.45;} html[lang=th] .now .big{font-size:32px; line-height:1.3;}
-header{text-align:center;}
-.top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
-#langBtn{min-height:44px; padding:0 12px; font-size:14px;}
-.brand{display:flex; align-items:center; gap:12px; margin:4px 0 2px;}
-.brand::before,.brand::after{content:""; flex:1; height:0; border-top:1.5px solid var(--ink);}
-.brand svg{flex:none;}
-h1{font-size:27px; line-height:1.2; margin:0; font-weight:700; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
+header{display:flex; align-items:center; gap:8px; margin:0 0 10px;}
+header svg{flex:none;}
+header h1{flex:1; min-width:0; text-align:center; font-size:19px; line-height:1.2; margin:0; font-weight:700; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
+#todayTxt{flex:none; max-width:50px; font-size:12px; line-height:1.3; text-align:right;}
+#langBtn{flex:none; min-height:44px; padding:0 8px; font-size:13px;}
+@media (max-width:360px){ header{gap:6px;} header h1{font-size:17px;} }
+#latest{display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:8px 12px; border:1px solid var(--rule); border-radius:var(--r); background:var(--box); font-size:14px; line-height:1.4;}
+#latest[hidden]{display:none;}
+#latest.isNew{border:var(--line); background:#FBE6C4;}
+#latest .grow{min-width:0; overflow-wrap:anywhere;}
 h2{font-size:15px; font-weight:650; margin:0;}
 button{font:inherit; color:inherit; cursor:pointer;}
 button:focus-visible, summary:focus-visible, input:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
@@ -49,12 +52,16 @@ svg{display:block;}
 /* Sections repliables : fermées, il ne reste que le titre centré */
 .fold{padding:0 14px;}
 .fold[open]{padding-bottom:14px;}
+#fTemp[open] > summary{margin-bottom:0; min-height:44px;}
 .fold > summary{list-style:none; display:grid; grid-template-columns:24px 1fr 24px; align-items:center; min-height:52px; cursor:pointer;}
 .fold > summary::-webkit-details-marker{display:none;}
 .fold > summary h2{grid-column:2; text-align:center; font-size:17px; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif;}
 .fold > summary svg{justify-self:end; transition:transform .15s;}
 .fold[open] > summary svg{transform:rotate(180deg);}
 .fold[open] > summary{margin-bottom:8px; border-bottom:1px solid var(--rule);}
+.fold > .sub-fold{padding:0;}
+.fold > .sub-fold + .sub-fold{border-top:1px solid var(--rule);}
+.sub-fold > summary h2{font-size:15px;}
 .pair{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 /* Prochaines doses */
 [hidden]{display:none !important;}
@@ -88,11 +95,11 @@ svg{display:block;}
 .prodRow input{margin-bottom:8px;}
 .prodRow .icon{width:44px; margin-top:4px;}
 /* Température */
-.degs{display:grid; grid-template-columns:repeat(6,1fr); border:var(--line); border-radius:var(--r); overflow:hidden;}
-.degs button{height:48px; min-height:0; padding:0; border:0; font-size:15px; font-weight:600;}
+.degs{display:grid; grid-template-columns:repeat(5,1fr); border:var(--line); border-radius:var(--r); overflow:hidden;}
+.degs button{height:44px; min-height:0; padding:0; border:0; font-size:15px; font-weight:600;}
 .degs .on{font-size:20px; font-weight:700; box-shadow:inset 0 0 0 3px var(--ink);}
 .chips{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px;}
-.chip{height:58px; padding:0; border-radius:var(--rs); border:1px solid rgba(0,0,0,.25); font-weight:700; font-size:19px; font-variant-numeric:tabular-nums;}
+.chip{height:48px; padding:0; border-radius:var(--rs); border:1px solid rgba(0,0,0,.25); font-weight:700; font-size:19px; font-variant-numeric:tabular-nums;}
 .chip.on{box-shadow:0 0 0 2px var(--box),0 0 0 4px var(--ink);}
 /* Choix en ligne */
 .tabs{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:var(--line); border-radius:var(--rs); overflow:hidden; background:var(--box);}
@@ -104,7 +111,7 @@ svg{display:block;}
 #filters button:nth-child(n+3){border-top:1px solid var(--rule);}
 .tabs button.on{background:var(--accent); color:var(--onAccent);}
 .tabs button:focus-visible{outline-offset:-3px;}
-.bar{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px;}
+.bar{display:flex; align-items:center; gap:4px; min-height:48px;}
 /* Roulette de période : on la fait défiler, la valeur au centre est choisie */
 .wheel{position:relative; height:46px; margin:4px 0; border:var(--line); border-radius:var(--r); overflow:hidden;}
 .wheel::before{content:""; position:absolute; top:4px; bottom:4px; left:calc(50% - 34px); width:68px; border-radius:var(--rs); background:#F4AE45;}
@@ -189,31 +196,27 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <body>
 <main>
   <header>
-    <div class="top"><span class="sub" id="todayTxt"></span><button class="btn" id="langBtn"></button></div>
-    <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g transform="rotate(-35 17 17)" stroke="#1B1B1A" stroke-width="1.8"><path d="M17 10H9a7 7 0 000 14h8z" fill="#3D5A80"/><path d="M17 10h8a7 7 0 010 14h-8z" fill="#F4AE45"/></g></svg></div>
+    <svg width="28" height="28" viewBox="2 2 30 30" aria-hidden="true"><g transform="rotate(-35 17 17)" stroke="#1B1B1A" stroke-width="1.8"><path d="M17 10H9a7 7 0 000 14h8z" fill="#3D5A80"/><path d="M17 10h8a7 7 0 010 14h-8z" fill="#F4AE45"/></g></svg>
     <h1>Suivi des médicaments</h1>
+    <span class="sub" id="todayTxt"></span>
+    <button class="btn" id="langBtn"></button>
   </header>
+  <p id="latest" class="num" aria-live="polite" hidden></p>
 
   <section class="card meds" aria-label="Prochaines doses">
     <div id="meds"></div>
     <p class="medsNote">Heures au plus tôt, si chaque dose est prise à l'heure prévue.</p>
   </section>
 
-  <details class="card fold" id="fMeds">
-    <summary><h2>Fiches des médicaments</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div id="medList"></div>
-  </details>
-
   <details class="card fold" id="fTemp" open>
     <summary><h2>Température</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div class="bar"><span id="lastTemp" class="num" style="font-weight:700; font-size:17px"></span><button class="icon" id="tundo" aria-label="Annuler la dernière mesure"></button></div>
+    <div class="bar"><span id="lastTemp" class="num" style="font-weight:700; font-size:17px"></span><button class="icon" id="tundo" aria-label="Annuler la dernière mesure"></button><button class="text" id="tback" style="margin-left:auto" aria-label="Noter à une autre heure">Autre heure</button></div>
     <div class="degs" id="degs" role="group" aria-label="Degrés"></div>
     <div class="chips" id="chips"></div>
-    <button class="text center" id="tback">Noter à une autre heure</button>
   </details>
 
   <details class="card fold" id="fCurve" open>
-    <summary><h2>Température et prises</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <summary><h2>Graphique</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
     <div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
     <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button>
     <div id="curve"></div>
@@ -225,28 +228,34 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     <div id="hist" class="days"></div>
   </details>
 
-  <details class="card fold" id="shareCard" open hidden>
-    <summary><h2>Partage</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <p id="shareState" style="margin:0; text-align:center" aria-live="polite"></p>
-    <div id="sharePeople"></div>
-    <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
-    <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
-    <button class="btn main" id="shareMine" style="width:100%; margin-top:12px" hidden></button>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px">
-      <button class="btn" id="shareOut" hidden>Se déconnecter</button>
-    </div>
-  </details>
-
-  <details class="card fold" id="fSave" open>
-    <summary><h2>Sauvegarde</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div class="pair">
-      <button class="btn main" id="export">Sauvegarder</button>
-      <button class="btn" id="import">Restaurer</button>
-      <button class="btn" id="csv">Exporter en CSV</button>
-      <button class="btn danger" id="wipe">Effacer l'historique</button>
-    </div>
-    <p class="note" id="saveInfo"></p>
-    <input type="file" id="file" accept="application/json,.json" hidden>
+  <details class="card fold" id="fSet">
+    <summary><h2>Paramètres</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <details class="fold sub-fold" id="fMeds">
+      <summary><h2>Fiches des médicaments</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <div id="medList"></div>
+    </details>
+    <details class="fold sub-fold" id="shareCard" open hidden>
+      <summary><h2>Partage</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <p id="shareState" style="margin:0; text-align:center" aria-live="polite"></p>
+      <div id="sharePeople"></div>
+      <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
+      <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
+      <button class="btn main" id="shareMine" style="width:100%; margin-top:12px" hidden></button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px">
+        <button class="btn" id="shareOut" hidden>Se déconnecter</button>
+      </div>
+    </details>
+    <details class="fold sub-fold" id="fSave">
+      <summary><h2>Sauvegarde</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <div class="pair">
+        <button class="btn main" id="export">Sauvegarder</button>
+        <button class="btn" id="import">Restaurer</button>
+        <button class="btn" id="csv">Exporter en CSV</button>
+        <button class="btn danger" id="wipe">Effacer l'historique</button>
+      </div>
+      <p class="note" id="saveInfo"></p>
+      <input type="file" id="file" accept="application/json,.json" hidden>
+    </details>
   </details>
 
   <button class="text center" id="foldAll" style="margin:-6px auto"></button>
@@ -382,7 +391,7 @@ const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floo
 
 function addTake(med, at, prod) {
   if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
-  S.takes.push({ id: newId(), med, at, dose: prod.dose || undefined, prod: prod.name, by: S.me }); save();
+  S.latest = newId(); S.takes.push({ id: S.latest, med, at, dose: prod.dose || undefined, prod: prod.name, by: S.me }); save();
   toast(t("{m} noté à {h}", { m: prod.name, h: clock(at) }));
 }
 // Prise du même groupe trop proche de cette heure (pour éviter une dose notée ou donnée deux fois).
@@ -408,17 +417,26 @@ function ask(title, init, o = {}) {
 }
 function addTemp(v, at) {
   if (S.temps.some(x => x.v === v && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
-  S.temps.push({ id: newId(), at, v, by: S.me }); save();
+  deg = null; S.latest = newId(); S.temps.push({ id: S.latest, at, v, by: S.me }); save();
   toast(t(Date.now() - at > 120000 ? "{v} °C noté ({h})" : "{v} °C noté", { v: fmt(v), h: clock(at) }));
 }
 
 // ---- Affichage ----
 const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: (S.icons?.[x.by] ? S.icons[x.by] + " " : "") + esc(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
+// Tout en haut : la dernière chose notée, sur ce téléphone ou un autre.
+function drawLatest(now) {
+  const all = [...S.takes, ...S.temps], x = all.find(o => o.id === S.latest) ?? all.filter(o => o.at <= now).sort((a, b) => b.at - a.at)[0], p = $("latest");
+  p.hidden = !x; if (!x) return;
+  const fresh = !!window.Sync?.isNew(x.id), day = dayName(x.at) === dayName(now) ? "" : dayName(x.at) === dayName(now - DAY) ? t("hier") + " " : shortDay(x.at) + " ";
+  p.className = "num" + (fresh ? " isNew" : "");
+  p.innerHTML = `<span class="dot" style="background:${x.med ? medOf(x).color : heat(x.v)}"></span><span class="grow"><span class="sub">${t("Dernier ajout")}</span> <b>${x.med ? esc(drug(x)) : fmt(x.v) + " °C"}</b> · ${day}${clock(x.at)}${by(x)}</span>`;
+}
 let deg = null, win = 1, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
   const now = Date.now();
-  $("todayTxt").textContent = new Date(now).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "long" });
+  $("todayTxt").textContent = new Date(now).toLocaleDateString(locale(), { weekday: "short" }) + " " + new Date(now).toLocaleDateString(locale(), { day: "numeric", month: "short" }).replace(/ /g, "\u00a0");
+  drawLatest(now);
   $("meds").innerHTML = "";
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at);
   for (const m of S.meds) {
@@ -455,15 +473,15 @@ function render() {
   $("lastTemp").textContent = lastT ? fmt(lastT.v) + " °C · " + clock(lastT.at) : t("Aucune mesure");
   $("tundo").hidden = !lastT; $("tundo").innerHTML = ICON.undo;
   // Deux touches : le degré, puis le dixième. Le degré de la dernière mesure est déjà ouvert.
-  const recent = lastT && now - lastT.at < 6 * HOUR ? lastT : null, d0 = deg ?? Math.min(41, Math.max(36, Math.floor(recent ? recent.v : 37)));
+  const recent = lastT && now - lastT.at < 6 * HOUR ? lastT : null, d0 = deg ?? Math.min(41, Math.max(37, Math.floor(recent ? recent.v : 37)));
   $("degs").innerHTML = ""; $("chips").innerHTML = "";
-  for (let d = 36; d <= 41; d++) {
+  for (let d = 37; d <= 41; d++) {
     const b = document.createElement("button"); b.className = d === d0 ? "on" : ""; b.setAttribute("aria-pressed", d === d0); b.textContent = d + "°"; paint(b, d, 1);
     b.onclick = () => { deg = d; render(); }; $("degs").append(b);
   }
   for (let i = 0; i < 10; i++) {
     const v = (d0 * 10 + i) / 10, b = document.createElement("button"); b.className = "chip" + (recent && recent.v === v ? " on" : ""); b.textContent = fmt(v); paint(b, v, .1);
-    b.onclick = () => { deg = null; addTemp(v, Date.now()); }; $("chips").append(b);
+    b.onclick = () => { addTemp(v, Date.now()); }; $("chips").append(b);
   }
 
   // Courbe
@@ -656,7 +674,7 @@ function editMed(m) {
   d.returnValue = ""; d.showModal();
 }
 // Roulette de période
-const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], STEP = 68, wheel = $("wins");
+const PERIODS = [[1 / 48, "30 min"], [1 / 8, "3 h"], [0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], STEP = 68, wheel = $("wins");
 const drawWheel = () => PERIODS.forEach(([d, name], i) => { const b = wheel.children[i]; b.textContent = t(name); b.className = win === d ? "on" : ""; b.setAttribute("aria-pressed", win === d); });
 const placeWheel = () => { wheel.scrollLeft = PERIODS.findIndex(p => p[0] === win) * STEP; };
 PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ left: i * STEP, behavior: "smooth" }); wheel.append(b); });

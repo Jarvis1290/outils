@@ -150,6 +150,8 @@
     apply(state); S.known = Object.fromEntries(remote);
     const start = !ready; sent = new Map(); ready = true;
     news.forEach(([id, t]) => t && id !== MEDS_ID && fresh.add(id));
+    const added = news.filter(([id, t]) => t && id !== MEDS_ID && !before[id]).sort((a, b) => JSON.parse(b[1]).at - JSON.parse(a[1]).at)[0];
+    if (added) S.latest = added[0];
     save();                 // garde sur le téléphone, affiche, puis envoie ce qui manque
     if (start) { beat(); claimColor(); }
     if (news.length) {
@@ -195,7 +197,9 @@
   };
   window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id) };
   window.addEventListener("online", draw); window.addEventListener("offline", draw);
-  card.hidden = false; draw();
+  card.hidden = false;
+  // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
+  if (!("fSet" in foldState) && !S.linked) $("fSet").open = true; draw();
 
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   (async () => {
