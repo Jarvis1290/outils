@@ -278,7 +278,7 @@ function render() {
     c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
     $("meds").append(c);
   }
-  $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("medLock").textContent = lock && t(lock);
+  $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("wipe").hidden = !!lock; $("medLock").textContent = lock && t(lock);
   for (const m of S.meds) {
     const r = document.createElement("div"); r.className = "sheet";
     r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div>${esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div>`).join("")}
@@ -507,7 +507,8 @@ $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { mergeSave(JSON.parse(await f.text())); } catch { alert(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
 };
-$("wipe").onclick = async () => {
+$("wipe").onclick = async () => {   // avec le partage : administrateur seulement
+  if (window.Sync?.medLock()) return;
   if (!confirm(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."))) return;
   if (!confirm(t("Vraiment tout effacer ?"))) return;
   if (window.Sync?.on() && !await window.Sync.backup() && !confirm(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"))) return;
