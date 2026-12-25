@@ -79,6 +79,7 @@ const TH = {
   "{m} enregistré": "บันทึก {m} แล้ว",
   "Aucune mesure": "ยังไม่ได้วัด",
   // Graphique
+  "Degrés": "องศา",
   "Période affichée": "ช่วงเวลาที่แสดง",
   "6 h": "6 ชม.", "12 h": "12 ชม.", "24 h": "24 ชม.", "3 j": "3 วัน", "7 j": "7 วัน", "Tout": "ทั้งหมด",
   "Pas encore de mesure ni de prise sur cette période": "ยังไม่มีข้อมูลในช่วงเวลานี้",
@@ -121,6 +122,8 @@ const TH = {
   // Partage
   "Connecte-toi pour voir les mêmes prises et températures sur tous les téléphones.": "เข้าสู่ระบบเพื่อให้โทรศัพท์ทุกเครื่องเห็นข้อมูลเดียวกัน",
   "Dernières connexions": "การเข้าใช้ล่าสุด",
+  "Mon émoticône": "อีโมจิของฉัน",
+  "Il faut internet pour changer l'émoticône": "ต้องต่ออินเทอร์เน็ตเพื่อเปลี่ยนอีโมจิ",
   "Ma couleur": "สีของฉัน",
   "Couleur {n}": "สีที่ {n}",
   "C'est la couleur de {p}. Échanger vos couleurs ?": "นี่คือสีของ {p} ต้องการสลับสีกันไหม?",

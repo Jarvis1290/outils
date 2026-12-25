@@ -88,9 +88,12 @@ svg{display:block;}
 .prodRow input{margin-bottom:8px;}
 .prodRow .icon{width:44px; margin-top:4px;}
 /* Température */
-.chips{display:grid; grid-template-columns:repeat(6,1fr); gap:6px;}
-.chip{height:48px; padding:0; border-radius:var(--rs); border:1px solid var(--c); border-bottom-width:4px; background:var(--box); font-weight:500; font-size:15px; font-variant-numeric:tabular-nums;}
-.chip.on{background:var(--c); color:#fff; font-weight:700;}
+.degs{display:grid; grid-template-columns:repeat(6,1fr); border:var(--line); border-radius:var(--r); overflow:hidden;}
+.degs button{height:48px; min-height:0; padding:0; border:0; font-size:15px; font-weight:600;}
+.degs .on{font-size:20px; font-weight:700; box-shadow:inset 0 0 0 3px var(--ink);}
+.chips{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:8px;}
+.chip{height:58px; padding:0; border-radius:var(--rs); border:1px solid rgba(0,0,0,.25); font-weight:700; font-size:19px; font-variant-numeric:tabular-nums;}
+.chip.on{box-shadow:0 0 0 2px var(--box),0 0 0 4px var(--ink);}
 /* Choix en ligne */
 .tabs{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:var(--line); border-radius:var(--rs); overflow:hidden; background:var(--box);}
 .tabs button{height:46px; padding:0 3px; border:0; border-left:1px solid var(--rule); background:none; font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -103,13 +106,13 @@ svg{display:block;}
 .tabs button:focus-visible{outline-offset:-3px;}
 .bar{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px;}
 /* Roulette de période : on la fait défiler, la valeur au centre est choisie */
-.period{display:flex; align-items:center; justify-content:center; gap:20px; margin:4px 0 8px;}
-.wheel{position:relative; width:124px; height:120px; flex:none; border:var(--line); border-radius:var(--r); overflow:hidden;}
-.wheel::before{content:""; position:absolute; inset:40px 5px; border-radius:var(--rs); background:#F4AE45;}
-#wins{position:relative; height:100%; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; padding:40px 0; box-sizing:border-box;}
+.wheel{position:relative; height:46px; margin:4px 0; border:var(--line); border-radius:var(--r); overflow:hidden;}
+.wheel::before{content:""; position:absolute; top:4px; bottom:4px; left:calc(50% - 34px); width:68px; border-radius:var(--rs); background:#F4AE45;}
+#wins{position:relative; display:flex; height:100%; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);}
 #wins::-webkit-scrollbar{display:none;}
-#wins button{display:block; width:100%; height:40px; min-height:0; padding:0; border:0; background:none; color:var(--soft); font-size:15px; scroll-snap-align:center;}
-#wins .on{color:var(--ink); font-size:18px; font-weight:700;}
+#wins::before,#wins::after{content:""; flex:none; width:calc(50% - 34px);}
+#wins button{flex:none; width:68px; height:100%; min-height:0; padding:0; border:0; background:none; color:var(--soft); font-size:15px; white-space:nowrap; scroll-snap-align:center;}
+#wins .on{color:var(--ink); font-size:17px; font-weight:700;}
 .toggle{display:flex; align-items:center; gap:8px; min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600;}
 .toggle i{width:20px; height:20px; border:var(--line); border-radius:3px; display:grid; place-items:center; color:transparent;}
 .toggle[aria-pressed="true"] i{background:var(--accent); color:var(--onAccent);}
@@ -148,15 +151,22 @@ svg{display:block;}
 .item.own .icon{color:var(--ink);}
 .own .who{color:var(--pt); font-weight:600;}
 .person.own{background:var(--pb); box-shadow:inset 5px 0 0 var(--p); padding-left:16px; padding-right:10px;}
-.person{display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere;}
+.person{display:flex; flex-wrap:wrap; gap:10px; padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere;}
 #sharePeople:not(:empty){margin-top:10px;}
 .visits{list-style:none; margin:2px 0 0; padding:0; font-size:13px;}
 .visits li{padding:2px 0; border-top:1px solid var(--rule);}
 .visits li::first-letter{text-transform:uppercase;}
-.swatches{display:grid; grid-template-columns:repeat(8,1fr); gap:2px; margin-top:4px;}
+.person > .grow{flex:1 1 0; min-width:0;}
+.person .live{display:inline-block; margin:0 2px 0 0;}
+.picks{flex:1 0 100%; min-width:0;}
+.swatches{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:2px; margin-top:4px;}
 .swatches button{height:44px; padding:0; border:0; background:none; display:grid; place-items:center;}
 .swatches i{width:28px; height:28px; border-radius:var(--rs); background:var(--p); color:#fff; display:grid; place-items:center;}
 .swatches .on i{outline:2px solid var(--ink); outline-offset:2px;}
+.swatches.faces{grid-template-columns:repeat(6,minmax(0,1fr));}
+.swatches.faces button{font-size:24px; line-height:1; border-radius:var(--rs);}
+.swatches.faces .on{outline:2px solid var(--ink); outline-offset:-3px; background:var(--box);}
+.face{flex:none; width:44px; height:44px; display:grid; place-items:center; font-size:28px; line-height:1; border-radius:var(--r); background:var(--box); border:1.5px solid var(--p,var(--rule));}
 .live{width:10px; height:10px; flex:none; margin-top:5px; border-radius:50%; border:1.5px solid var(--soft);}
 .live.on{background:#3F6E4E; border-color:#3F6E4E;}
 .new{display:inline-block; padding:1px 6px; border-radius:3px; background:var(--accent); color:var(--onAccent); font-size:11px; font-weight:600;}
@@ -194,14 +204,15 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   <details class="card fold" id="fTemp" open>
     <summary><h2>Température</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
     <div class="bar"><span id="lastTemp" class="num" style="font-weight:700; font-size:17px"></span><button class="icon" id="tundo" aria-label="Annuler la dernière mesure"></button></div>
+    <div class="degs" id="degs" role="group" aria-label="Degrés"></div>
     <div class="chips" id="chips"></div>
     <button class="text center" id="tback">Noter à une autre heure</button>
   </details>
 
   <details class="card fold" id="fCurve" open>
     <summary><h2>Température et prises</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div class="period"><div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
-      <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button></div>
+    <div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
+    <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button>
     <div id="curve"></div>
   </details>
 
@@ -275,7 +286,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <script src="lang.js"></script>
 <script>
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "14", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "15", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -295,7 +306,6 @@ function groupMeds(list) {
   });
 }
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const VALUES = Array.from({ length: 16 }, (_, i) => Math.round((37 + i * 0.2) * 10) / 10);
 // Icônes au trait, même épaisseur partout.
 const svgIcon = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -333,7 +343,13 @@ if (navigator.storage?.persist) navigator.storage.persist();
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => "#" + rgb(a).map((x, i) => Math.round(x + (rgb(b)[i] - x) * t).toString(16).padStart(2, "0")).join("");
-const heat = v => { const x = Math.min(Math.max(v, 37), 40.5); return x <= 38.5 ? mix("#3F6E4E", "#8C6A1E", (x - 37) / 1.5) : x <= 40 ? mix("#8C6A1E", "#A8312A", (x - 38.5) / 1.5) : mix("#A8312A", "#6E1A16", (x - 40) / 0.5); };
+// Vert herbe à 37, jaune, orange, puis rouge sang : couleur de chaque température.
+const HEAT = [[37, "#6FD72B"], [37.6, "#B9DC22"], [38.1, "#F7CF1D"], [38.6, "#FF9F1A"], [39.1, "#F5641E"], [39.6, "#E02A1B"], [40.2, "#BE0712"], [41.5, "#8A0010"]];
+const heat = v => { const x = Math.min(Math.max(v, 37), 41.5), i = Math.max(1, HEAT.findIndex(h => x <= h[0])), [a, ca] = HEAT[i - 1], [b, cb] = HEAT[i]; return mix(ca, cb, (x - a) / (b - a)); };
+// Texte noir ou blanc : celui qui contraste le plus avec la case.
+const lum = h => rgb(h).map(c => c / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((n, c, i) => n + c * [.2126, .7152, .0722][i], 0);
+const inkOn = h => lum(h) > .19 ? "#141413" : "#fff";
+const paint = (b, v, step) => { b.style.background = `linear-gradient(90deg, ${heat(v)}, ${heat(v + step)})`; b.style.color = inkOn(heat(v + step / 2)); };
 
 // Même règle que le widget : au moins N h après la dernière prise, et pas plus de X prises sur 24 h glissantes.
 function plan(m, now) {
@@ -393,8 +409,8 @@ function addTemp(v, at) {
 }
 
 // ---- Affichage ----
-const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: esc(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
-let win = 1, filter = "all";
+const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: (S.icons?.[x.by] ? S.icons[x.by] + " " : "") + esc(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
+let deg = null, win = 1, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
   const now = Date.now();
@@ -434,12 +450,16 @@ function render() {
   const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
   $("lastTemp").textContent = lastT ? fmt(lastT.v) + " °C · " + clock(lastT.at) : t("Aucune mesure");
   $("tundo").hidden = !lastT; $("tundo").innerHTML = ICON.undo;
-  $("chips").innerHTML = "";
-  for (const v of VALUES) {
-    const b = document.createElement("button"); b.className = "chip" + (lastT && lastT.v === v && now - lastT.at < 6 * HOUR ? " on" : "");
-    b.style.setProperty("--c", heat(v)); b.textContent = fmt(v);
-    b.onclick = () => addTemp(v, Date.now());
-    $("chips").append(b);
+  // Deux touches : le degré, puis le dixième. Le degré de la dernière mesure est déjà ouvert.
+  const recent = lastT && now - lastT.at < 6 * HOUR ? lastT : null, d0 = deg ?? Math.min(41, Math.max(36, Math.floor(recent ? recent.v : 37)));
+  $("degs").innerHTML = ""; $("chips").innerHTML = "";
+  for (let d = 36; d <= 41; d++) {
+    const b = document.createElement("button"); b.className = d === d0 ? "on" : ""; b.setAttribute("aria-pressed", d === d0); b.textContent = d + "°"; paint(b, d, 1);
+    b.onclick = () => { deg = d; render(); }; $("degs").append(b);
+  }
+  for (let i = 0; i < 10; i++) {
+    const v = (d0 * 10 + i) / 10, b = document.createElement("button"); b.className = "chip" + (recent && recent.v === v ? " on" : ""); b.textContent = fmt(v); paint(b, v, .1);
+    b.onclick = () => { deg = null; addTemp(v, Date.now()); }; $("chips").append(b);
   }
 
   // Courbe
@@ -561,8 +581,8 @@ function curveSvg(pts, takes, from, to, tr) {
   }
   if (tr.fit) s += `<line x1="${x(tr.fit.t0)}" x2="${x(tr.fit.t1)}" y1="${y(tr.fit.v0)}" y2="${y(tr.fit.v1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" opacity=".8"><title>${t("Tendance")}</title></line>`;
   if (pts.length) {
-    if (pts.length > 1) s += `<polyline fill="none" stroke="${heat(pts[pts.length - 1].v)}" stroke-width="3" stroke-linejoin="round" points="${pts.map(p => x(p.at) + "," + y(p.v)).join(" ")}"/>`;
-    for (const p of pts) s += `<circle cx="${x(p.at)}" cy="${y(p.v)}" r="4" fill="${heat(p.v)}"><title>${fmt(p.v)} °C · ${clock(p.at)}</title></circle>`;
+    if (pts.length > 1) { const line = pts.map(p => x(p.at) + "," + y(p.v)).join(" "); s += [["#1B1B1A", 5], [heat(pts[pts.length - 1].v), 3]].map(([c, w]) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`).join(""); }
+    for (const p of pts) s += `<circle cx="${x(p.at)}" cy="${y(p.v)}" r="4.5" fill="${heat(p.v)}" stroke="#1B1B1A"><title>${fmt(p.v)} °C · ${clock(p.at)}</title></circle>`;
   }
   return s + `</svg>`;
 }
@@ -632,14 +652,14 @@ function editMed(m) {
   d.returnValue = ""; d.showModal();
 }
 // Roulette de période
-const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], ROW = 40, wheel = $("wins");
+const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], STEP = 68, wheel = $("wins");
 const drawWheel = () => PERIODS.forEach(([d, name], i) => { const b = wheel.children[i]; b.textContent = t(name); b.className = win === d ? "on" : ""; b.setAttribute("aria-pressed", win === d); });
-const placeWheel = () => { wheel.scrollTop = PERIODS.findIndex(p => p[0] === win) * ROW; };
-PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ top: i * ROW, behavior: "smooth" }); wheel.append(b); });
+const placeWheel = () => { wheel.scrollLeft = PERIODS.findIndex(p => p[0] === win) * STEP; };
+PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ left: i * STEP, behavior: "smooth" }); wheel.append(b); });
 let wheelTimer = 0;
 wheel.addEventListener("scroll", () => { clearTimeout(wheelTimer); wheelTimer = setTimeout(() => {
-  if (!wheel.clientHeight) return;   // section fermée
-  const d = PERIODS[Math.max(0, Math.min(PERIODS.length - 1, Math.round(wheel.scrollTop / ROW)))][0];
+  if (!wheel.clientWidth) return;   // section fermée
+  const d = PERIODS[Math.max(0, Math.min(PERIODS.length - 1, Math.round(wheel.scrollLeft / STEP)))][0];
   if (d !== win) { win = d; drawWheel(); render(); }
 }, 90); }, { passive: true });
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
