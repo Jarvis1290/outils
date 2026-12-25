@@ -38,11 +38,15 @@
 
   // ---- Qui est là : une fiche par compte, rangée à côté des entrées (mêmes règles d'accès) ----
   const PRES = "_presence_", stampNow = () => firebase.firestore.FieldValue.serverTimestamp();
-  const what = t => { const x = JSON.parse(t); return x.k === "temp" ? fmt(x.v) + " °C de " + clock(x.at) : x.k === "take" ? (S.meds.find(m => m.id === x.med)?.name ?? "une prise") + " de " + clock(x.at) : "les réglages des médicaments"; };
-  const describe = (list, before) => { // list : [id, texte ou null] ; before : état d'avant
-    if (list.length !== 1) return "a fait " + list.length + " changements";
-    const [id, t] = list[0]; return t === null ? "a supprimé " + what(before[id]) : (before[id] || id === MEDS_ID ? "a modifié " : "a noté ") + what(t);
+  // Un changement est gardé sous une forme neutre, pour s'afficher dans la langue de chaque téléphone.
+  const what = json => { const x = JSON.parse(json); return x.k === "temp" ? t("{v} °C de {h}", { v: fmt(x.v), h: clock(x.at) }) : x.k === "take" ? t("{m} de {h}", { m: S.meds.find(m => m.id === x.med)?.name ?? t("une prise"), h: clock(x.at) }) : t("les réglages des médicaments"); };
+  const toEvent = (list, before) => { // list : [id, texte ou null] ; before : état d'avant
+    if (list.length !== 1) return { n: list.length };
+    const [id, now] = list[0]; return now === null ? { act: "a supprimé {q}", x: before[id] } : { act: before[id] || id === MEDS_ID ? "a modifié {q}" : "a noté {q}", x: now };
   };
+  const describe = ev => ev.x ? t(ev.act, { q: what(ev.x) }) : t("a fait {n} changements", { n: ev.n });
+  // Texte du dernier changement ; « last » (français) reste lu et écrit pour un téléphone pas encore à jour.
+  function lastText(p) { try { if (p.ev?.last === p.last) return describe(p.ev); } catch {} return p.last; }
   const me = more => ({ k: "presence", name: S.me || user.email, email: user.email, ...more });
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow() }), { merge: true }).catch(e => console.warn("présence", e.code)); };
   // Une couleur par personne, la même sur tous les téléphones. Le premier connecté est bleu azur, le suivant violet.
@@ -61,30 +65,30 @@
     if (c) col.doc(PRES + user.uid).set(me({ c }), { merge: true }).catch(() => {});
   }
   $("shareSwap").onclick = () => {
-    if (!navigator.onLine) return toast("Il faut internet pour changer les couleurs");
+    if (!navigator.onLine) return toast(t("Il faut internet pour changer les couleurs"));
     const b = firebase.firestore().batch(); people.filter(p => p.color).forEach(p => b.set(col.doc(PRES + p.uid), { c: COLORS[1 - COLORS.indexOf(p.color)] }, { merge: true }));
     b.commit().catch(fail);
   };
   setInterval(() => { if (document.visibilityState === "visible") { beat(true); drawPeople(); } }, 60000);
   document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
-  function when(ms) { const n = Date.now(); return n - ms < 60000 ? "à l'instant" : (dayName(ms) === dayName(n) ? "aujourd'hui" : dayName(ms) === dayName(n - DAY) ? "hier" : "le " + shortDay(ms).toLowerCase()) + " à " + clock(ms); }
+  function when(ms) { const n = Date.now(), d = dayName(ms); return n - ms < 60000 ? t("à l'instant") : t(d === dayName(n) ? "aujourd'hui à {h}" : d === dayName(n - DAY) ? "hier à {h}" : "le {j} à {h}", { h: clock(ms), j: shortDay(ms).toLowerCase() }); }
   // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
   const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
   $("shareMine").onclick = () => {
-    const n = unnamed().length; if (!n || !confirm("Mettre ton nom (" + S.me + ") et ta couleur sur " + (n > 1 ? "les " + n + " lignes" : "la ligne") + " sans nom ?")) return;
-    unnamed().forEach(x => { x.by = S.me; }); save(); toast("C'est à ton nom");
+    const n = unnamed().length; if (!n || !confirm(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: S.me, n }))) return;
+    unnamed().forEach(x => { x.by = S.me; }); save(); toast(t("C'est à ton nom"));
   };
   function drawPeople() {
     const free = user && ready ? unnamed().length : 0;
-    $("shareMine").hidden = !free; $("shareMine").textContent = free > 1 ? "Les " + free + " lignes sans nom sont à moi" : "La ligne sans nom est à moi";
+    $("shareMine").hidden = !free; $("shareMine").textContent = tn(free, "La ligne sans nom est à moi", "Les {n} lignes sans nom sont à moi");
     $("shareSwap").hidden = !(user && ready && live && people.filter(p => p.color).length === 2);
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
-      return `<div class="person ${p.color || ""}"><span class="live ${on ? "on" : ""}"></span><div class="grow"><b>${esc(p.name)}</b>${mine ? " (toi)" : ""}<div class="sub">${esc(p.email)}</div>
-        <div>${p.out ? "Déconnecté du partage" : on ? (mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? "Hors ligne" : "Connecté, vu " + when(p.seen)}</div>
-        ${p.last ? `<div class="sub">${esc(p.last[0].toUpperCase() + p.last.slice(1))} (${when(p.lastAt)})</div>` : ""}</div></div>`;
-    }).join("") + (list.length === 1 ? `<p class="note">Personne d'autre ne s'est encore connecté.</p>` : "");
+      return `<div class="person ${p.color || ""}"><span class="live ${on ? "on" : ""}"></span><div class="grow"><b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
+        <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
+        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}</div></div>`;
+    }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
   }
 
   // ---- Envoi et réception ----
@@ -92,10 +96,11 @@
     if (!ready) return draw();
     const todo = [...pending()].filter(([id, t]) => !sent.has(id) || sent.get(id) !== t);
     draw();
+    const ev = todo.length ? toEvent(todo, S.known) : null, last = ev && inFrench(() => describe(ev));
     for (let i = 0; i < todo.length; i += 400) {
       const part = todo.slice(i, i + 400), b = firebase.firestore().batch();
       for (const [id, t] of part) { sent.set(id, t); t === null ? b.delete(col.doc(id)) : b.set(col.doc(id), JSON.parse(t)); }
-      b.set(col.doc(PRES + user.uid), me({ last: describe(todo, S.known), lastAt: stampNow(), on: document.visibilityState === "visible", out: false, seen: stampNow() }), { merge: true });
+      b.set(col.doc(PRES + user.uid), me({ last, ev: { ...ev, last }, lastAt: stampNow(), on: document.visibilityState === "visible", out: false, seen: stampNow() }), { merge: true });
       b.commit().catch(e => { part.forEach(([id, t]) => { if (sent.get(id) === t) sent.delete(id); }); fail(e); });
     }
   }
@@ -105,7 +110,7 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = colorPeople();
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
@@ -127,7 +132,7 @@
     news.forEach(([id, t]) => t && id !== MEDS_ID && fresh.add(id));
     save();                 // garde sur le téléphone, affiche, puis envoie ce qui manque
     if (start) { beat(); claimColor(); }
-    if (news.length) { const who = people.filter(p => p.uid !== user?.uid); toast(news.length > 1 || who.length !== 1 ? news.length + (news.length > 1 ? " nouveautés reçues" : " nouveauté reçue") : who[0].name + " " + describe(news, before)); }
+    if (news.length) { const who = people.filter(p => p.uid !== user?.uid); toast(news.length > 1 || who.length !== 1 ? tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues") : who[0].name + " " + describe(toEvent(news, before))); }
   }
   function fail(e) {
     console.warn("partage", e.code || e);
@@ -146,26 +151,26 @@
   // ---- Carte « Partage » ----
   function draw() {
     const n = S.linked ? pending().size : 0;
-    $("shareState").textContent = loading ? "Connexion…" : error ? error : !user ? "Connecte-toi pour voir les mêmes prises et températures sur les deux téléphones."
-      : !live || !navigator.onLine ? "Hors ligne" + (n ? " : " + n + " changement" + (n > 1 ? "s" : "") + " à envoyer" : "") + "."
-      : n ? "Envoi en cours…" : "À jour sur les téléphones connectés.";
+    $("shareState").textContent = loading ? t("Connexion…") : error ? t(error) : !user ? t("Connecte-toi pour voir les mêmes prises et températures sur les deux téléphones.")
+      : !live || !navigator.onLine ? n ? tn(n, "Hors ligne : {n} changement à envoyer.", "Hors ligne : {n} changements à envoyer.") : t("Hors ligne.")
+      : t(n ? "Envoi en cours…" : "À jour sur les téléphones connectés.");
     $("shareState").classList.toggle("warn", !!error);
     $("shareWho").textContent = user && !ready ? user.email : ""; drawPeople();
     $("shareIn").hidden = !!user || loading; $("shareOut").hidden = !user;
   }
   $("shareIn").onclick = async () => {
-    if (!window.firebase?.auth) return toast("Il faut internet pour se connecter");
+    if (!window.firebase?.auth) return toast(t("Il faut internet pour se connecter"));
     try { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); await firebase.auth().signInWithPopup(p); }
     catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) { error = e.code === "auth/popup-blocked" ? "Le téléphone a bloqué la fenêtre de connexion. Autorise-la puis réessaie." : "La connexion n'a pas marché. Réessaie."; console.warn(e.code); draw(); } }
   };
   $("shareOut").onclick = async () => {
-    if (!confirm("Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour.")) return;
+    if (!confirm(t("Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour."))) return;
     // On arrête d'abord l'écoute (sinon une réception remettrait « connecté »), puis on le signale, sans bloquer si le réseau manque.
     stop?.(); stop = null; const was = ready; ready = false;
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, on: () => !!S.linked, isNew: id => fresh.has(id) };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id) };
   window.addEventListener("online", draw); window.addEventListener("offline", draw);
   card.hidden = false; draw();
 
