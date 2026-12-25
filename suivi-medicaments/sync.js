@@ -57,7 +57,7 @@
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow(), ...(on && visit()) }), { merge: true }).catch(e => console.warn("présence", e.code)); };
   // Une couleur par personne, la même sur tous les téléphones. Chacun choisit la sienne ; sinon, la première libre.
   const COLORS = ["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo"];
-  const FACES = ["👨", "👩", "👴", "👵", "🧔", "👱‍♀️", "👧", "👶", "🐻", "🐱", "🐶", "🦊", "🐼", "🦁", "🐰", "🦉", "🌸", "🌻", "⭐", "❤️", "🌈", "🍀", "⚽", "🚗"];
+  const FACES = "👨 👩 👴 👵 🧔 👱‍♀️ 👧 👦 👶 🧑‍🍳 🦸 🧙 😀 😄 😂 😊 😍 😎 😴 🤗 🤓 🥳 😇 😜 🐻 🐱 🐶 🦊 🐼 🦁 🐰 🦉 🐯 🐨 🐸 🐵 🐘 🐢 🦄 🐝 🦋 🐬 🌸 🌻 🌹 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❤️ 💙 💜 🍓 🍉 🥭 🍕 🍜 ☕ ⚽ 🎸 🎨 📚 🚗 🏍️ 🚲 ✈️ ⛰️ 🏠 🎁 👑".split(" ");
   function colorPeople() {
     const used = new Set(), map = {};
     for (const p of [...people].sort((a, b) => !!b.c - !!a.c || (a.uid < b.uid ? -1 : 1))) {
@@ -73,7 +73,9 @@
     if (c) col.doc(PRES + user.uid).set(me({ c }), { merge: true }).catch(() => {});
   }
   // Choisir une couleur déjà prise fait un échange avec la personne qui l'a.
+  let tuning = false;   // mes réglages (couleur, émoticône) : fermés de base, un toucher sur ma fiche les ouvre
   $("sharePeople").onclick = e => {
+    if (e.target.closest(".mine") && !e.target.closest(".picks")) { tuning = !tuning; drawPeople(); $("sharePeople").querySelector(".tune")?.focus({ preventScroll: true }); return; }
     const face = e.target.closest("[data-f]")?.dataset.f;
     if (face && user) {   // toucher la même l'enlève
       if (!navigator.onLine) return toast(t("Il faut internet pour changer l'émoticône"));
@@ -103,9 +105,9 @@
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
-      return `<div class="person ${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
+      return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.name)}</b>${mine ? " " + t("(toi)") : ""}<div class="sub">${esc(p.email)}</div>
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
-        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<div class="picks"><div class="sub">${t("Ma couleur")}</div><div class="swatches">${COLORS.map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
+        ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><div class="sub">${t("Ma couleur")}</div><div class="swatches">${COLORS.map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
     }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
   }
 

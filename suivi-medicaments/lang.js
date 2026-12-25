@@ -122,6 +122,7 @@ const TH = {
   // Partage
   "Connecte-toi pour voir les mêmes prises et températures sur tous les téléphones.": "เข้าสู่ระบบเพื่อให้โทรศัพท์ทุกเครื่องเห็นข้อมูลเดียวกัน",
   "Dernières connexions": "การเข้าใช้ล่าสุด",
+  "Mes réglages": "ตั้งค่าของฉัน",
   "Mon émoticône": "อีโมจิของฉัน",
   "Il faut internet pour changer l'émoticône": "ต้องต่ออินเทอร์เน็ตเพื่อเปลี่ยนอีโมจิ",
   "Ma couleur": "สีของฉัน",
