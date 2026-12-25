@@ -79,6 +79,17 @@ svg{display:block;}
 .medsNote{margin:0; padding:10px 14px; border-top:1px solid var(--rule); font-size:13px; color:var(--soft); text-align:center;}
 .med{padding:14px 14px 18px;}
 .med h2{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; font-size:18px; text-align:center; overflow-wrap:anywhere;}
+.med{position:relative;}
+.med:has(.stop) h2{padding:0 28px; column-gap:6px;}
+.stop{position:absolute; top:4px; right:1px; width:52px; white-space:nowrap; min-height:48px; padding:0; border:0; background:none; color:var(--soft); font-size:11px; line-height:1.2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;}
+.stop i{display:grid; place-items:center; width:22px; height:22px; border:1.5px solid var(--ink); border-radius:var(--rs); background:var(--box); color:var(--box);}
+.stop[aria-checked=true] i{background:var(--ink);}
+.med.off{padding:14px;}
+.peek{display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:44px; margin-bottom:-10px; padding:0; border:0; background:none; color:var(--soft); font-size:14px;}
+.peek[aria-expanded=true] svg{transform:rotate(180deg);}
+.past{margin-top:8px; border-top:1px solid var(--rule); font-size:14px; line-height:1.45; text-align:center;}
+.past > div{padding:8px 0 0;}
+.med.off h2{margin-bottom:12px; color:var(--soft);}
 .now{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 10px; padding:10px 14px; border-radius:var(--r); border:var(--line);}
 .now.wait{background:#F4AE45; color:var(--ink);}
 .now.ok{background:#2F6B46; color:#fff;}
@@ -134,8 +145,8 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 3px),linear-gradient(180deg,#C4C0B6,#EFECE5 35%,#FAF8F3 50%,#E9E6DE 65%,#BFBBB0); text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(0,0,0,.18);}
 .drum .lb::before,.drum .lb::after{content:""; position:absolute; left:0; width:1px; height:7px; background:rgba(0,0,0,.45); box-shadow:1px 0 0 rgba(255,255,255,.7);}
 .drum .lb::before{top:0;} .drum .lb::after{bottom:0;}
-.drum .cur{color:#A84E00; font-size:17px;}
-.drum .lb.hot{text-shadow:none;} .drum .hot.cur{font-size:18px;}
+.drum .cur{color:#A84E00;}
+.drum .lb.hot{text-shadow:none;}
 .drum .shade{position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(40,36,28,.55),rgba(40,36,28,.12) 20%,transparent 38%,transparent 62%,rgba(40,36,28,.12) 80%,rgba(40,36,28,.55));}
 .drum .idx{position:absolute; left:calc(50% - var(--w,58px) / 2 - 3px); top:0; bottom:0; width:calc(var(--w,58px) + 6px); pointer-events:none; border:2px solid #E08A1E; border-width:0 2px; box-shadow:inset 0 0 8px rgba(224,138,30,.35);}
 .drum .idx::before,.drum .idx::after{content:""; position:absolute; left:50%; margin-left:-6px; border:6px solid transparent;}
@@ -253,6 +264,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 #medAsk.risk{border-color:var(--red); background:var(--red); color:#fff;}
 .saveRow{display:flex; align-items:center; gap:8px; min-height:52px; border-top:1px solid var(--rule); font-size:14px;}
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+@media (max-width:319px){ .pair .btn{padding-left:4px; padding-right:4px; font-size:14px; min-width:0;} .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
 </style>
 </head>
 <body>
@@ -328,6 +340,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   </details>
 
   <div class="bottom"><button class="text" id="foldAll"></button><button class="text" id="guideBtn">Mode d'emploi</button></div>
+  <div id="sizes" style="margin:14px 0 18px"><div class="sub" style="text-align:center; margin-bottom:6px">Taille de l'app</div><div class="tabs num" id="sizeTabs"><button data-z="0">Auto</button><button data-z="75">75 %</button><button data-z="100">100 %</button><button data-z="125">125 %</button></div></div>
   <footer class="sub" style="text-align:center">Version <span id="ver"></span></footer>
 </main>
 

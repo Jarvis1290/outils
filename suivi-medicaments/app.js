@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "21", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "22", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -25,13 +25,16 @@ const ICON = {
   edit: svgIcon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),
   del: svgIcon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>'),
   undo: svgIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  pause: svgIcon('<path d="M9 6v12M15 6v12"/>', 16),
+  checks: svgIcon('<path d="M2 13l4 4 8-10M11 16l1 1 9-10"/>', 16),
   check: svgIcon('<path d="M5 12l5 5 9-10"/>', 14),
   heart: svgIcon('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/>'),
   gear: svgIcon('<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>'),
 };
 const $ = id => document.getElementById(id);
 const keep = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };   // faux si le téléphone est plein
-// Gros caractères réglés sur le téléphone : toute la page grandit, sans descendre sous 320 px de large (rien n'est coupé).
+// Taille de l'app : « Auto » suit les gros caractères du téléphone, sinon 75, 100 ou 125 %. Jamais sous 288 px de large (rien n'est coupé).
+const ZOOM = "suivi-medicaments-taille", zoom = () => { const z = +localStorage.getItem(ZOOM); return [75, 100, 125].includes(z) ? z : 0; };
 function textScale() {
   const d = document.createElement("div"); d.style.cssText = "position:absolute; visibility:hidden; font-size:medium; width:calc(100px * env(preferred-text-scale, 1))"; document.body.append(d);
   let k = Math.max(d.offsetWidth / 100, parseFloat(getComputedStyle(d).fontSize) / 16);
@@ -39,8 +42,8 @@ function textScale() {
   d.remove(); return k;
 }
 function fitText() {
-  const k = textScale(), w = Math.min(screen.width, screen.height), big = k > 1.05 && matchMedia("(orientation:portrait)").matches && w > 320 && w < 700;
-  const c = (big ? `width=${Math.max(320, Math.round(w / k))}` : "width=device-width, initial-scale=1") + ", viewport-fit=cover", m = document.querySelector("meta[name=viewport]"); if (m.content !== c) m.content = c;
+  const z = zoom(), k = z ? z / 100 : textScale(), across = matchMedia("(orientation:landscape)").matches, w = (across ? Math.max : Math.min)(screen.width, screen.height), big = z ? z !== 100 : k > 1.05 && !across && w > 320 && w < 700;
+  const c = (big ? `width=${Math.max(Math.min(w, z ? 288 : 320), Math.round(w / k))}` : "width=device-width, initial-scale=1") + ", viewport-fit=cover", m = document.querySelector("meta[name=viewport]"); if (m.content !== c) m.content = c;
 }
 fitText();
 const two = n => String(n).padStart(2, "0");
@@ -110,10 +113,10 @@ function plan(m, now) {
   return { last, due, n: list.length, ready: due <= now };
 }
 
-// Le médecin tolère une 5e dose de paracétamol en 24 h, jamais plus. Cela ne vaut que pour la règle « 6 h, 4 doses » : si la fiche change, il n'y a plus de tolérance.
-// « Maintenant » et la prochaine heure restent calculés sur 4 : la tolérance ne sert que dans « Ensuite », et elle est écrite.
+// Le médecin tolère une dose de plus en 24 h, jamais davantage : 5e dose de paracétamol, 4e d'anti-inflammatoire. Cela ne vaut que pour les règles « 6 h, 4 doses » et « 8 h, 3 doses » : si la fiche change, il n'y a plus de tolérance.
+// « Maintenant » et la prochaine heure restent calculés sur le maximum normal : la tolérance ne sert que dans « Ensuite », et elle est écrite.
 const tri = over => "⚠️".repeat(Math.min(4, Math.max(1, over)));   // un triangle de plus par dose en trop, 4 au plus
-const tolerated = m => m.id === "d" && m.every >= 6 && m.max === 4 ? 1 : 0;
+const tolerated = m => (m.id === "d" && m.every >= 6 && m.max === 4) || (m.id === "m" && m.every >= 8 && m.max === 3) ? 1 : 0;
 // Les 4 doses suivantes, toujours espacées de l'écart. Si l'une ferait trop de doses en 24 h, « ok » dit à partir de quand elle serait possible.
 function future(m, now) {
   const p = plan(m, now), list = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((a, b) => a.at - b.at), out = [];
@@ -211,6 +214,25 @@ function drawLatest(now) {
 }
 let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null, tCut = null, tUp = true;   // tCut : température choisie sur la roulette fine
 const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
+// Groupe arrêté : coché dans le coin de sa partie, qui se ferme. S.stop : { groupe: { v: arrêté, at: quand, k: "s" si stand-by, by: qui } }, le plus récent gagne.
+// L'administrateur arrête ; les autres mettent en stand-by. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt.
+const peek = new Set();   // groupes arrêtés, ouverts pour consulter
+const stopped = m => !!S.stop?.[m.id]?.v, onHold = m => stopped(m) && S.stop[m.id].k === "s", admin = () => !window.Sync?.medLock();
+function setStop(m) {
+  const v = !stopped(m), hold = v ? !admin() : onHold(m), n = t(m.name), shared = window.Sync?.on();
+  if (!confirm(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
+  S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1), k: v && hold ? "s" : "", by: S.me ?? "" } };
+  peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v && hold ? "{m} : en stand-by" : v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
+}
+// La prochaine dose toujours en haut, les groupes arrêtés en bas. L'ordre ne bouge pas pendant qu'on touche l'écran,
+// et « Donné » attend un instant après un changement : pas de dose notée au mauvais endroit.
+let order = [], movedAt = -1e9, touchedAt = -1e9, ticking = false;
+addEventListener("pointerdown", () => { touchedAt = performance.now(); }, true);
+function sortMeds(now) {
+  const rank = m => { const p = plan(m, now); return stopped(m) ? Infinity : p.ready ? 0 : p.due; }, next = [...S.meds].map(m => [rank(m), m]).sort((x, y) => x[0] === y[0] ? 0 : x[0] - y[0]).map(x => x[1].id);
+  if (next.join() !== order.join() && !(ticking && order.length === next.length && performance.now() - touchedAt < 5000)) { if (order.length) movedAt = performance.now(); order = next; }
+  return order.map(id => S.meds.find(m => m.id === id)).filter(Boolean);
+}
 const openDays = new Set(), closedDays = new Set(), cutClosed = new Set();
 function render() {
   const now = Date.now();
@@ -218,22 +240,35 @@ function render() {
   drawLatest(now);
   $("meds").innerHTML = "";
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
-  for (const m of S.meds) {
-    const p = plan(m, now), c = document.createElement("div"), after = future(m, now); c.className = "med";
+  const linked = window.Sync ? window.Sync.canStop() : true;
+  for (const m of sortMeds(now)) {
+    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m); c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
+    const hold = off ? onHold(m) : !admin(), word = t(hold ? "Stand-by" : "Arrêt"), locked = !linked || (off && !hold && !admin());
+    const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(word + " : " + t(m.name))}"><i>${hold ? ICON.pause : ICON.checks}</i>${word}</button>`;
+    if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
+      // La flèche ouvre pour consulter seulement : rien à noter, et le groupe reste arrêté.
+      const last = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((x, y) => y.at - x.at)[0], open = peek.has(m.id), when = at => `<b>${t("{j} à {h}", { j: dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now - DAY) ? t("hier") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at).toLowerCase(), h: clock(at) })}</b>`;
+      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${box}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + (hold ? ", " + clock(S.stop[m.id].at) : "") })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${svgIcon('<path d="M6 9l6 6 6-6"/>', 16)}</button>
+        ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « {b} ».", { b: word })}</div>`}</div>` : ""}`;
+      c.querySelector(".peek").onclick = () => { open ? peek.delete(m.id) : peek.add(m.id); render(); document.querySelector(`.med[data-m="${CSS.escape(m.id)}"] .peek`)?.focus({ preventScroll: true }); };
+      if (box) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
+    }
     const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
-    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>
+    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
-      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${f.tol ? t("{n}e dose", { n: m.max + 1 }) : t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
+      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })}${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
+    if (box) c.querySelector(".stop").onclick = () => setStop(m);
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m); });
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
       r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
       r.querySelector("button").onclick = () => {
+        if (performance.now() - movedAt < 1200) return;
         const q = plan(m, Date.now());
         if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;
         addTake(m.id, Date.now(), prod);
@@ -243,7 +278,7 @@ function render() {
     c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
     $("meds").append(c);
   }
-  $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("medLock").textContent = lock && t(lock);
+  $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("wipe").hidden = !!lock; $("medLock").textContent = lock && t(lock);
   for (const m of S.meds) {
     const r = document.createElement("div"); r.className = "sheet";
     r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div>${esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div>`).join("")}
@@ -472,7 +507,8 @@ $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try { mergeSave(JSON.parse(await f.text())); } catch { alert(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
 };
-$("wipe").onclick = async () => {
+$("wipe").onclick = async () => {   // avec le partage : administrateur seulement
+  if (window.Sync?.medLock()) return;
   if (!confirm(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."))) return;
   if (!confirm(t("Vraiment tout effacer ?"))) return;
   if (window.Sync?.on() && !await window.Sync.backup() && !confirm(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"))) return;
@@ -516,10 +552,14 @@ function editMed(m) {
 }
 // ---- Roulettes : un tambour gravé couché, qu'on lance du doigt ----
 // o : last (dernier cran), step (largeur d'un cran), text(i), pick(i), start, loop (tourne à l'infini), color(i) en option.
+const pen = document.createElement("canvas").getContext("2d");   // mesure les mots, pour que le grand chiffre tienne dans sa case
 function makeDrum(el, o) {
   const ring = el.querySelector(".rg"), norm = i => { const count = o.last + 1; return o.loop ? ((i % count) + count) % count : i; }, hold = v => o.loop ? v : Math.min(o.last, Math.max(0, v));
   let pos = o.start ?? 0, picked = pos, notch = pos, speed = 0, drag = null, spin = 0, goal = null, angle = 16, radius = 200, width = 0;
   el.style.setProperty("--w", o.step + "px"); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", o.last);
+  // Effet de loupe : grand au milieu, petit sur les côtés, et ça grossit en passant dans la case.
+  const wide = s => { pen.font = "700 20px " + getComputedStyle(document.body).fontFamily; return Math.max(1, pen.measureText(s).width / 20); };
+  const lens = (b, d) => { const small = Math.min(12, Math.max(9.5, b.max * .55)), z = Math.max(0, 1 - d), s = small + (b.max - small) * z * z * (3 - 2 * z); b.style.fontSize = s.toFixed(1) + "px"; };
   // Le tambour a toujours la largeur de la fenêtre. Avant le premier cran et après le dernier, le métal continue sans gravure.
   function turn() {
     const W = el.clientWidth; if (!W) return;
@@ -534,9 +574,10 @@ function makeDrum(el, o) {
       const i = n + k - half, a = (i - pos) * angle, far = Math.abs(a) > 90; b.style.display = far ? "none" : ""; if (far) return;
       b.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`; b.classList.toggle("cur", i === n);
       if (b.i !== i || b.lang !== LANG) {
-        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : "";
+        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : ""; b.max = Math.min(o.big ?? 24, (o.step - 8) / wide(b.textContent));
         b.classList.toggle("hot", !!c); b.style.background = c ? `linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.28)),linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
       }
+      lens(b, Math.abs(i - pos));
     });
     el.setAttribute("aria-valuenow", norm(n)); el.setAttribute("aria-valuetext", o.text(norm(n)));
   }
@@ -597,6 +638,11 @@ folds.forEach(f => {
 });
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
+// Un ordinateur ignore ce réglage (il a déjà son zoom) : le choix n'y est pas montré.
+$("sizes").hidden = matchMedia("(pointer:fine)").matches;
+function drawSizes() { for (const b of $("sizeTabs").children) { const on = +b.dataset.z === zoom(); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on); } }
+$("sizeTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; keep(ZOOM, b.dataset.z); fitText(); drawSizes(); setTimeout(() => $("sizes").scrollIntoView({ block: "center" }), 150); };
+drawSizes();
 $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
 $("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
 $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
@@ -606,7 +652,7 @@ $("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.a
 function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; keep(LANG_KEY, LANG); drawLang(); };
 drawLang();
-setInterval(render, 30000);
+setInterval(() => { ticking = true; render(); ticking = false; }, 30000);
 let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; drawWheels(); render(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { fitText(); render(); } });
 matchMedia("(orientation:portrait)").addEventListener("change", fitText);
