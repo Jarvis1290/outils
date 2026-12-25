@@ -77,7 +77,7 @@
   const COLORS = [...new Set(["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo", ...Object.keys(PALETTE)])];
   const FACES = "👨 👩 👴 👵 🧔 👱‍♀️ 👧 👦 👶 🧑‍🍳 🦸 🧙 😀 😄 😂 😊 😍 😎 😴 🤗 🤓 🥳 😇 😜 🐻 🐱 🐶 🦊 🐼 🦁 🐰 🦉 🐯 🐨 🐸 🐵 🐘 🐢 🦄 🐝 🦋 🐬 🌸 🌻 🌹 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❤️ 💙 💜 🍓 🍉 🥭 🍕 🍜 ☕ ⚽ 🎸 🎨 📚 🚗 🏍️ 🚲 ✈️ ⛰️ 🏠 🎁 👑".split(" ");
   // « Arrêté » voyage dans la fiche de la personne : une app pas encore à jour l'ignore sans gêner l'envoi des doses.
-  const readStop = s => Object.fromEntries(Object.entries(s && typeof s === "object" ? s : {}).filter(([k, x]) => /^\w{1,20}$/.test(k) && x && typeof x.v === "boolean" && Number.isFinite(x.at)).map(([k, x]) => [k, { v: x.v, at: x.at }]));
+  const readStop = s => Object.fromEntries(Object.entries(s && typeof s === "object" ? s : {}).filter(([k, x]) => /^\w{1,20}$/.test(k) && x && typeof x.v === "boolean" && Number.isFinite(x.at)).map(([k, x]) => [k, { v: x.v, at: x.at, k: x.k === "s" ? "s" : "", by: String(x.by ?? "").slice(0, 40) }]));
   const canStop = () => !S.linked || !!role;
   function sendStop() { if (user && ready && S.stop && canStop()) col.doc(PRES + user.uid).set({ s: S.stop }, { merge: true }).catch(fail); }
   function mergeStop() {   // le plus récent gagne ; un choix fait hors ligne part au retour du réseau

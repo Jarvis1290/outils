@@ -25,6 +25,7 @@ const ICON = {
   edit: svgIcon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),
   del: svgIcon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>'),
   undo: svgIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  pause: svgIcon('<path d="M9 6v12M15 6v12"/>', 16),
   checks: svgIcon('<path d="M2 13l4 4 8-10M11 16l1 1 9-10"/>', 16),
   check: svgIcon('<path d="M5 12l5 5 9-10"/>', 14),
   heart: svgIcon('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/>'),
@@ -213,14 +214,15 @@ function drawLatest(now) {
 }
 let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null, tCut = null, tUp = true;   // tCut : température choisie sur la roulette fine
 const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
-// Groupe arrêté : coché dans le coin de sa partie, qui se ferme. S.stop : { groupe: { v: arrêté, at: quand } }, le plus récent gagne.
+// Groupe arrêté : coché dans le coin de sa partie, qui se ferme. S.stop : { groupe: { v: arrêté, at: quand, k: "s" si stand-by, by: qui } }, le plus récent gagne.
+// L'administrateur arrête ; les autres mettent en stand-by. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt.
 const peek = new Set();   // groupes arrêtés, ouverts pour consulter
-const stopped = m => !!S.stop?.[m.id]?.v;
+const stopped = m => !!S.stop?.[m.id]?.v, onHold = m => stopped(m) && S.stop[m.id].k === "s", admin = () => !window.Sync?.medLock();
 function setStop(m) {
-  const v = !stopped(m), n = t(m.name), shared = window.Sync?.on();
-  if (!confirm(t(!v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
-  S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1) } };
-  peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
+  const v = !stopped(m), hold = v ? !admin() : onHold(m), n = t(m.name), shared = window.Sync?.on();
+  if (!confirm(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
+  S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1), k: v && hold ? "s" : "", by: S.me ?? "" } };
+  peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v && hold ? "{m} : en stand-by" : v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
 }
 // La prochaine dose toujours en haut, les groupes arrêtés en bas. L'ordre ne bouge pas pendant qu'on touche l'écran,
 // et « Donné » attend un instant après un changement : pas de dose notée au mauvais endroit.
@@ -238,15 +240,16 @@ function render() {
   drawLatest(now);
   $("meds").innerHTML = "";
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
-  const locked = window.Sync ? !window.Sync.canStop() : false;   // « Arrêt » : pour tout le monde, si le téléphone est relié
+  const linked = window.Sync ? window.Sync.canStop() : true;
   for (const m of sortMeds(now)) {
     const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m); c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
-    const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(t("Arrêter « {m} »", { m: t(m.name) }))}"><i>${ICON.checks}</i>${t("Arrêt")}</button>`;
+    const hold = off ? onHold(m) : !admin(), word = t(hold ? "Stand-by" : "Arrêt"), locked = !linked || (off && !hold && !admin());
+    const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(word + " : " + t(m.name))}"><i>${hold ? ICON.pause : ICON.checks}</i>${word}</button>`;
     if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
       // La flèche ouvre pour consulter seulement : rien à noter, et le groupe reste arrêté.
       const last = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((x, y) => y.at - x.at)[0], open = peek.has(m.id), when = at => `<b>${t("{j} à {h}", { j: dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now - DAY) ? t("hier") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at).toLowerCase(), h: clock(at) })}</b>`;
-      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${box}<button class="peek num" aria-expanded="${open}">${t("Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() })}${svgIcon('<path d="M6 9l6 6 6-6"/>', 16)}</button>
-        ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « Arrêt ».")}</div>`}</div>` : ""}`;
+      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${box}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + (hold ? ", " + clock(S.stop[m.id].at) : "") })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${svgIcon('<path d="M6 9l6 6 6-6"/>', 16)}</button>
+        ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « {b} ».", { b: word })}</div>`}</div>` : ""}`;
       c.querySelector(".peek").onclick = () => { open ? peek.delete(m.id) : peek.add(m.id); render(); document.querySelector(`.med[data-m="${CSS.escape(m.id)}"] .peek`)?.focus({ preventScroll: true }); };
       if (box) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
     }
