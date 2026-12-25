@@ -32,7 +32,8 @@ const ICON = {
 };
 const $ = id => document.getElementById(id);
 const keep = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };   // faux si le téléphone est plein
-// Gros caractères réglés sur le téléphone : toute la page grandit, sans descendre sous 320 px de large (rien n'est coupé).
+// Taille de l'app : « Auto » suit les gros caractères du téléphone, sinon 75, 100 ou 125 %. Jamais sous 288 px de large (rien n'est coupé).
+const ZOOM = "suivi-medicaments-taille", zoom = () => { const z = +localStorage.getItem(ZOOM); return [75, 100, 125].includes(z) ? z : 0; };
 function textScale() {
   const d = document.createElement("div"); d.style.cssText = "position:absolute; visibility:hidden; font-size:medium; width:calc(100px * env(preferred-text-scale, 1))"; document.body.append(d);
   let k = Math.max(d.offsetWidth / 100, parseFloat(getComputedStyle(d).fontSize) / 16);
@@ -40,8 +41,8 @@ function textScale() {
   d.remove(); return k;
 }
 function fitText() {
-  const k = textScale(), w = Math.min(screen.width, screen.height), big = k > 1.05 && matchMedia("(orientation:portrait)").matches && w > 320 && w < 700;
-  const c = (big ? `width=${Math.max(320, Math.round(w / k))}` : "width=device-width, initial-scale=1") + ", viewport-fit=cover", m = document.querySelector("meta[name=viewport]"); if (m.content !== c) m.content = c;
+  const z = zoom(), k = z ? z / 100 : textScale(), across = matchMedia("(orientation:landscape)").matches, w = (across ? Math.max : Math.min)(screen.width, screen.height), big = z ? z !== 100 : k > 1.05 && !across && w > 320 && w < 700;
+  const c = (big ? `width=${Math.max(Math.min(w, z ? 288 : 320), Math.round(w / k))}` : "width=device-width, initial-scale=1") + ", viewport-fit=cover", m = document.querySelector("meta[name=viewport]"); if (m.content !== c) m.content = c;
 }
 fitText();
 const two = n => String(n).padStart(2, "0");
@@ -111,10 +112,10 @@ function plan(m, now) {
   return { last, due, n: list.length, ready: due <= now };
 }
 
-// Le médecin tolère une 5e dose de paracétamol en 24 h, jamais plus. Cela ne vaut que pour la règle « 6 h, 4 doses » : si la fiche change, il n'y a plus de tolérance.
-// « Maintenant » et la prochaine heure restent calculés sur 4 : la tolérance ne sert que dans « Ensuite », et elle est écrite.
+// Le médecin tolère une dose de plus en 24 h, jamais davantage : 5e dose de paracétamol, 4e d'anti-inflammatoire. Cela ne vaut que pour les règles « 6 h, 4 doses » et « 8 h, 3 doses » : si la fiche change, il n'y a plus de tolérance.
+// « Maintenant » et la prochaine heure restent calculés sur le maximum normal : la tolérance ne sert que dans « Ensuite », et elle est écrite.
 const tri = over => "⚠️".repeat(Math.min(4, Math.max(1, over)));   // un triangle de plus par dose en trop, 4 au plus
-const tolerated = m => m.id === "d" && m.every >= 6 && m.max === 4 ? 1 : 0;
+const tolerated = m => (m.id === "d" && m.every >= 6 && m.max === 4) || (m.id === "m" && m.every >= 8 && m.max === 3) ? 1 : 0;
 // Les 4 doses suivantes, toujours espacées de l'écart. Si l'une ferait trop de doses en 24 h, « ok » dit à partir de quand elle serait possible.
 function future(m, now) {
   const p = plan(m, now), list = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((a, b) => a.at - b.at), out = [];
@@ -254,7 +255,7 @@ function render() {
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
-      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${f.tol ? t("{n}e dose", { n: m.max + 1 }) : t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
+      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })}${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     if (box) c.querySelector(".stop").onclick = () => setStop(m);
@@ -547,10 +548,14 @@ function editMed(m) {
 }
 // ---- Roulettes : un tambour gravé couché, qu'on lance du doigt ----
 // o : last (dernier cran), step (largeur d'un cran), text(i), pick(i), start, loop (tourne à l'infini), color(i) en option.
+const pen = document.createElement("canvas").getContext("2d");   // mesure les mots, pour que le grand chiffre tienne dans sa case
 function makeDrum(el, o) {
   const ring = el.querySelector(".rg"), norm = i => { const count = o.last + 1; return o.loop ? ((i % count) + count) % count : i; }, hold = v => o.loop ? v : Math.min(o.last, Math.max(0, v));
   let pos = o.start ?? 0, picked = pos, notch = pos, speed = 0, drag = null, spin = 0, goal = null, angle = 16, radius = 200, width = 0;
   el.style.setProperty("--w", o.step + "px"); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", o.last);
+  // Effet de loupe : grand au milieu, petit sur les côtés, et ça grossit en passant dans la case.
+  const wide = s => { pen.font = "700 20px " + getComputedStyle(document.body).fontFamily; return Math.max(1, pen.measureText(s).width / 20); };
+  const lens = (b, d) => { const small = Math.min(12, Math.max(9.5, b.max * .55)), z = Math.max(0, 1 - d), s = small + (b.max - small) * z * z * (3 - 2 * z); b.style.fontSize = s.toFixed(1) + "px"; };
   // Le tambour a toujours la largeur de la fenêtre. Avant le premier cran et après le dernier, le métal continue sans gravure.
   function turn() {
     const W = el.clientWidth; if (!W) return;
@@ -565,9 +570,10 @@ function makeDrum(el, o) {
       const i = n + k - half, a = (i - pos) * angle, far = Math.abs(a) > 90; b.style.display = far ? "none" : ""; if (far) return;
       b.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`; b.classList.toggle("cur", i === n);
       if (b.i !== i || b.lang !== LANG) {
-        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : "";
+        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : ""; b.max = Math.min(o.big ?? 24, (o.step - 8) / wide(b.textContent));
         b.classList.toggle("hot", !!c); b.style.background = c ? `linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.28)),linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
       }
+      lens(b, Math.abs(i - pos));
     });
     el.setAttribute("aria-valuenow", norm(n)); el.setAttribute("aria-valuetext", o.text(norm(n)));
   }
@@ -628,6 +634,11 @@ folds.forEach(f => {
 });
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
+// Un ordinateur ignore ce réglage (il a déjà son zoom) : le choix n'y est pas montré.
+$("sizes").hidden = matchMedia("(pointer:fine)").matches;
+function drawSizes() { for (const b of $("sizeTabs").children) { const on = +b.dataset.z === zoom(); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on); } }
+$("sizeTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; keep(ZOOM, b.dataset.z); fitText(); drawSizes(); setTimeout(() => $("sizes").scrollIntoView({ block: "center" }), 150); };
+drawSizes();
 $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
 $("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
 $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
