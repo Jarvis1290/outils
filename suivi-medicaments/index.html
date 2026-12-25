@@ -118,6 +118,18 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
 #why .res{margin:0 0 14px; padding:12px; border:var(--line); border-radius:var(--rs); background:#F4AE45; font-size:18px; font-weight:600; text-align:center;} #why .btn{width:100%; margin-top:16px;}
 .give{margin-top:12px; border-top:1px solid var(--rule);}
 .prod{display:flex; align-items:center; gap:10px; min-height:60px; border-bottom:1px solid var(--rule);}
+.named{border:0; background:none; color:inherit; font:inherit; font-weight:700; padding:8px 0; margin:-8px 0; text-align:left; text-decoration:underline; text-decoration-color:var(--rule); text-underline-offset:3px; overflow-wrap:anywhere;}
+.prod .named{font-size:16px;}
+.sheetProd{display:flex; align-items:center; gap:10px; margin:4px 0;}
+.box{flex:none; width:44px; height:52px; padding:2px; border:0; background:none;}
+.box img{display:block; width:100%; height:100%; object-fit:contain;}
+#sayBody p{margin:0 0 8px;}
+#sayBtns{margin-top:18px;}
+#sayBtns:not(.pair) .btn{width:100%;}
+/* Un double toucher ne doit pas répondre au message qui vient de s'ouvrir. */
+@keyframes arm{from,99%{pointer-events:none;}}
+#say[open] .btn{animation:arm .4s;}
+#photoImg{display:block; max-width:100%; max-height:62vh; margin:0 auto 16px;}
 .prod b{font-size:16px; overflow-wrap:anywhere;}
 .prod .btn{min-width:104px;}
 .btn.early{border-style:dashed; color:var(--soft);}
@@ -379,6 +391,8 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     </div>
   </form>
 </dialog>
+<dialog id="say" aria-labelledby="sayTitle"><h2 id="sayTitle"></h2><div id="sayBody"></div><div class="pair" id="sayBtns"><button class="btn" id="sayNo"></button><button class="btn" id="sayYes"></button></div></dialog>
+<dialog id="photo"><h2 id="photoTitle"></h2><img id="photoImg" alt=""><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <dialog id="why"><h2 id="whyTitle"></h2><div id="whyBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <dialog id="guide"><h2>Mode d'emploi</h2><div id="guideBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <div id="undoBar" role="status" hidden><span></span><button></button></div>

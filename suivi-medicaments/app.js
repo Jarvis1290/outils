@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "23.2", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "23.3", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -83,7 +83,7 @@ let S = load(), good = JSON.stringify(S), failedAt = 0;
 // Enregistre, affiche, puis envoie. Téléphone plein : ce qu'on vient de noter est refusé clairement ; ce qui vient du partage reste affiché.
 function save(received) {
   const text = JSON.stringify(S), ok = keep(KEY, text);
-  if (!ok && !received) { failedAt = Date.now(); S = JSON.parse(good); render(); alert(t("⚠️ PAS ENREGISTRÉ !\nLe téléphone n'a plus de place. Libère de la place, puis note-le à nouveau.")); failedAt = Date.now(); return false; }
+  if (!ok && !received) { failedAt = Date.now(); S = JSON.parse(good); render(); say(t("⚠️ PAS ENREGISTRÉ !\nLe téléphone n'a plus de place. Libère de la place, puis note-le à nouveau.")); failedAt = Date.now(); return false; }
   good = text; $("fullBar").hidden = ok; render(); window.Sync?.push(); return true;
 }
 if (navigator.storage?.persist) navigator.storage.persist();
@@ -166,7 +166,14 @@ function toast(msg) { if (Date.now() - failedAt < 500) return; const t = $("toas
 
 const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(--soft)", products: [] };
 const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
-const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
+// Photo de la boîte, seulement si le nom ET le dosage de la fiche sont les siens. Pour en ajouter une : un fichier dans img/, une ligne ici et une dans sw.js.
+const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"], [/^dafalgan\b/i, /\b300 ?mg\b/i, "img/dafalgan.webp"], [/^algifor\b/i, /\d ?ml\b/i, "img/algifor.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
+const photoBox = p => photoOf(p) ? `<button class="box" data-photo aria-label="${esc(t("Voir la photo : {m}", { m: p.name }))}"><img src="${photoOf(p)}" alt=""></button>` : "";
+const photoName = p => photoOf(p) ? `<button class="named" data-photo>${esc(p.name)}</button>` : `<b>${esc(p.name)}</b>`;
+const bindPhotos = (el, p) => el.querySelectorAll("[data-photo]").forEach(b => { b.onclick = () => showPhoto(p); });
+const given = x => ({ name: drug(x), dose: x.dose || medOf(x).products.find(p => p.name === drug(x))?.dose || "" });   // dose notée -> sa fiche
+function showPhoto(p) { $("photoTitle").textContent = p.name + (p.dose ? " · " + t(p.dose) : ""); $("photoImg").src = photoOf(p); $("photoImg").alt = p.name; $("photo").showModal(); }
+const drug = x => /^ponstant$/i.test(x.prod ?? "") ? "Ponstan" : x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
 // Durée lisible : « 1 h 10 », « 25 min ».
 const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
 
@@ -177,7 +184,24 @@ function addTake(med, at, prod) {
 }
 // Prise du même groupe trop proche de cette heure (pour éviter une dose notée ou donnée deux fois).
 const tooClose = (m, at, id) => S.takes.filter(x => x.med === m.id && x.id !== id && Math.abs(x.at - at) < m.every * HOUR).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
-const okClose = (m, at, id) => { const c = tooClose(m, at, id); return !c || confirm(t("{p} est déjà noté à {h}. Il faut {e} h entre deux doses du même groupe.\nNoter quand même ?", { p: drug(c), h: clock(c.at), e: dec(String(m.every)) })); };
+// Message de l'app, à la place de ceux du navigateur (qui affichent l'adresse du site). La première ligne sert de titre.
+// Sans « yes » : un simple « Fermer ». careful : le bouton noir est celui qui ne fait rien. Un message attend que le précédent soit fermé.
+let sayLine = Promise.resolve();
+const say = (text, o = {}) => (sayLine = sayLine.then(() => new Promise(res => {
+  const d = $("say"), [title, ...rest] = text.split("\n"), no = $("sayNo"), yes = $("sayYes"), done = v => { if (d.open) d.close(); res(v); };
+  $("sayTitle").textContent = title; $("sayBody").replaceChildren(...rest.map(l => { const p = document.createElement("p"); p.textContent = l; return p; }));
+  no.hidden = !o.yes; no.textContent = o.no ?? t("Annuler"); yes.textContent = o.yes ?? t("Fermer");
+  no.className = "btn" + (o.careful ? " main" : ""); yes.className = "btn" + (o.careful ? "" : " main"); $("sayBtns").className = o.yes ? "pair" : "";
+  no.onclick = () => done(false); yes.onclick = () => done(!!o.yes); d.onclose = () => { if (!d.open) res(false); };   // bouton retour ; l'évènement d'un message précédent est ignoré
+  d.showModal();
+})));
+// Pendant que le message est ouvert, une dose peut arriver d'un autre téléphone : on redemande si la dose gênante a changé.
+async function okClose(m, at, id) {
+  for (let seen; ;) {
+    const c = tooClose(m, at, id); if (!c || c.id === seen) return true; seen = c.id;
+    if (!await say(t("⚠️ Trop rapproché\n{p} est déjà noté à {h}.\nIl faut {e} h entre deux doses du même groupe.", { p: drug(c), h: clock(c.at), e: dec(String(m.every)) }), { yes: t("Noter quand même"), no: t("Ne pas noter"), careful: true })) return false;
+  }
+}
 
 // Fenêtre date + heure, avec en option la température (o.v) ou le choix du médicament (o.list, o.prod).
 function ask(title, init, o = {}) {
@@ -188,11 +212,11 @@ function ask(title, init, o = {}) {
     $("dlgProdBox").hidden = !o.list; sel.replaceChildren(...(o.list ?? []).map((p, i) => new Option(p.name + (p.dose ? " · " + t(p.dose) : ""), i, false, p.name === o.prod)));
     sel.required = !!o.list; if (o.list && o.list.length > 1 && !o.prod) sel.prepend(new Option(t("Choisir…"), "", true, true));
     // Une heure pas encore passée est refusée (15 minutes d'avance au plus) ; la fenêtre reste ouverte pour corriger.
-    d.querySelector("form").onsubmit = e => { if (e.submitter?.value === "ok" && new Date($("dlgWhen").value).getTime() > Date.now() + SOON) { e.preventDefault(); alert(t("Cette heure n'est pas encore passée.\nOn peut noter au maximum 15 minutes à l'avance. Vérifie la date et l'heure.")); } };
+    d.querySelector("form").onsubmit = e => { if (e.submitter?.value === "ok" && new Date($("dlgWhen").value).getTime() > Date.now() + SOON) { e.preventDefault(); say(t("Cette heure n'est pas encore passée.\nOn peut noter au maximum 15 minutes à l'avance. Vérifie la date et l'heure.")); } };
     d.onclose = () => {
       if (d.returnValue !== "ok" || !$("dlgWhen").value) return res(null);
       const at = new Date($("dlgWhen").value).getTime(), deg = Math.round(parseFloat(String(ti.value).replace(",", ".")) * 10) / 10;
-      if (withT && !(deg >= 35 && deg <= 42)) { alert(t("Température entre 35 et 42 °C, svp.")); return res(null); }
+      if (withT && !(deg >= 35 && deg <= 42)) { say(t("Température entre 35 et 42 °C, svp.")); return res(null); }
       res({ at, v: withT ? deg : undefined, prod: o.list?.[sel.value] });
     };
     d.returnValue = ""; d.showModal(); if (withT) setTimeout(() => ti.focus(), 50);
@@ -222,9 +246,9 @@ const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
 // L'administrateur arrête ; les autres mettent en stand-by. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt.
 const peek = new Set();   // groupes arrêtés, ouverts pour consulter
 const stopped = m => !!S.stop?.[m.id]?.v, onHold = m => stopped(m) && S.stop[m.id].k === "s", admin = () => !window.Sync?.medLock();
-function setStop(m) {
+async function setStop(m) {
   const v = !stopped(m), hold = v ? !admin() : onHold(m), n = t(m.name), shared = window.Sync?.on();
-  if (!confirm(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
+  if (!await say(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }), { yes: t(v && hold ? "Stand-by" : v ? "Arrêter" : "Reprendre") }) || stopped(m) === v) return;
   S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1), k: v && hold ? "s" : "", by: S.me ?? "" } };
   peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v && hold ? "{m} : en stand-by" : v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
 }
@@ -261,34 +285,38 @@ function render() {
     c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}${nth}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}${nth}</div></div>`}
-      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
+      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: photoName(given(p.last)), h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       <div class="nextT">${t(p.ready ? "Prochaines prises, si donné maintenant" : "Prochaines prises")}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })} <span class="per">${t("/ 24 h")}</span>${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     if (box) c.querySelector(".stop").onclick = () => setStop(m);
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m, p.n > m.max ? null : p.next); });
+    if (p.last) bindPhotos(c.querySelector(".medInfo"), given(p.last));
     if (nth) c.querySelector(".nth").onclick = () => explain(m, p.next);
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
-      r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
-      r.querySelector("button").onclick = () => {
+      r.innerHTML = `${photoBox(prod)}<div class="grow">${photoName(prod)}${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
+      bindPhotos(r, prod);
+      r.querySelector(".take").onclick = async () => {
         if (performance.now() - movedAt < 1200) return;
-        const q = plan(m, Date.now());
-        if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;
+        for (let seen; ;) {
+          const q = plan(m, Date.now()); if (q.ready || q.last.id === seen) break; seen = q.last.id;
+          if (!await say(t("⚠️ Trop tôt\n{p} a été donné à {h}.\nProchaine dose : {q}.\nNote-le seulement si tu l'as vraiment donné.", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }), { yes: t("Noter quand même"), no: t("Ne pas noter"), careful: true })) return;
+        }
         addTake(m.id, Date.now(), prod);
       };
       c.querySelector(".give").append(r);
     }
-    c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
+    c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && await okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
     $("meds").append(c);
   }
   $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("wipe").hidden = !!lock; $("medLock").textContent = lock && t(lock);
   for (const m of S.meds) {
     const r = document.createElement("div"); r.className = "sheet";
-    r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div>${esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div>`).join("")}
+    r.innerHTML = `<span aria-hidden="true">${emo(m)}</span><div class="grow"><b>${esc(t(m.name))}</b>${m.products.map(p => `<div class="sheetProd">${photoBox(p)}<div>${photoOf(p) ? photoName(p) : esc(p.name)}${p.dose ? ` <span class="sub">${esc(t(p.dose))}</span>` : ""}</div></div>`).join("")}
       <div class="sub">${t("Au moins {e} h entre deux doses, {max} par 24 h au plus", { e: dec(String(m.every)), max: m.max })}</div></div><button class="text edit" aria-label="${t("Modifier {m}", { m: esc(t(m.name)) })}">${t("Modifier")}</button>`;
-    r.querySelector("button").hidden = !!lock; r.querySelector("button").onclick = () => editMed(m); $("medList").append(r);
+    r.querySelector(".edit").hidden = !!lock; r.querySelector(".edit").onclick = () => editMed(m); r.querySelectorAll(".sheetProd").forEach((d, i) => bindPhotos(d, m.products[i])); $("medList").append(r);
   }
 
   const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
@@ -348,13 +376,14 @@ function render() {
     e.onclick = async () => {
       if (x.kind === "take") {
         const g = medOf(x), now = { name: drug(x), dose: x.dose ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
-        const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }), o = S.takes.find(o => o.id === x.id); if (!r || !o || !okClose(g, r.at, x.id)) return;
+        const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }); if (!r || !await okClose(g, r.at, x.id)) return;
+        const o = S.takes.find(o => o.id === x.id); if (!o) return;
         o.at = r.at; if (r.prod.name !== now.name) { o.prod = r.prod.name; o.dose = r.prod.dose || undefined; } save(); return;
       }
       const r = await ask(t("Modifier la mesure"), x.at, { v: x.v }); if (!r) return; const o = S.temps.find(o => o.id === x.id); if (!o) return; o.at = r.at; o.v = r.v; save();
     };
     const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", t("Supprimer"));
-    del.onclick = () => { if (!confirm(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }))) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
+    del.onclick = async () => { if (!await say(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }), { yes: t("Supprimer") })) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
     it.append(e, del); det.append(it);
     if (can && likeOpen === x.id) {
       const row = document.createElement("div"); row.className = "likeRow"; row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Réagir"));
@@ -490,11 +519,11 @@ $("csv").onclick = () => inFrench(() => {   // toujours en français, pour le m�
   giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
 });
 // Ajoute ce qui manque, sans rien effacer et sans doublon (même ligne, ou même type à la même minute). Rend le nombre de lignes ajoutées.
-function mergeSave(d, sameIds) {
+async function mergeSave(d, sameIds) {
   if (!Array.isArray(d?.takes)) throw 0;
   const meds = Array.isArray(d.meds) && d.meds.every(m => m.id && m.name && m.every > 0 && m.max > 0) ? groupMeds(d.meds) : [];
   if (meds.length && !window.Sync?.medLock() && JSON.stringify(meds) !== JSON.stringify(S.meds)
-    && confirm(t("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?"))) {
+    && await say(t("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?"), { yes: t("Oui"), no: t("Non") })) {
     for (const m of meds) {
       const o = S.meds.find(x => x.id === m.id), v = { id: String(m.id), name: String(m.name), every: +m.every, max: +m.max, color: o?.color ?? (/^var\(--\w+\)$/.test(m.color) ? m.color : "var(--soft)"), old: String(m.old ?? ""), products: m.products.map(p => ({ name: String(p.name), dose: String(p.dose ?? "") })) };
       if (o) Object.assign(o, v); else S.meds.push(v);
@@ -510,13 +539,13 @@ function mergeSave(d, sameIds) {
 $("import").onclick = () => $("file").click();
 $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try { mergeSave(JSON.parse(await f.text())); } catch { alert(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
+  try { await mergeSave(JSON.parse(await f.text())); } catch { say(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
 };
 $("wipe").onclick = async () => {   // avec le partage : administrateur seulement
   if (window.Sync?.medLock()) return;
-  if (!confirm(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."))) return;
-  if (!confirm(t("Vraiment tout effacer ?"))) return;
-  if (window.Sync?.on() && !await window.Sync.backup() && !confirm(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"))) return;
+  if (!await say(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."), { yes: t("Effacer"), careful: true })) return;
+  if (!await say(t("Vraiment tout effacer ?"), { yes: t("Tout effacer"), careful: true })) return;
+  if (window.Sync?.on() && !await window.Sync.backup() && !await say(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"), { yes: t("Tout effacer"), careful: true })) return;
   S = { ...S, takes: [], temps: [], lastBackup: 0 }; if (save()) toast(t("Historique effacé, réglages des médicaments gardés"));
 };
 function prodRow(p = { name: "", dose: "" }) {
@@ -550,7 +579,7 @@ function editMed(m) {
   d.onclose = () => {
     if (d.returnValue !== "ok") return;
     const { products, every, max } = readForm();
-    if (!products.length || !(every > 0) || !(max >= 1)) return alert(t("Il faut un nom, un écart et un maximum valides."));
+    if (!products.length || !(every > 0) || !(max >= 1)) return say(t("Il faut un nom, un écart et un maximum valides."));
     Object.assign(S.meds.find(o => o.id === m.id) ?? m, { products, every, max }); if (save()) toast(t("{m} enregistré", { m: t(m.name) }));
   };
   d.returnValue = ""; d.showModal();
@@ -652,7 +681,7 @@ $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forE
 $("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
 $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
-$("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && confirm(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }))) { S.temps = S.temps.filter(x => x.id !== last.id); $("undoBar").hidden = true; save(); } };
+$("tundo").onclick = async () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && await say(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }), { yes: t("Oui"), no: t("Non") })) { S.temps = S.temps.filter(x => x.id !== last.id); $("undoBar").hidden = true; save(); } };
 
 function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; keep(LANG_KEY, LANG); drawLang(); };
@@ -663,4 +692,4 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { fi
 matchMedia("(orientation:portrait)").addEventListener("change", fitText);
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); good = JSON.stringify(S); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-if (loadNote) setTimeout(() => alert(t(loadNote === "copy" ? "L'historique de ce téléphone était abîmé.\nLa copie du {d} a été remise. Vérifie les dernières lignes." : "L'historique de ce téléphone était abîmé et il n'y a pas de copie.\nAvec le partage, il revient des autres téléphones.", { d: new Date(+localStorage.getItem(COPY_AT) || Date.now()).toLocaleString(locale(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })), 300);
+if (loadNote) setTimeout(() => say(t(loadNote === "copy" ? "L'historique de ce téléphone était abîmé.\nLa copie du {d} a été remise. Vérifie les dernières lignes." : "L'historique de ce téléphone était abîmé et il n'y a pas de copie.\nAvec le partage, il revient des autres téléphones.", { d: new Date(+localStorage.getItem(COPY_AT) || Date.now()).toLocaleString(locale(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })), 300);

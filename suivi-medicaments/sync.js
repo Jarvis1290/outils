@@ -113,13 +113,13 @@
   $("sharePeople").addEventListener("submit", e => {
     e.preventDefault(); const nick = $("myName").value.trim().replace(/\s+/g, " "), low = nick.toLowerCase();
     if (!navigator.onLine) return toast(t("Il faut internet pour changer de nom"));
-    if (nick && people.some(p => p.uid !== user.uid && [p.nick, p.name].some(n => n.toLowerCase() === low))) return alert(t("Ce nom est déjà pris par quelqu'un d'autre."));
+    if (nick && people.some(p => p.uid !== user.uid && [p.nick, p.name].some(n => n.toLowerCase() === low))) return say(t("Ce nom est déjà pris par quelqu'un d'autre."));
     $("myName").blur(); col.doc(PRES + user.uid).set({ nick }, { merge: true }).then(() => toast(t("Nom enregistré")), fail);
   });
   $("sharePeople").addEventListener("focusout", e => { if (e.target.id === "myName") setTimeout(drawPeople, 300); });
   // Choisir une couleur déjà prise fait un échange avec la personne qui l'a.
   let tuning = false;   // mes réglages (couleur, émoticône) : fermés de base, un toucher sur ma fiche les ouvre
-  $("sharePeople").onclick = e => {
+  $("sharePeople").onclick = async e => {
     if (!e.target.closest(".nameForm")) $("myName")?.blur();
     if (e.target.closest(".mine") && !e.target.closest(".picks")) { tuning = !tuning; drawPeople(); $("sharePeople").querySelector(".tune")?.focus({ preventScroll: true }); return; }
     const face = e.target.closest("[data-f]")?.dataset.f;
@@ -132,7 +132,7 @@
     if (!c || !mine || c === mine.color) return;
     if (!navigator.onLine) return toast(t("Il faut internet pour changer les couleurs"));
     const other = people.find(p => p !== mine && p.color === c), b = firebase.firestore().batch();
-    if (other && !confirm(t("C'est la couleur de {p}. Échanger vos couleurs ?", { p: other.nick || other.name }))) return;
+    if (other && !await say(t("C'est la couleur de {p}. Échanger vos couleurs ?", { p: other.nick || other.name }), { yes: t("Oui"), no: t("Non") })) return;
     b.set(col.doc(PRES + mine.uid), { c }, { merge: true }); if (other) b.set(col.doc(PRES + other.uid), { c: mine.color }, { merge: true });
     b.commit().catch(fail);
   };
@@ -144,8 +144,8 @@
   function when(ms, exact) { const n = Date.now(), d = dayName(ms); return !exact && n - ms < 60000 ? t("à l'instant") : t(d === dayName(n) ? "aujourd'hui à {h}" : d === dayName(n - DAY) ? "hier à {h}" : "le {j} à {h}", { h: clock(ms), j: shortDay(ms).toLowerCase() }); }
   // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
   const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
-  $("shareMine").onclick = () => {
-    const n = unnamed().length; if (!n || !confirm(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: nameOf(S.me), n }))) return;
+  $("shareMine").onclick = async () => {
+    const n = unnamed().length; if (!n || !await say(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: nameOf(S.me), n }), { yes: t("Oui"), no: t("Non") })) return;
     unnamed().forEach(x => { x.by = S.me; }); if (save()) toast(t("C'est à ton nom"));
   };
   function drawPeople() {
@@ -209,9 +209,9 @@
       : t("Sauvegarde automatique : une par jour, 30 gardées. Dernière : {d}.", { d: shortDay(new Date(day + "T12:00").getTime()).toLowerCase() });
     if (role === "owner") for (const s of list ?? []) {
       const r = document.createElement("div"); r.className = "saveRow"; r.innerHTML = `<span class="grow"><b>${esc(name(s))}</b><br><span class="sub">${tn(+s.nT || 0, "{n} prise", "{n} prises")} · ${tn(+s.nM || 0, "{n} mesure", "{n} mesures")}</span></span><button class="text">${t("Remettre")}</button>`;
-      r.querySelector("button").onclick = () => {
-        if (!confirm(t("Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.", { d: name(s) }))) return;
-        try { mergeSave(JSON.parse(s.data), true); } catch { alert(t("Cette sauvegarde est illisible.")); }
+      r.querySelector("button").onclick = async () => {
+        if (!await say(t("Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.", { d: name(s) }), { yes: t("Remettre") })) return;
+        try { await mergeSave(JSON.parse(s.data), true); } catch { say(t("Cette sauvegarde est illisible.")); }
       };
       box.append(r);
     }
@@ -297,7 +297,7 @@
     catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) { error = e.code === "auth/popup-blocked" ? "Le téléphone a bloqué la fenêtre de connexion. Autorise-la puis réessaie." : "La connexion n'a pas marché. Réessaie."; console.warn(e.code); draw(); } }
   };
   $("shareOut").onclick = async () => {
-    if (!confirm(t("Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour."))) return;
+    if (!await say(t("Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour."), { yes: t("Se déconnecter") })) return;
     // On arrête d'abord l'écoute (sinon une réception remettrait « connecté »), puis on le signale, sans bloquer si le réseau manque.
     stop?.(); stop = null; const was = ready; ready = false;
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
