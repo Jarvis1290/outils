@@ -79,7 +79,8 @@ const TH = {
   "{m} enregistré": "บันทึก {m} แล้ว",
   "Aucune mesure": "ยังไม่ได้วัด",
   // Graphique
-  "Auto": "ออโต้", "6 h": "6 ชม.", "12 h": "12 ชม.", "24 h": "24 ชม.", "3 j": "3 วัน", "7 j": "7 วัน", "Tout": "ทั้งหมด",
+  "Période affichée": "ช่วงเวลาที่แสดง",
+  "6 h": "6 ชม.", "12 h": "12 ชม.", "24 h": "24 ชม.", "3 j": "3 วัน", "7 j": "7 วัน", "Tout": "ทั้งหมด",
   "Pas encore de mesure ni de prise sur cette période": "ยังไม่มีข้อมูลในช่วงเวลานี้",
   "Moyenne entre prises": "ค่าเฉลี่ยระหว่างการให้ยา",
   "Tendance": "แนวโน้ม",
