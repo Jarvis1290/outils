@@ -1,0 +1,116 @@
+// Partage entre téléphones (Firebase). Le téléphone garde toujours sa copie ; S.known = dernier état confirmé par le serveur.
+// Ce qui diffère de S.known est « à envoyer » : ça survit à une coupure de réseau ou à la fermeture de l'app.
+(() => {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg) return;
+  const card = $("shareCard"), MEDS_ID = "_medicaments";
+  let user = null, col = null, stop = null, ready = false, live = false, error = "", loading = true, sent = new Map();
+
+  // ---- Conversion : une écriture stable pour pouvoir comparer ----
+  const enc = {
+    take: x => ({ k: "take", med: x.med, at: x.at, dose: x.dose ?? "", by: x.by ?? "" }),
+    temp: x => ({ k: "temp", at: x.at, v: x.v, by: x.by ?? "" }),
+    meds: l => ({ k: "meds", list: l.map(m => ({ id: m.id, name: m.name, dose: m.dose ?? "", every: m.every, max: m.max, color: m.color })) }),
+  };
+  const local = () => new Map([...S.takes.map(x => [x.id, JSON.stringify(enc.take(x))]), ...S.temps.map(x => [x.id, JSON.stringify(enc.temp(x))]), [MEDS_ID, JSON.stringify(enc.meds(S.meds))]]);
+  const okColor = c => /^var\(--\w+\)$/.test(c) ? c : "var(--soft)";
+  function clean(id, d) {   // document reçu -> texte comparable, ou null s'il est inconnu
+    if (d.k === "take" && Number.isFinite(d.at)) return JSON.stringify(enc.take({ med: String(d.med), at: d.at, dose: String(d.dose ?? ""), by: String(d.by ?? "") }));
+    if (d.k === "temp" && Number.isFinite(d.at) && Number.isFinite(d.v)) return JSON.stringify(enc.temp({ at: d.at, v: d.v, by: String(d.by ?? "") }));
+    if (id === MEDS_ID && Array.isArray(d.list) && d.list.length) return JSON.stringify(enc.meds(d.list.map(m => ({ id: String(m.id), name: String(m.name || "?"), dose: String(m.dose ?? ""), every: +m.every || 6, max: +m.max || 4, color: okColor(m.color) }))));
+    return null;
+  }
+  function pending() {      // id -> texte, ou null pour une suppression
+    const known = new Map(Object.entries(S.known ?? {})), now = local(), out = new Map();
+    for (const [id, t] of now) if (known.get(id) !== t) out.set(id, t);
+    for (const id of known.keys()) if (!now.has(id)) out.set(id, null);
+    return out;
+  }
+  function apply(state) {
+    const takes = [], temps = [];
+    for (const [id, t] of state) { const { k, ...x } = JSON.parse(t);
+      if (k === "take") takes.push({ id, ...x, dose: x.dose || undefined, by: x.by || undefined });
+      else if (k === "temp") temps.push({ id, ...x, by: x.by || undefined });
+      else S.meds = x.list; }
+    S.takes = takes; S.temps = temps;
+  }
+
+  // ---- Envoi et réception ----
+  async function push() {
+    if (!ready) return draw();
+    const todo = [...pending()].filter(([id, t]) => !sent.has(id) || sent.get(id) !== t);
+    draw();
+    for (let i = 0; i < todo.length; i += 400) {
+      const part = todo.slice(i, i + 400), b = firebase.firestore().batch();
+      for (const [id, t] of part) { sent.set(id, t); t === null ? b.delete(col.doc(id)) : b.set(col.doc(id), JSON.parse(t)); }
+      b.commit().catch(e => { part.forEach(([id, t]) => { if (sent.get(id) === t) sent.delete(id); }); fail(e); });
+    }
+  }
+  function receive(snap) {
+    live = !snap.metadata.fromCache;
+    // On n'utilise que l'état confirmé : jamais un état partiel, qui ferait croire à des suppressions.
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
+    const remote = new Map(); snap.forEach(d => { const t = clean(d.id, d.data()); if (t) remote.set(d.id, t); });
+    error = "";
+    if (!S.linked) {        // première connexion : on réunit les deux historiques, les réglages déjà partagés gagnent
+      S.known = {}; S.linked = true;
+      if (remote.has(MEDS_ID)) {
+        const shared = JSON.parse(remote.get(MEDS_ID)).list; S.meds = [...shared, ...S.meds.filter(m => !shared.some(o => o.id === m.id))];
+        S.known[MEDS_ID] = remote.get(MEDS_ID);
+      }
+    }
+    const mine = pending(), state = new Map(remote);
+    for (const [id, t] of mine) t === null ? state.delete(id) : state.set(id, t);
+    if (!state.has(MEDS_ID)) state.set(MEDS_ID, JSON.stringify(enc.meds(S.meds)));
+    apply(state); S.known = Object.fromEntries(remote);
+    sent = new Map(); ready = true;
+    save();                 // garde sur le téléphone, affiche, puis envoie ce qui manque
+  }
+  function fail(e) {
+    console.warn("partage", e.code || e);
+    error = e.code === "permission-denied" ? "Ce compte n'a pas accès au partage." : "Le partage ne répond pas. Tes données restent sur ce téléphone.";
+    draw();
+  }
+  function connect(u) {
+    stop?.(); stop = null; ready = live = false; sent = new Map(); user = u; loading = false; error = "";
+    if (u) {
+      S.me = (u.displayName || u.email || "").split(/[ @]/)[0];
+      stop = col.onSnapshot({ includeMetadataChanges: true }, receive, e => { ready = live = false; stop = null; fail(e); });
+    }
+    render(); draw();
+  }
+
+  // ---- Carte « Partage » ----
+  function draw() {
+    const n = S.linked ? pending().size : 0;
+    $("shareState").textContent = loading ? "Connexion…" : error ? error : !user ? "Connecte-toi pour voir les mêmes prises et températures sur les deux téléphones."
+      : !live || !navigator.onLine ? "Hors ligne" + (n ? " : " + n + " changement" + (n > 1 ? "s" : "") + " à envoyer" : "") + "."
+      : n ? "Envoi en cours…" : "À jour sur les téléphones connectés.";
+    $("shareState").classList.toggle("warn", !!error);
+    $("shareWho").textContent = user ? user.email : "";
+    $("shareIn").hidden = !!user || loading; $("shareOut").hidden = !user;
+  }
+  $("shareIn").onclick = async () => {
+    if (!window.firebase?.auth) return toast("Il faut internet pour se connecter");
+    try { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); await firebase.auth().signInWithPopup(p); }
+    catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code)) { error = e.code === "auth/popup-blocked" ? "Le téléphone a bloqué la fenêtre de connexion. Autorise-la puis réessaie." : "La connexion n'a pas marché. Réessaie."; console.warn(e.code); draw(); } }
+  };
+  $("shareOut").onclick = async () => {
+    if (!confirm("Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour.")) return;
+    await firebase.auth().signOut();
+  };
+  window.Sync = { push, on: () => !!S.linked };
+  window.addEventListener("online", draw); window.addEventListener("offline", draw);
+  card.hidden = false; draw();
+
+  const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  (async () => {
+    try {
+      await script("lib/firebase-app-compat.js");
+      await Promise.all([script("lib/firebase-auth-compat.js"), script("lib/firebase-firestore-compat.js")]);
+      firebase.initializeApp(cfg);
+      col = firebase.firestore().collection("foyer/principal/entrees");
+      firebase.auth().onAuthStateChanged(connect);
+    } catch (e) { loading = false; fail(e); }
+  })();
+})();
