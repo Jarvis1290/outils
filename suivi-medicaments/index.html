@@ -103,13 +103,13 @@ svg{display:block;}
 .tabs button:focus-visible{outline-offset:-3px;}
 .bar{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px;}
 /* Roulette de période : on la fait défiler, la valeur au centre est choisie */
-.period{display:flex; align-items:center; justify-content:center; gap:20px; margin:4px 0 8px;}
-.wheel{position:relative; width:124px; height:120px; flex:none; border:var(--line); border-radius:var(--r); overflow:hidden;}
-.wheel::before{content:""; position:absolute; inset:40px 5px; border-radius:var(--rs); background:#F4AE45;}
-#wins{position:relative; height:100%; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; padding:40px 0; box-sizing:border-box;}
+.wheel{position:relative; height:46px; margin:4px 0; border:var(--line); border-radius:var(--r); overflow:hidden;}
+.wheel::before{content:""; position:absolute; top:4px; bottom:4px; left:calc(50% - 34px); width:68px; border-radius:var(--rs); background:#F4AE45;}
+#wins{position:relative; display:flex; height:100%; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);}
 #wins::-webkit-scrollbar{display:none;}
-#wins button{display:block; width:100%; height:40px; min-height:0; padding:0; border:0; background:none; color:var(--soft); font-size:15px; scroll-snap-align:center;}
-#wins .on{color:var(--ink); font-size:18px; font-weight:700;}
+#wins::before,#wins::after{content:""; flex:none; width:calc(50% - 34px);}
+#wins button{flex:none; width:68px; height:100%; min-height:0; padding:0; border:0; background:none; color:var(--soft); font-size:15px; white-space:nowrap; scroll-snap-align:center;}
+#wins .on{color:var(--ink); font-size:17px; font-weight:700;}
 .toggle{display:flex; align-items:center; gap:8px; min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600;}
 .toggle i{width:20px; height:20px; border:var(--line); border-radius:3px; display:grid; place-items:center; color:transparent;}
 .toggle[aria-pressed="true"] i{background:var(--accent); color:var(--onAccent);}
@@ -200,8 +200,8 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 
   <details class="card fold" id="fCurve" open>
     <summary><h2>Température et prises</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
-    <div class="period"><div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
-      <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button></div>
+    <div class="wheel"><div id="wins" role="group" aria-label="Période affichée"></div></div>
+    <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button>
     <div id="curve"></div>
   </details>
 
@@ -275,7 +275,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <script src="lang.js"></script>
 <script>
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "14", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "15", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -632,14 +632,14 @@ function editMed(m) {
   d.returnValue = ""; d.showModal();
 }
 // Roulette de période
-const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], ROW = 40, wheel = $("wins");
+const PERIODS = [[0.25, "6 h"], [0.5, "12 h"], [1, "24 h"], [3, "3 j"], [7, "7 j"], [0, "Tout"]], STEP = 68, wheel = $("wins");
 const drawWheel = () => PERIODS.forEach(([d, name], i) => { const b = wheel.children[i]; b.textContent = t(name); b.className = win === d ? "on" : ""; b.setAttribute("aria-pressed", win === d); });
-const placeWheel = () => { wheel.scrollTop = PERIODS.findIndex(p => p[0] === win) * ROW; };
-PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ top: i * ROW, behavior: "smooth" }); wheel.append(b); });
+const placeWheel = () => { wheel.scrollLeft = PERIODS.findIndex(p => p[0] === win) * STEP; };
+PERIODS.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.onclick = () => wheel.scrollTo({ left: i * STEP, behavior: "smooth" }); wheel.append(b); });
 let wheelTimer = 0;
 wheel.addEventListener("scroll", () => { clearTimeout(wheelTimer); wheelTimer = setTimeout(() => {
-  if (!wheel.clientHeight) return;   // section fermée
-  const d = PERIODS[Math.max(0, Math.min(PERIODS.length - 1, Math.round(wheel.scrollTop / ROW)))][0];
+  if (!wheel.clientWidth) return;   // section fermée
+  const d = PERIODS[Math.max(0, Math.min(PERIODS.length - 1, Math.round(wheel.scrollLeft / STEP)))][0];
   if (d !== win) { win = d; drawWheel(); render(); }
 }, 90); }, { passive: true });
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
