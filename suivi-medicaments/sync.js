@@ -68,7 +68,15 @@
   setInterval(() => { if (document.visibilityState === "visible") { beat(true); drawPeople(); } }, 60000);
   document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
   function when(ms) { const n = Date.now(); return n - ms < 60000 ? "à l'instant" : (dayName(ms) === dayName(n) ? "aujourd'hui" : dayName(ms) === dayName(n - DAY) ? "hier" : "le " + shortDay(ms).toLowerCase()) + " à " + clock(ms); }
+  // Lignes notées avant le partage : sans nom. La personne qui les a mises peut se les attribuer.
+  const unnamed = () => [...S.takes, ...S.temps].filter(x => !x.by);
+  $("shareMine").onclick = () => {
+    const n = unnamed().length; if (!n || !confirm("Mettre ton nom (" + S.me + ") et ta couleur sur " + (n > 1 ? "les " + n + " lignes" : "la ligne") + " sans nom ?")) return;
+    unnamed().forEach(x => { x.by = S.me; }); save(); toast("C'est à ton nom");
+  };
   function drawPeople() {
+    const free = user && ready ? unnamed().length : 0;
+    $("shareMine").hidden = !free; $("shareMine").textContent = free > 1 ? "Les " + free + " lignes sans nom sont à moi" : "La ligne sans nom est à moi";
     $("shareSwap").hidden = !(user && ready && live && people.filter(p => p.color).length === 2);
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
