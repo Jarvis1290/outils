@@ -286,7 +286,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <script src="lang.js"></script>
 <script>
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "15", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "16", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -667,9 +667,11 @@ const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll
 let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
 const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
-  if (f.id in foldState) f.open = foldState[f.id];
+  if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
   f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fCurve" && f.open) { render(); placeWheel(); } });
 });
+// La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
 $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
 $("avgBtn").onclick = () => { S.hideAvg = !S.hideAvg; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
