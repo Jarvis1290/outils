@@ -1,7 +1,7 @@
 // Doses, saisie, sauvegarde locale, messages. Lancer : node tests/app.test.js (il faut Playwright).
 const { chromium } = require('playwright');
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
-const TYPE = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPE = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml" };
 http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] ?? "text/plain" }); r.end(b); }); }).listen(8769).unref();
 (async()=>{ const D=require('os').tmpdir()+'/',b=await chromium.launch(),errs=[],H=3600000,T=Date.parse('2026-12-25T22:00:00+01:00'),K='suivi-medicaments';let bad=0;
  const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':x)};
@@ -58,6 +58,9 @@ http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.s
  for(const [old,seen] of [['01:06',0],['01:29',0],['01:30',1],['02:40',1]]){p=await mk({takes:[['m','25T'+old],['m','25T09:00'],['m','25T16:59']].map(([m,s],i)=>({id:'k'+i,med:m,at:D25(s)})),temps:[]},null,320);ok('dose de '+old+' : étiquette '+seen,await p.locator('.med[data-m=m] .nth').count()===seen&&/^00.59$/.test(await p.textContent('.med[data-m=m] .now .big'))&&await p.locator('.med[data-m=m] .why').count()===1);if(!seen){await p.click('.med[data-m=m] .why');ok('explication toujours là',await p.$eval('#why',e=>e.open));await p.screenshot({path:D+'m30.png'});await p.click('#why .btn');await p.screenshot({path:D+'m30b.png'})}}
  for(const [h,seen] of [['14:30',0],['14:31',1]]){p=await mk({takes:[['25T10:00'],['25T'+h.replace('14','06')],['25T21:00']].map(([s],i)=>({id:'k'+i,med:'m',at:D25(s)})),temps:[]});const r=await p.evaluate(()=>{const m=S.meds.find(x=>x.id==='m');return future(m,Date.now()).concat(plan(m,Date.now()).next??[]).every(f=>minor(f)===(!!f.tol&&f.ok-f.at<=18e5))});ok('règle 30 min partout',r)}
  p=await mk({takes:[['25T06:00'],['25T10:00'],['25T14:00'],['25T18:00']].map(([s],i)=>({id:'k'+i,med:'m',at:D25(s)})),temps:[]});ok('déjà une de trop : on attend',/^06.00$/.test(await p.textContent('.med[data-m=m] .now .big')),await p.textContent('.med[data-m=m] .now .big'));
+ // photo de la boîte
+ for(const w of [320,390]){p=await mk({takes:[{id:'a',med:'d',at:T-H}],temps:[]},null,w);await p.waitForTimeout(200);ok('photo Ponstan seulement',await p.locator('.box').count()===1&&await p.$eval('.box img',e=>e.naturalWidth>0));const n=(await st(p)).takes.length;await p.click('.box');await p.waitForTimeout(150);ok('photo agrandie, rien de noté',await p.$eval('#photo',e=>e.open)&&(await st(p)).takes.length===n);await p.screenshot({path:D+'ph'+w+'.png'});await p.click('#photo .btn');await p.screenshot({path:D+'pi'+w+'.png'});ok('débord photo',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
+ await p.evaluate(()=>{S.meds.find(m=>m.id==='m').products[0].dose='250 mg';save()});ok('autre dosage : pas de photo',await p.locator('.box').count()===0);
  // ordre : la prochaine dose en haut ; arrêt et reprise
  const ids=()=>p.$$eval('.med',e=>e.map(x=>x.dataset.m+(x.classList.contains('off')?'-':'')).join());
  p=await mk({takes:[{id:'a',med:'d',at:T-0.5*H},{id:'b',med:'m',at:T-5*H}],temps:[]},null,320);ok('la prochaine en haut',await ids()==='m,d',await ids());

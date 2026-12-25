@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "23.2", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "23.3", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -166,6 +166,9 @@ function toast(msg) { if (Date.now() - failedAt < 500) return; const t = $("toas
 
 const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(--soft)", products: [] };
 const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
+// Photo de la boîte, seulement si le nom ET le dosage de la fiche sont les siens. Pour en ajouter une : un fichier dans img/, une ligne ici et une dans sw.js.
+const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
+function showPhoto(p) { $("photoTitle").textContent = p.name + (p.dose ? " · " + t(p.dose) : ""); $("photoImg").src = photoOf(p); $("photoImg").alt = p.name; $("photo").showModal(); }
 const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
 // Durée lisible : « 1 h 10 », « 25 min ».
 const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
@@ -271,8 +274,9 @@ function render() {
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
-      r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
-      r.querySelector("button").onclick = () => {
+      r.innerHTML = `${photoOf(prod) ? `<button class="box" aria-label="${esc(t("Voir la photo : {m}", { m: prod.name }))}"><img src="${photoOf(prod)}" alt=""></button>` : ""}<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
+      if (photoOf(prod)) r.querySelector(".box").onclick = () => showPhoto(prod);
+      r.querySelector(".take").onclick = () => {
         if (performance.now() - movedAt < 1200) return;
         const q = plan(m, Date.now());
         if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;

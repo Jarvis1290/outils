@@ -162,6 +162,7 @@ const TH = {
   "et {n} de plus": "และอีก {n} ครั้ง",
   "⚠️ PAS ENREGISTRÉ !\nLe téléphone n'a plus de place. Libère de la place, puis note-le à nouveau.": "⚠️ ยังไม่ได้บันทึก!\nโทรศัพท์พื้นที่เต็ม กรุณาลบข้อมูลบางอย่างแล้วบันทึกใหม่อีกครั้ง",
   "Le téléphone est plein : ce qui arrive du partage n'est pas gardé. Libère de la place.": "พื้นที่โทรศัพท์เต็ม ข้อมูลที่แชร์มาไม่ถูกเก็บไว้ กรุณาลบข้อมูลบางอย่าง",
+  "Voir la photo : {m}": "ดูรูป: {m}",
   "Arrêt": "หยุด",
   "Taille de l'app": "ขนาดของแอป",
   "Auto": "อัตโนมัติ",

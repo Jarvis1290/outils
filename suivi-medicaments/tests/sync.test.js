@@ -47,7 +47,7 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   await A.p.waitForTimeout(400); await A.p.screenshot({path:D+'share.png',fullPage:true}); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.6);save()}); await until('nettoyage',B.p,s=>s.temps.length==2);
   await A.p.evaluate(()=>addTemp(37.2,Date.now())); ok('chacun sa langue',!!await txt(B.p,/บันทึก 37\.2 °C เวลา/)&&!!await txt(A.p,/A noté 37,2 °C de/)); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.2);save()}); await until('retrait',B.p,s=>s.temps.length==2);
   const nb=await A.p.textContent('#shareMine'); await A.p.click('#shareMine'); await until('lignes sans nom → papa, chez maman aussi',B.p,s=>[...s.takes,...s.temps].every(x=>x.by)&&s.takes.filter(x=>x.by=='Papa').length==2&&s.takes.filter(x=>x.by=='Maman').length==1);
-  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^23\.2 /.test(await A.p.textContent('#ver')),nb);
+  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^23\.3 /.test(await A.p.textContent('#ver')),nb);
   await A.p.waitForTimeout(300); await A.p.screenshot({path:D+'mine.png',fullPage:true});
   await A.p.click('#fMeds summary'); await A.p.click('.edit >> nth=0'); 
   await B.p.evaluate(()=>addTemp(39,Date.now())); await until('réception pendant une fenêtre ouverte',A.p,s=>s.temps.length==3);
