@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "23.1", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "23.2", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -246,7 +246,7 @@ function render() {
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
   const linked = window.Sync ? window.Sync.canStop() : true;
   for (const m of sortMeds(now)) {
-    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m), nth = p.next && !minor(p.next) ? `<button class="nth">⚠️ ${t("{n}e dose", { n: p.next.before.length + 1 })}</button>` : ""; c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
+    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m), nth = p.next && !minor(p.next) ? `<button class="nth">⚠️ ${t("{n}e dose", { n: p.next.before.length + 1 })} ${t("/ 24 h")}</button>` : ""; c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
     const hold = off ? onHold(m) : !admin(), word = t(hold ? "Stand-by" : "Arrêt"), locked = !linked || (off && !hold && !admin());
     const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(word + " : " + t(m.name))}"><i>${hold ? ICON.pause : ICON.checks}</i>${word}</button>`;
     if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
@@ -262,7 +262,7 @@ function render() {
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}${nth}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}${nth}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
-      <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })}${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
+      <div class="nextT">${t(p.ready ? "Prochaines prises, si donné maintenant" : "Prochaines prises")}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })} <span class="per">${t("/ 24 h")}</span>${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     if (box) c.querySelector(".stop").onclick = () => setStop(m);

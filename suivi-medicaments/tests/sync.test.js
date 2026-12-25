@@ -5,13 +5,14 @@ const http = require("http"), fs = require("fs"), path = require("path"), ROOT =
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] ?? "text/plain" }); r.end(b); }); }).listen(8766).unref();
 
+const gap=12-new Date().getUTCHours(), NOON='Etc/GMT'+(gap>0?'-'+gap:gap<0?'+'+-gap:'');   // toujours vers midi : le test avance l'horloge et ne doit pas passer minuit
 const KEY='suivi-medicaments', URL_='http://localhost:8766/', D=require('os').tmpdir()+'/';
 let bad=0; const ok=(n,c,x='')=>{ if(!c) bad++; console.log(c?'OK  ':'RATE',n,x); };
 const NEW=fs.readFileSync(ROOT+'/firestore.rules','utf8').replace('adresse-1@gmail.com','papa@example.com').replace('adresse-2@gmail.com','maman@example.com').replace('adresse-3@gmail.com','papy@example.com');
 const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:securityRules',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({rules:{files:[{name:'r',content:f}]}})}).then(r=>{if(!r.ok)throw Error('rules')});
 (async()=>{
   await rules(NEW); const br=await chromium.launch(), errs=[], T=Date.now(), H=3600000;
-  const phone=async (seed,v16)=>{ const c=await br.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
+  const phone=async (seed,v16)=>{ const c=await br.newContext({timezoneId:NOON,viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
     await c.route('**/firebase-config.js',r=>r.fulfill({contentType:'text/javascript',body:'window.FIREBASE_CONFIG={apiKey:"x",projectId:"demo-suivi",authDomain:"localhost"}'}));
     await c.route('**/lib/firebase-app-compat.js',async r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/lib/firebase-app-compat.js','utf8')+
       ';{const o=firebase.initializeApp.bind(firebase);firebase.initializeApp=c=>{const a=o(c);firebase.auth().useEmulator("http://localhost:9099",{disableWarnings:true});firebase.firestore().useEmulator("localhost",8080);return a}}'}));
@@ -46,7 +47,7 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   await A.p.waitForTimeout(400); await A.p.screenshot({path:D+'share.png',fullPage:true}); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.6);save()}); await until('nettoyage',B.p,s=>s.temps.length==2);
   await A.p.evaluate(()=>addTemp(37.2,Date.now())); ok('chacun sa langue',!!await txt(B.p,/บันทึก 37\.2 °C เวลา/)&&!!await txt(A.p,/A noté 37,2 °C de/)); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.2);save()}); await until('retrait',B.p,s=>s.temps.length==2);
   const nb=await A.p.textContent('#shareMine'); await A.p.click('#shareMine'); await until('lignes sans nom → papa, chez maman aussi',B.p,s=>[...s.takes,...s.temps].every(x=>x.by)&&s.takes.filter(x=>x.by=='Papa').length==2&&s.takes.filter(x=>x.by=='Maman').length==1);
-  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^23\.1 /.test(await A.p.textContent('#ver')),nb);
+  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^23\.2 /.test(await A.p.textContent('#ver')),nb);
   await A.p.waitForTimeout(300); await A.p.screenshot({path:D+'mine.png',fullPage:true});
   await A.p.click('#fMeds summary'); await A.p.click('.edit >> nth=0'); 
   await B.p.evaluate(()=>addTemp(39,Date.now())); await until('réception pendant une fenêtre ouverte',A.p,s=>s.temps.length==3);
