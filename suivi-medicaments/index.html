@@ -97,8 +97,9 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
 .next .tom{background:var(--box); border-style:dashed;}
 .next button.tom,.next button{border:1.5px solid var(--red);}
 .why{width:44px; height:44px; min-height:0; margin:-13px -8px -13px -4px; padding:0; border:0; background:none; font-size:18px; vertical-align:middle;}
-#why ol{margin:0; padding-left:24px; font-size:15px;} #why li{padding:5px 0; border-top:1px solid var(--rule);} #why li:first-child{border-top:0;}
-#why h3{font-size:15px; margin:16px 0 4px;} #why p{margin:4px 0; font-size:15px;} #why .res{margin-top:10px; padding:10px 12px; border:var(--line); border-radius:var(--rs); background:#F4AE45; font-weight:700;} #why .btn{width:100%; margin-top:16px;}
+#why p{margin:6px 0; font-size:16px; line-height:1.5;} #why h3{font-size:16px; margin:18px 0 2px;}
+#why ul{list-style:none; margin:8px 0; padding:0; border:1px solid var(--rule); border-radius:var(--rs); overflow:hidden;} #why li{padding:8px 12px; font-size:16px;} #why li + li{border-top:1px solid var(--rule);} #why .key{background:#FBE6C4; box-shadow:inset 4px 0 0 #E08A1E;}
+#why .res{margin:0 0 14px; padding:12px; border:var(--line); border-radius:var(--rs); background:#F4AE45; font-size:18px; font-weight:600; text-align:center;} #why .btn{width:100%; margin-top:16px;}
 .give{margin-top:12px; border-top:1px solid var(--rule);}
 .prod{display:flex; align-items:center; gap:10px; min-height:60px; border-bottom:1px solid var(--rule);}
 .prod b{font-size:16px; overflow-wrap:anywhere;}
@@ -445,21 +446,24 @@ function future(m, now) {
   }
   return out;
 }
-// Fenêtre « Pourquoi ? » : les doses comptées, reprises de l'historique, puis le calcul.
+// Fenêtre d'explication, en phrases simples : les deux règles, avec les vraies doses de l'historique.
 function explain(m, f) {
-  const p = plan(m, Date.now()), now = Date.now();
-  const at = ms => new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " " + clock(ms);
-  const list = f ? f.before : S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), n = list.length; if (n < m.max) return;
-  const k = n - m.max, free = list[k].at + DAY, prev = list[n - 1], gap = prev.at + m.every * HOUR, res = Math.max(gap, free), e = dec(String(m.every));
-  $("whyTitle").textContent = t(f ? "Pourquoi {a} et pas {b} ?" : "Pourquoi {a} ?", { a: clock(res), b: clock(gap) });
-  $("whyBody").innerHTML = (n > m.max && !f ? `<p class="warn">${t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n, max: m.max }).replace("\n", "<br>")}</p>` : "")
-    + `<h3>${emo(m)} ${f ? t("Doses comptées dans les 24 h avant {h} : {n} sur {max}", { h: clock(f.at), n, max: m.max }) : t("Doses des dernières 24 h : {n} sur {max}", { n, max: m.max })}</h3>
-    <ol class="num">${list.map(x => `<li><b>${x.soon ? t("Dose prévue") : esc(drug(x))}</b> ${at(x.at)}${x.by ? ` <span class="sub">${t("par {p}", { p: who(x.by) })}</span>` : ""}<div class="sub">${t("ne compte plus dès le {h}", { h: at(x.at + DAY) })}</div></li>`).join("")}</ol>
-    <h3>${t("Calcul")}</h3>
-    ${f ? `<p>${t("À {h}, ce serait la dose n° {n} en 24 h. Le maximum est {max}.", { h: clock(f.at), n: n + 1, max: m.max })}</p>` : ""}
-    <p class="num">${t("Écart : {a} + {e} h = {b}", { a: clock(prev.at), e, b: `<b>${at(gap)}</b>` })}</p>
-    <p class="num">${t("Maximum : la dose {k} ne compte plus dès {b}", { k: k + 1, b: `<b>${at(free)}</b>` })}</p>
-    <p class="res num">${t("On prend l'heure la plus tardive : {b}", { b: at(res) })}</p>`;
+  const now = Date.now(), list = f ? f.before : S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), n = list.length, max = m.max; if (n < max) return;
+  const day = ms => { const d = dayName(ms); return d === dayName(now) ? t("aujourd'hui") : d === dayName(now + DAY) ? t("demain") : d === dayName(now - DAY) ? t("hier") : new Date(ms).toLocaleDateString(locale(), { weekday: "long", day: "numeric" }); };
+  const at = ms => `<b>${t("{j} à {h}", { j: day(ms), h: clock(ms) })}</b>`;
+  // key : la dose qui doit avoir 24 h pour qu'une place se libère.
+  const key = list[n - max], free = key.at + DAY, prev = list[n - 1], gap = prev.at + m.every * HOUR, res = Math.max(gap, free), e = dec(String(m.every)), h = clock(key.at);
+  const rows = `<ul class="num">${list.map(x => `<li class="${x === key ? "key" : ""}">${at(x.at)} <span class="sub">${x.soon ? t("dose prévue") : esc(drug(x))}</span></li>`).join("")}</ul>`;
+  $("whyTitle").textContent = f ? t("Pourquoi attendre {h} ?", { h: clock(res) }) : t("Quand donner la prochaine dose ?");
+  $("whyBody").innerHTML = (n > max && !f ? `<p class="warn">${t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n, max }).replace("\n", "<br>")}</p>` : "")
+    + `<p class="res num">${emo(m)} ${t("Pas avant {q}", { q: at(res) })}</p>` + (f
+    ? `<p>${t("À {h}, les {e} heures d'attente sont bien passées. Mais il y a déjà {n} doses dans les 24 heures d'avant, et {max} est le maximum :", { h: clock(f.at), e, n, max })}</p>${rows}
+      <p>${t("Il faut donc attendre que la dose de {h} ait 24 heures. Elle ne compte alors plus, et on peut en donner une nouvelle.", { h })}</p>`
+    : `<p>${t("Il y a deux règles à respecter.")}</p>
+      <h3>1. ${t("Attendre {e} heures entre deux doses", { e })}</h3><p>${t("La dernière dose a été donnée à {a}. {e} heures plus tard, on est {b}.", { a: clock(prev.at), e, b: at(gap) })}</p>
+      <h3>2. ${t("Pas plus de {max} doses en 24 heures", { max })}</h3><p>${t("Dans les dernières 24 heures, {n} doses ont été données :", { n })}</p>${rows}
+      <p>${t("On doit attendre que la dose de {h} ait 24 heures. Elle ne compte alors plus. Ce sera {b}.", { h, b: at(free) })}</p>
+      <h3>${t("Donc")}</h3><p>${t("Les deux règles doivent être respectées. On prend donc l'heure la plus tardive : {b}.", { b: at(res) })}</p>`);
   $("why").showModal(); $("why").scrollTop = 0;
 }
 
@@ -530,7 +534,7 @@ function render() {
     c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">⚠️ ${t("Attention surdose")}</button>` : ""}</h2>
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
-      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Voir le calcul")}">⚠️</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
+      <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">⚠️</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m); });
