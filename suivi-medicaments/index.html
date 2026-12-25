@@ -12,120 +12,137 @@
 <style>
 :root{
   /* Ambiance liseuse : papier gris crème, encre noir mat, coins presque carrés. */
-  --ground:#E9E6DF; --ink:#1B1B1A; --soft:#5F5C56; --box:#F5F3EE; --accent:#1B1B1A; --onAccent:#F5F3EE;
+  --ground:#E9E6DF; --ink:#1B1B1A; --soft:#5F5C56; --box:#F5F3EE; --rule:#D3CFC5; --accent:#1B1B1A; --onAccent:#F5F3EE;
   --blue:#3D5A80; --orange:#94582A; --red:#9E2B25; --line:1.5px solid var(--ink); --r:6px; --rs:4px; color-scheme:only light;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html{scrollbar-width:none;} html::-webkit-scrollbar{display:none;}
-body{margin:0; background:var(--ground); color:var(--ink); font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
-main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px;}
-h1{font-size:22px; margin:4px 4px 0; font-family:Georgia,"Bookerly","Times New Roman",serif; letter-spacing:.01em;}
-h2{font-size:14px; font-weight:500; color:var(--soft); margin:0 4px 6px;}
-.card{background:var(--box); border:var(--line); border-radius:var(--r); padding:12px;}
-.meds{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-@media (max-width:340px){ .meds{grid-template-columns:1fr;} }
-.name{display:flex; align-items:center; gap:6px; color:var(--soft); font-weight:500; font-size:14px;}
-.edit{width:44px; height:44px; margin:-10px -8px -6px 0; flex:none; border:var(--line); border-radius:var(--rs); background:var(--box); color:var(--ink); font-size:17px;}
-.dot{width:10px; height:10px; border-radius:50%; flex:none;}
-.state{color:var(--soft); font-size:13px; margin-top:4px;}
-.big{font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;}
-.big.ready{text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px;}
-.meta{color:var(--soft); font-size:13px; font-weight:500; margin:2px 0 10px;}
+html{scrollbar-width:none; -webkit-text-size-adjust:100%;} html::-webkit-scrollbar{display:none;}
+body{margin:0; background:var(--ground); color:var(--ink); font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:16px;}
+header{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 2px;}
+h1{font-size:21px; line-height:1.2; margin:0; font-weight:700; letter-spacing:-.01em;}
+h2{font-size:15px; font-weight:650; margin:0;}
 button{font:inherit; color:inherit; cursor:pointer;}
-.pill{width:100%; min-height:48px; border-radius:var(--rs); border:var(--line); background:var(--accent); color:var(--onAccent); font-weight:600; font-size:15px;}
-.pill.ghost{background:var(--box); color:var(--ink);}
-.pill:active{transform:scale(.97);}
-.link{background:none; border:0; color:var(--soft); font-size:14px; text-decoration:underline; min-height:48px; padding:4px 0 0; width:100%;}
-.row{display:flex; align-items:center; gap:8px;}
-.grow{flex:1; min-width:0;}
-.chips{display:grid; grid-template-columns:repeat(6,1fr); gap:5px; margin-top:8px;}
-.chip{height:44px; border-radius:var(--rs); background:var(--box); border:1.5px solid var(--c); font-weight:500; font-size:14px; font-variant-numeric:tabular-nums;}
-.chip.on{background:var(--c); color:#fff; font-weight:700; border-width:2.5px;}
-.small{width:48px; height:48px; flex:none; border-radius:var(--rs); border:var(--line); background:var(--box); font-size:22px; line-height:1;}
+button:focus-visible, summary:focus-visible, input:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
 svg{display:block;}
-.empty{color:var(--soft); font-size:14px; font-style:italic; text-align:center; padding:24px 0;}
-.dayBox{margin-top:8px;}
-.dayBox summary{list-style:none; display:flex; align-items:center; gap:10px; min-height:48px; padding:0 12px; border:var(--line); border-radius:var(--r); background:var(--box); font-weight:600; font-size:15px; cursor:pointer; margin-bottom:6px;}
-.dayBox summary::-webkit-details-marker{display:none;}
-.dayBox .arrow{display:inline-block; transition:transform .15s; font-size:14px;}
-.dayBox[open] .arrow{transform:rotate(90deg);}
-.dayBox .item{margin-left:12px;}
-.item{display:flex; align-items:center; gap:8px; min-height:60px; padding:7px 8px 7px 12px; border:var(--line); border-radius:var(--r); background:var(--box); margin-bottom:6px;}
-.item .t{font-weight:600; font-variant-numeric:tabular-nums;}
-.ico{width:44px; height:44px; flex:none; border-radius:var(--rs); border:var(--line); background:var(--box); color:var(--ink); font-size:18px;}
-.tabs{display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;}
-.tabs button{height:44px; padding:0 14px; border-radius:var(--rs); border:var(--line); background:var(--box); font-size:14px; font-weight:600;}
-#wins{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
-#wins button{padding:0; font-size:13px;}
+.card{background:var(--box); border:var(--line); border-radius:var(--r); padding:14px;}
+.head{display:flex; align-items:center; gap:8px; min-height:48px; margin:-6px 0 8px;}
+.grow{flex:1; min-width:0;}
+.sub{font-size:13px; color:var(--soft); font-weight:400;}
+.num,.t{font-variant-numeric:tabular-nums;}
+.dot{width:10px; height:10px; border-radius:2px; flex:none;}
+.btn{min-height:48px; padding:0 14px; border-radius:var(--rs); border:var(--line); background:var(--box); font-weight:600; font-size:15px;}
+.btn.main{background:var(--accent); color:var(--onAccent);}
+.btn.danger{padding:0 4px; font-size:14px; border-color:var(--red); color:var(--red);}
+.btn:active,.chip:active{opacity:.7;}
+.icon{width:48px; height:48px; flex:none; display:grid; place-items:center; border:0; background:none; color:var(--soft); border-radius:var(--rs);}
+.icon:active{background:var(--rule);}
+#tundo{margin-right:-14px;}
+.text{min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px;}
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+/* Médicaments */
+.meds{padding:0;}
+.med{padding:8px 14px 14px;}
+.med + .med{border-top:var(--line);}
+.medHead{display:flex; align-items:center; gap:8px;}
+.medHead b{font-size:16px; overflow-wrap:anywhere;}
+.medNow{display:flex; align-items:flex-end; justify-content:space-between; gap:12px;}
+.big{font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.01em;}
+.medInfo{text-align:right; font-size:13px; color:var(--soft);}
+.next{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; margin:10px 0 12px; padding-top:8px; border-top:1px solid var(--rule); font-size:13px;}
+.next .sub{flex-basis:100%;}
+.next .day{color:var(--soft);}
+.medsNote{margin:0; padding:10px 14px; border-top:1px solid var(--rule); font-size:13px; color:var(--soft);}
+/* Température */
+.chips{display:grid; grid-template-columns:repeat(6,1fr); gap:6px;}
+.chip{height:48px; padding:0; border-radius:var(--rs); border:1px solid var(--c); border-bottom-width:4px; background:var(--box); font-weight:500; font-size:15px; font-variant-numeric:tabular-nums;}
+.chip.on{background:var(--c); color:#fff; font-weight:700;}
+/* Choix en ligne */
+.tabs{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:var(--line); border-radius:var(--rs); overflow:hidden; background:var(--box);}
+.tabs button{height:46px; padding:0 3px; border:0; border-left:1px solid var(--rule); background:none; font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.tabs button:first-child{border-left:0;}
+#filters{grid-auto-columns:minmax(0,auto);}
 .tabs button.on{background:var(--accent); color:var(--onAccent);}
-.save{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-.note{font-size:13px; color:var(--soft); margin:8px 2px 0;}
-.warn{color:var(--orange); font-weight:600;}
-dialog{border:var(--line); border-radius:var(--r) var(--r) 0 0; background:var(--box); color:var(--ink); padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; max-width:640px; margin:auto auto 0; border-bottom:0;}
-dialog::backdrop{background:rgba(0,0,0,.3); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
-dialog input{width:100%; font:inherit; font-size:18px; padding:10px; border-radius:var(--rs); border:var(--line); background:var(--ground); color:var(--ink); margin:10px 0 14px;}
-.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--soft); margin-top:6px;}
+.tabs button:focus-visible{outline-offset:-3px;}
+.toggle{display:flex; align-items:center; gap:8px; min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600;}
+.toggle i{width:20px; height:20px; border:var(--line); border-radius:3px; display:grid; place-items:center; color:transparent;}
+.toggle[aria-pressed="true"] i{background:var(--accent); color:var(--onAccent);}
+#curve{margin-top:12px;}
+.legend{display:flex; gap:4px 14px; flex-wrap:wrap; font-size:12px; color:var(--soft); margin-top:8px;}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
 .legend i.dash{width:16px; height:0; border-top:2px dashed var(--ink); opacity:.6; border-radius:0; vertical-align:3px;}
 .legend i.dot2{border-top-style:dotted; opacity:.9;}
-.toggle{flex:none; height:44px; padding:0 12px; border:var(--line); border-radius:var(--rs); background:var(--box); color:var(--ink); font-size:14px; font-weight:600;}
-.toggle[aria-pressed="true"]{background:var(--accent); color:var(--onAccent);}
-.trend{font-size:14px; margin:10px 0 0;}
-.eff{display:flex; align-items:center; gap:8px; font-size:14px; padding:6px 0; border-top:1px solid rgba(0,0,0,.08);}
-.eff .t{font-variant-numeric:tabular-nums;}
+.trend{font-size:14px; margin:12px 0 0; padding-top:10px; border-top:1px solid var(--rule);}
+.effects{margin-top:10px;}
+.eff{display:flex; align-items:center; gap:8px; font-size:14px; padding:7px 0; border-top:1px solid var(--rule);}
+.empty{color:var(--soft); font-size:14px; font-style:italic; text-align:center; padding:24px 0;}
+/* Historique */
+.days{margin-top:10px;}
+.dayBox{border-top:1px solid var(--rule);}
+.dayBox summary{list-style:none; display:flex; align-items:center; gap:10px; min-height:50px; font-weight:600; cursor:pointer;}
+.dayBox summary::-webkit-details-marker{display:none;}
+.arrow{flex:none; transition:transform .15s;}
+.dayBox[open] .arrow{transform:rotate(90deg);}
+.item{display:flex; align-items:center; gap:10px; min-height:48px; padding-left:22px; border-top:1px solid var(--rule);}
+.item .t{font-weight:600; width:46px;}
+.item .grow{overflow-wrap:anywhere;}
+.item .icon{width:44px; margin-right:-4px;}
+.note{font-size:13px; color:var(--soft); margin:12px 0 0;}
+.warn{color:var(--red); font-weight:600;}
+/* Feuilles */
+dialog{border:var(--line); border-bottom:0; border-radius:var(--r) var(--r) 0 0; background:var(--box); color:var(--ink); padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; max-width:640px; margin:auto auto 0;}
+dialog::backdrop{background:rgba(27,27,26,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
+dialog h2{font-size:17px; margin-bottom:14px;}
 dialog label{display:block; font-size:14px; color:var(--soft);}
-dialog input:not([type]){font-size:16px;}
-.dose{font-size:13px; color:var(--soft); margin-top:2px;}
-.sub{font-size:13px; color:var(--soft); font-weight:400;}
-#toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--ground);
-  padding:10px 16px; border-radius:var(--rs); font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;}
+dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size:17px; padding:8px 10px; border-radius:var(--rs); border:var(--line); background:#fff; color:var(--ink); margin:4px 0 14px;}
+#toast{position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--box);
+  padding:12px 16px; border-radius:var(--rs); font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;}
 #toast.show{opacity:1;}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
 </style>
 </head>
 <body>
 <main>
-  <h1>💊 Suivi des médicaments</h1>
+  <header><h1>Suivi des médicaments</h1><span class="sub" id="todayTxt"></span></header>
 
-  <section class="meds" id="meds"></section>
-
-  <section class="card">
-    <div class="row">
-      <h2 class="grow" style="margin:0">Température</h2>
-      <span id="lastTemp" style="font-size:14px;font-weight:600"></span>
-      <button class="small" id="tundo" title="Annuler la dernière mesure">↶</button>
-    </div>
-    <div class="chips" id="chips"></div>
-    <button class="link" id="tback">Température à une autre heure…</button>
+  <section class="card meds" aria-label="Médicaments">
+    <div id="meds"></div>
+    <p class="medsNote">Heures au plus tôt, si chaque dose est prise à l'heure prévue.</p>
   </section>
 
   <section class="card">
-    <div class="row" style="margin-bottom:8px">
-      <h2 class="grow" style="margin:0">Température et prises de médicaments</h2>
-      <button class="toggle" id="avgBtn" aria-pressed="true">Moyennes</button>
+    <div class="head">
+      <h2 class="grow">Température</h2>
+      <span id="lastTemp" class="num" style="font-weight:600"></span>
+      <button class="icon" id="tundo" aria-label="Annuler la dernière mesure"></button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <button class="text" id="tback" style="margin:6px 0 -8px">Noter à une autre heure</button>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2 class="grow">Température et prises</h2>
+      <button class="toggle" id="avgBtn" aria-pressed="true"><i></i>Moyennes</button>
     </div>
     <div class="tabs" id="wins"></div>
     <div id="curve"></div>
   </section>
 
-  <section class="card" id="medSection">
-    <h2 style="margin:0 0 8px">Médicaments : nom, dose et règles</h2>
-    <div id="medList"></div>
-  </section>
-
-  <section>
-    <h2>Historique complet</h2>
+  <section class="card">
+    <h2 style="margin-bottom:12px">Historique</h2>
     <div class="tabs" id="filters"></div>
-    <div id="hist"></div>
+    <div id="hist" class="days"></div>
   </section>
 
   <section class="card">
-    <h2 style="margin:0 0 8px">Sauvegarde</h2>
-    <div class="save">
-      <button class="pill" id="export">Créer une sauvegarde</button>
-      <button class="pill ghost" id="import">Restaurer une sauvegarde</button>
-      <button class="pill ghost" id="csv">Export tableau (CSV)</button>
-      <button class="pill ghost" id="wipe">Effacer l'historique</button>
+    <h2 style="margin-bottom:12px">Sauvegarde</h2>
+    <div class="pair">
+      <button class="btn main" id="export">Sauvegarder</button>
+      <button class="btn" id="import">Restaurer</button>
+      <button class="btn" id="csv">Exporter en CSV</button>
+      <button class="btn danger" id="wipe">Effacer l'historique</button>
     </div>
     <p class="note" id="saveInfo"></p>
     <input type="file" id="file" accept="application/json,.json" hidden>
@@ -134,30 +151,30 @@ dialog input:not([type]){font-size:16px;}
 
 <dialog id="dlg">
   <form method="dialog">
-    <b id="dlgTitle">Heure de la prise</b>
-    <input type="datetime-local" id="dlgWhen" required>
+    <h2 id="dlgTitle">Heure de la prise</h2>
+    <label>Date et heure<input type="datetime-local" id="dlgWhen" required></label>
     <label id="dlgTempBox" hidden>Température (°C)
       <input type="number" id="dlgTemp" step="0.1" min="35" max="42" inputmode="decimal" placeholder="38,5">
     </label>
-    <div class="save">
-      <button class="pill ghost" value="cancel" formnovalidate>Annuler</button>
-      <button class="pill" value="ok">Enregistrer</button>
+    <div class="pair">
+      <button class="btn" value="cancel" formnovalidate>Annuler</button>
+      <button class="btn main" value="ok">Enregistrer</button>
     </div>
   </form>
 </dialog>
 <dialog id="medDlg">
   <form method="dialog" id="medForm">
-    <b>Modifier le médicament</b>
+    <h2>Modifier le médicament</h2>
     <label>Nom<input id="mName" required maxlength="30" autocomplete="off"></label>
     <label>Dose (texte libre, ex. 500 mg, 5 ml, 1 comprimé)<input id="mDose" maxlength="30" autocomplete="off"></label>
-    <div class="save">
+    <div class="pair">
       <label>Écart minimum (heures)<input id="mEvery" type="number" min="0.5" max="72" step="0.5" inputmode="decimal" required></label>
       <label>Maximum par 24 h<input id="mMax" type="number" min="1" max="24" step="1" inputmode="numeric" required></label>
     </div>
     <p class="note" style="margin:0 0 14px">Les prises déjà notées ne changent pas. Seule la prochaine heure est recalculée.</p>
-    <div class="save">
-      <button class="pill ghost" value="cancel" formnovalidate>Annuler</button>
-      <button class="pill" value="ok">Enregistrer</button>
+    <div class="pair">
+      <button class="btn" value="cancel" formnovalidate>Annuler</button>
+      <button class="btn main" value="ok">Enregistrer</button>
     </div>
   </form>
 </dialog>
@@ -170,9 +187,15 @@ const DEFAULT_MEDS = [
   { id: "m", name: "Méfénamique", dose: "", every: 8, max: 3, color: "var(--orange)" },
 ];
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const hrs = h => String(h).replace(".", ",") + " h";
-const rules = m => (m.dose ? m.dose + " · " : "") + "au moins " + hrs(m.every) + " d'écart · " + m.max + " par 24 h au plus";
 const VALUES = Array.from({ length: 16 }, (_, i) => Math.round((37 + i * 0.2) * 10) / 10);
+// Icônes au trait, même épaisseur partout.
+const svgIcon = (d, n = 20) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  edit: svgIcon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),
+  del: svgIcon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>'),
+  undo: svgIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  check: svgIcon('<path d="M5 12l5 5 9-10"/>', 14),
+};
 const $ = id => document.getElementById(id);
 const two = n => String(n).padStart(2, "0");
 const clock = ms => { const d = new Date(ms); return two(d.getHours()) + "h" + two(d.getMinutes()); };
@@ -200,6 +223,17 @@ function plan(m, now) {
   const list = S.takes.filter(x => x.med === m.id && x.at > now - DAY && x.at <= now).sort((a, b) => a.at - b.at), last = list[list.length - 1];
   const due = last ? Math.max(last.at + m.every * HOUR, list.length >= m.max ? list[list.length - m.max].at + DAY : 0) : 0;
   return { last, due, n: list.length, ready: due <= now };
+}
+
+// Doses possibles sur les prochaines 24 h, au plus tôt, avec la même règle que plan().
+function future(m, now) {
+  const t = S.takes.filter(x => x.med === m.id && x.at <= now).map(x => x.at).sort((a, b) => a - b), out = [];
+  while (out.length < 60) {
+    const due = t.length ? Math.max(t[t.length - 1] + m.every * HOUR, t.length >= m.max ? t[t.length - m.max] + DAY : 0) : now, at = Math.max(due, now);
+    if (at >= now + DAY) break;
+    t.push(at); out.push(at);
+  }
+  return out;
 }
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
@@ -236,26 +270,28 @@ let win = null, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
   const now = Date.now();
+  $("todayTxt").textContent = new Date(now).toLocaleDateString("fr-CH", { weekday: "short", day: "numeric", month: "long" });
   $("meds").innerHTML = "";
   for (const m of S.meds) {
-    const p = plan(m, now), c = document.createElement("div"); c.className = "card";
-    c.innerHTML = `<div class="name"><span class="dot" style="background:${m.color}"></span><span class="grow">${esc(m.name)}</span><button class="edit" aria-label="Modifier ${esc(m.name)}">✎</button></div>
-      ${m.dose ? `<div class="dose">${esc(m.dose)}</div>` : ""}
-      <div class="state">${p.ready ? "À donner" : "Prochaine"}</div>
-      <div class="big ${p.ready ? "ready" : ""}">${p.last ? (p.ready ? "Maintenant" : clock(p.due)) : "Libre"}</div>
-      <div class="meta">${p.last ? "Dernière " + clock(p.last.at) + " · " : "Aucune · "}${p.n}/${m.max} sur 24 h</div>`;
-    const b = document.createElement("button"); b.className = "pill"; b.textContent = "Pris";
-    if (!p.ready) { b.classList.add("ghost"); b.textContent = "Pris quand même"; }
-    b.onclick = () => { if (!p.ready && !confirm(m.name + " : prochaine prise prévue à " + clock(p.due) + ".\nNoter quand même ?")) return; addTake(m.id, Date.now()); };
-    const l = document.createElement("button"); l.className = "link"; l.textContent = "Pris à une autre heure…";
-    l.onclick = async () => { const at = await askTime(m.name + " : heure de la prise", Date.now()); if (at) addTake(m.id, at); };
+    const p = plan(m, now), c = document.createElement("div"), fut = future(m, now); c.className = "med";
+    const other = p.last && !p.ready && dayName(p.due) !== dayName(now);
+    let day = dayName(now);
+    const times = fut.map(at => { const d = dayName(at), sep = d !== day ? `<span class="day">demain</span>` : ""; day = d; return sep + `<b class="num">${at === now ? "maintenant" : clock(at)}</b>`; }).join("");
+    c.innerHTML = `<div class="medHead"><span class="dot" style="background:${m.color}"></span><span class="grow"><b>${esc(m.name)}</b>${m.dose ? ` <span class="sub">${esc(m.dose)}</span>` : ""}</span><button class="text edit" aria-label="Modifier ${esc(m.name)}">Modifier</button></div>
+      <div class="medNow"><div><div class="sub">${p.ready ? "À donner" : "Prochaine dose" + (other ? " demain" : "")}</div>
+        <div class="big num">${p.last ? (p.ready ? "Maintenant" : clock(p.due)) : "Libre"}</div></div>
+        <div class="medInfo num">${p.last ? "Dernière à " + clock(p.last.at) : "Aucune prise"}<br>${p.n} sur ${m.max} en 24 h</div></div>
+      <div class="next"><span class="sub">Prochaines 24 h</span>${times || `<span class="sub">Aucune dose possible</span>`}</div>
+      <div class="pair"><button class="btn take ${p.ready ? "main" : ""}">${p.ready ? "Pris" : "Pris quand même"}</button><button class="btn later">Autre heure</button></div>`;
+    c.querySelector(".take").onclick = () => { if (!p.ready && !confirm(m.name + " : prochaine prise prévue à " + clock(p.due) + ".\nNoter quand même ?")) return; addTake(m.id, Date.now()); };
+    c.querySelector(".later").onclick = async () => { const at = await askTime(m.name + " : heure de la prise", Date.now()); if (at) addTake(m.id, at); };
     c.querySelector(".edit").onclick = () => editMed(m);
-    c.append(b, l); $("meds").append(c);
+    $("meds").append(c);
   }
 
   const temps = [...S.temps].sort((a, b) => a.at - b.at), lastT = temps[temps.length - 1];
   $("lastTemp").textContent = lastT ? fmt(lastT.v) + " °C · " + clock(lastT.at) : "Aucune mesure";
-  $("tundo").hidden = !lastT;
+  $("tundo").hidden = !lastT; $("tundo").innerHTML = ICON.undo;
   $("chips").innerHTML = "";
   for (const v of VALUES) {
     const b = document.createElement("button"); b.className = "chip" + (lastT && lastT.v === v && now - lastT.at < 6 * HOUR ? " on" : "");
@@ -274,7 +310,7 @@ function render() {
   const from = days === 0 ? Math.min(first, now - HOUR) : now - days * DAY;
   const shown = temps.filter(x => x.at >= from), shownT = takes.filter(x => x.at >= from);
   const showAvg = !S.hideAvg, tr = showAvg ? trend(shown, shownT, from, now) : { segs: [], fit: null };
-  $("avgBtn").setAttribute("aria-pressed", showAvg); $("avgBtn").textContent = showAvg ? "✓ Moyennes" : "Moyennes";
+  $("avgBtn").setAttribute("aria-pressed", showAvg); $("avgBtn").firstElementChild.innerHTML = ICON.check;
   $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">Pas encore de mesure ni de prise sur cette période</div>` : curveSvg(shown, shownT, from, now, tr) +
     `<div class="legend">${S.meds.map(m => `<span><i style="background:${m.color}"></i>${esc(m.name)}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>Température</span>${showAvg ? `<span><i class="dash"></i>Moyenne entre prises</span>` : ""}${tr.fit ? `<span><i class="dash dot2"></i>Tendance</span>` : ""}</div>` + (showAvg ? trendText(tr) : "");
 
@@ -291,39 +327,30 @@ function render() {
   for (const [dn, list] of groups) {
     const nT = list.filter(x => x.kind === "take").length, nM = list.length - nT;
     const det = document.createElement("details"); det.className = "dayBox"; det.open = openDays.has(dn) || (dn === today && !closedDays.has(dn));
-    det.innerHTML = `<summary><span class="arrow">▸</span><span class="grow">${dn === today ? "Aujourd'hui" : shortDay(list[0].at)}</span><span class="sub">${[nT && nT + " prise" + (nT > 1 ? "s" : ""), nM && nM + " mesure" + (nM > 1 ? "s" : "")].filter(Boolean).join(" · ")}</span></summary>`;
+    det.innerHTML = `<summary><svg class="arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg><span class="grow">${dn === today ? "Aujourd'hui" : shortDay(list[0].at)}</span><span class="sub">${[nT && nT + " prise" + (nT > 1 ? "s" : ""), nM && nM + " mesure" + (nM > 1 ? "s" : "")].filter(Boolean).join(" · ")}</span></summary>`;
     det.ontoggle = () => { if (det.open) { openDays.add(dn); closedDays.delete(dn); } else { openDays.delete(dn); closedDays.add(dn); } };
     h.append(det);
     for (const x of list) {
     const m = S.meds.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
     it.innerHTML = x.kind === "take"
-      ? `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}</span>`
-      : `<span class="dot" style="background:${heat(x.v)};width:14px;height:14px"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C</span>`;
-    const e = document.createElement("button"); e.className = "ico"; e.textContent = "✎"; e.title = "Modifier";
+      ? `<span class="dot" style="background:${m.color}"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}</span>`
+      : `<span class="dot" style="background:${heat(x.v)}"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C</span>`;
+    const e = document.createElement("button"); e.className = "icon"; e.innerHTML = ICON.edit; e.setAttribute("aria-label", "Modifier");
     e.onclick = async () => {
       if (x.kind === "take") { const at = await askTime("Changer l'heure", x.at); if (at) { S.takes.find(o => o.id === x.id).at = at; save(); } return; }
       const r = await ask("Modifier la mesure", x.at, x.v); if (!r) return; const o = S.temps.find(o => o.id === x.id); o.at = r.at; o.v = r.v; save();
     };
-    const del = document.createElement("button"); del.className = "ico"; del.textContent = "🗑"; del.title = "Supprimer";
+    const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", "Supprimer");
     del.onclick = () => { if (!confirm("Supprimer cette ligne (" + clock(x.at) + ") ?")) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
     it.append(e, del); det.append(it);
     }
-  }
-
-  // Réglages des médicaments
-  $("medList").innerHTML = "";
-  for (const m of S.meds) {
-    const it = document.createElement("div"); it.className = "item";
-    it.innerHTML = `<span class="dot" style="background:${m.color};width:14px;height:14px"></span><span class="grow"><b>${esc(m.name)}</b><br><span class="sub">${esc(rules(m))}</span></span>`;
-    const e = document.createElement("button"); e.className = "small"; e.style.fontSize = "18px"; e.textContent = "✎"; e.title = "Modifier " + m.name; e.onclick = () => editMed(m);
-    it.append(e); $("medList").append(it);
   }
 
   // Rappel de sauvegarde
   const count = S.takes.length + S.temps.length, ago = S.lastBackup ? Math.floor((now - S.lastBackup) / DAY) : null;
   $("saveInfo").innerHTML = `${count} entrée${count > 1 ? "s" : ""} gardée${count > 1 ? "s" : ""} sur ce téléphone. ` +
     (ago === null ? (count ? `<span class="warn">Jamais sauvegardé.</span>` : "") : ago >= 3 ? `<span class="warn">Dernière sauvegarde il y a ${ago} jours.</span>` : `Dernière sauvegarde : ${ago === 0 ? "aujourd'hui" : "il y a " + ago + " j"}.`) +
-    ` « Créer une sauvegarde » fait un fichier à garder dans Drive, par mail, etc.`;
+    ` « Sauvegarder » crée un fichier à garder dans Drive, par mail, etc.`;
 }
 
 // Moyenne de la température entre deux prises (tous médicaments), et pente générale (droite de tendance).
@@ -385,7 +412,7 @@ function curveSvg(pts, takes, from, to, tr) {
   for (const g of tr.segs) if (g.avg != null) {
     const xa = x(g.a) + 2, xb = x(g.b) - 2, Y = y(g.avg); if (xb - xa < 6) continue;
     s += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 3" opacity=".55"><title>Moyenne ${fmt(g.avg)} °C</title></line>`;
-    if (g.prev != null && xb - xa > 44) { const a = arrow(g.prev, g.avg); s += `<text x="${(xa + xb) / 2}" y="${Y - 6}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${a.c}">${a.s} ${pc(pct(g.prev, g.avg))}</text>`; }
+    if (g.prev != null && xb - xa > 44) { const a = arrow(g.prev, g.avg); s += `<text x="${(xa + xb) / 2}" y="${Y - 6}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${a.c}; paint-order:stroke; stroke:var(--box); stroke-width:4px">${a.s} ${pc(pct(g.prev, g.avg))}</text>`; }
   }
   if (tr.fit) s += `<line x1="${x(tr.fit.t0)}" x2="${x(tr.fit.t1)}" y1="${y(tr.fit.v0)}" y2="${y(tr.fit.v1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" opacity=".8"><title>Tendance</title></line>`;
   if (pts.length) {
@@ -451,6 +478,7 @@ $("tundo").onclick = () => { const t = [...S.temps].sort((a, b) => a.at - b.at).
 
 render();
 setInterval(render, 30000);
+let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
