@@ -43,7 +43,7 @@ const TH = {
   "Dose possible": "ให้ยาได้",
   "depuis {d}": "ถึงเวลามาแล้ว {d}",
   "dans {d}": "อีก {d}",
-  "{m} min": "{m} นาที", "{h} h {m}": "{h} ชม. {m} นาที", "{h} h": "{h} ชม.",
+  "{m} min": "{m} นาที", "{h} h {m}": "{h} ชม. {m} นาที", "{h} h": "{h} ชม.", "{n} j": "{n} วัน",
   "aujourd'hui": "วันนี้",
   "Dernière dose : {p} à {h}": "ให้ยาล่าสุด: {p} เวลา {h}",
   "Aucune dose depuis 24 h": "ไม่ได้ให้ยาใน 24 ชม. ที่ผ่านมา",
@@ -85,7 +85,7 @@ const TH = {
   // Graphique
   "Degrés": "องศา",
   "Période affichée": "ช่วงเวลาที่แสดง",
-  "30 min": "30 นาที", "3 h": "3 ชม.", "6 h": "6 ชม.", "12 h": "12 ชม.", "24 h": "24 ชม.", "3 j": "3 วัน", "7 j": "7 วัน", "Tout": "ทั้งหมด",
+  "30 min": "30 นาที", "Tout": "ทั้งหมด",
   "Pas encore de mesure ni de prise sur cette période": "ยังไม่มีข้อมูลในช่วงเวลานี้",
   "Moyenne entre prises": "ค่าเฉลี่ยระหว่างการให้ยา",
   "Tendance": "แนวโน้ม",
@@ -126,6 +126,16 @@ const TH = {
   // Partage
   "Connecte-toi pour voir les mêmes prises et températures sur tous les téléphones.": "เข้าสู่ระบบเพื่อให้โทรศัพท์ทุกเครื่องเห็นข้อมูลเดียวกัน",
   "Dernières connexions": "การเข้าใช้ล่าสุด",
+  "Mon nom": "ชื่อของฉัน",
+  "Compte : {e}": "บัญชี: {e}",
+  "Nom enregistré": "บันทึกชื่อแล้ว",
+  "Ce nom est déjà pris par quelqu'un d'autre.": "มีคนใช้ชื่อนี้แล้ว",
+  "Il faut internet pour changer de nom": "ต้องต่ออินเทอร์เน็ตเพื่อเปลี่ยนชื่อ",
+  "Il faut internet pour réagir": "ต้องต่ออินเทอร์เน็ตเพื่อกดรีแอ็กชัน",
+  "Réagir": "กดรีแอ็กชัน",
+  "{p} demandés, relevés depuis {d}": "เลือกไว้ {p} แต่มีข้อมูลตั้งแต่ {d}",
+  "Mode d'emploi": "วิธีใช้",
+  "Fermer": "ปิด",
   "Mes réglages": "ตั้งค่าของฉัน",
   "Mon émoticône": "อีโมจิของฉัน",
   "Il faut internet pour changer l'émoticône": "ต้องต่ออินเทอร์เน็ตเพื่อเปลี่ยนอีโมจิ",
@@ -158,6 +168,27 @@ const TH = {
   "Les {n} lignes sans nom sont à moi": "{n} รายการที่ไม่มีชื่อเป็นของฉัน", "La ligne sans nom est à moi": "รายการที่ไม่มีชื่อเป็นของฉัน",
   "Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?": "ใส่ชื่อคุณ ({p}) และสีของคุณในรายการที่ไม่มีชื่อ ({n}) ใช่ไหม?",
   "C'est à ton nom": "ใส่ชื่อคุณแล้ว",
+};
+// Mode d'emploi : [titre, lignes]
+const GUIDE = {
+  fr: [
+    ["💊 Noter une dose", ["Juste après avoir donné le médicament, touche « Donné » à côté de son nom.", "<b>Vert, « Maintenant »</b> : une dose est possible.", "<b>Orange</b> : il faut attendre. L'heure de la prochaine dose est écrite en grand.", "<b>« Trop tôt »</b> : l'heure n'est pas arrivée. L'app te demande de confirmer avant de noter.", "Ponstan et Algifor comptent ensemble : après l'un, il faut aussi attendre pour l'autre.", "Dose donnée plus tôt ? Touche « Noter une dose à une autre heure »."]],
+    ["🌡️ Noter une température", ["Touche le degré, puis le dixième : c'est noté tout de suite.", "Erreur ? La flèche à côté de la dernière mesure l'annule.", "Moins de 37 °C, ou mesurée plus tôt : touche « Autre heure »."]],
+    ["📈 Graphique", ["Fais tourner la roulette pour choisir la durée, de 30 minutes à tout l'historique.", "💊 et 🧯 montrent les doses données. « ×3 » veut dire trois doses rapprochées.", "« Moyennes » affiche ou cache les moyennes et la tendance."]],
+    ["📖 Historique", ["Le crayon corrige une ligne, la poubelle la supprime.", "Le cœur sert à réagir, par exemple pour dire « vu ». Ça ne change rien aux doses."]],
+    ["👨‍👩‍👧 Partage", ["Il est dans « Paramètres ». Touche ta fiche pour changer ton nom, ta couleur et ton émoticône.", "Ce que tu notes ou effaces change sur tous les téléphones.", "L'app n'envoie pas de notification : ouvre-la et regarde « Dernier ajout », tout en haut."]],
+    ["⚙️ Fiches et sauvegarde", ["Les fiches, dans « Paramètres », contiennent les noms, les doses et les heures à respecter.", "« Sauvegarder » crée un fichier à garder. « Restaurer » le remet dans l'app.", "« Exporter en CSV » crée un tableau pour le médecin."]],
+    ["⚠️ Important", ["L'app aide à se souvenir. Elle ne remplace ni la notice, ni un médecin.", "Fais vérifier les doses et les heures des fiches par le pédiatre ou le pharmacien."]],
+  ],
+  th: [
+    ["💊 บันทึกการให้ยา", ["หลังให้ยาแล้ว แตะ “ให้ยาแล้ว” ข้างชื่อยาทันที", "<b>สีเขียว “ตอนนี้”</b>: ให้ยาได้", "<b>สีส้ม</b>: ต้องรอก่อน เวลาให้ยาครั้งต่อไปแสดงเป็นตัวใหญ่", "<b>“ยังไม่ถึงเวลา”</b>: ยังให้ยาไม่ได้ แอปจะถามให้ยืนยันก่อนบันทึก", "Ponstan และ Algifor นับรวมกัน: ให้อย่างใดอย่างหนึ่งแล้ว ต้องรอก่อนให้อีกอย่างด้วย", "ให้ยาไปก่อนหน้านี้แล้ว? แตะ “บันทึกยาที่ให้เวลาอื่น”"]],
+    ["🌡️ บันทึกอุณหภูมิ", ["แตะองศา แล้วแตะทศนิยม แอปจะบันทึกทันที", "กดผิด? แตะลูกศรข้างค่าล่าสุดเพื่อยกเลิก", "ต่ำกว่า 37 °C หรือวัดไว้ก่อนหน้านี้: แตะ “เวลาอื่น”"]],
+    ["📈 กราฟ", ["หมุนวงล้อเพื่อเลือกช่วงเวลา ตั้งแต่ 30 นาทีจนถึงทั้งหมด", "💊 และ 🧯 แสดงยาที่ให้ไป “×3” หมายถึงให้ยา 3 ครั้งในเวลาใกล้กัน", "“ค่าเฉลี่ย” ใช้แสดงหรือซ่อนค่าเฉลี่ยและแนวโน้ม"]],
+    ["📖 ประวัติ", ["แตะดินสอเพื่อแก้ไข แตะถังขยะเพื่อลบ", "แตะหัวใจเพื่อกดรีแอ็กชัน เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]],
+    ["👨‍👩‍👧 แชร์ข้อมูล", ["อยู่ใน “ตั้งค่า” แตะการ์ดของคุณเพื่อเปลี่ยนชื่อ สี และอีโมจิ", "สิ่งที่คุณบันทึกหรือลบ จะเปลี่ยนในโทรศัพท์ทุกเครื่อง", "แอปไม่ส่งการแจ้งเตือน: เปิดแอปแล้วดู “บันทึกล่าสุด” ด้านบน"]],
+    ["⚙️ ข้อมูลยาและการสำรองข้อมูล", ["ข้อมูลยาอยู่ใน “ตั้งค่า” มีชื่อยา ขนาดยา และระยะเวลาที่ต้องเว้น", "“สำรองข้อมูล” จะสร้างไฟล์เก็บไว้ “กู้คืนข้อมูล” จะนำไฟล์กลับเข้าแอป", "“ส่งออกเป็น CSV” จะสร้างตารางสำหรับให้หมอดู"]],
+    ["⚠️ สำคัญ", ["แอปนี้ช่วยเตือนความจำเท่านั้น ใช้แทนเอกสารกำกับยาหรือหมอไม่ได้", "ให้กุมารแพทย์หรือเภสัชกรตรวจสอบขนาดยาและเวลาในข้อมูลยา"]],
+  ],
 };
 const LANG_KEY = "suivi-medicaments-langue";
 let LANG = localStorage.getItem(LANG_KEY) || (/^th/i.test(navigator.language) ? "th" : "fr");
