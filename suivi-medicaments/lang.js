@@ -296,6 +296,7 @@ const fixedTexts = [];
   document.querySelectorAll("[aria-label]").forEach(e => { const k = e.getAttribute("aria-label"); if (k in TH) fixedTexts.push(() => e.setAttribute("aria-label", t(k))); }); }
 function applyLang() {
   document.documentElement.lang = LANG; document.title = t("Suivi des médicaments"); fixedTexts.forEach(f => f());
-  const b = document.getElementById("langBtn"); b.textContent = LANG === "th" ? "Français" : "ไทย"; b.lang = LANG === "th" ? "fr" : "th";
+  const b = document.getElementById("langBtn"); // Drapeau de la langue qu'on obtient en touchant (dessiné : les drapeaux en emoji manquent sur certains appareils).
+  b.innerHTML = `<svg viewBox="0 0 30 20" aria-hidden="true">${LANG === "th" ? '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#E1000F" d="M20 0h10v20H20z"/>' : '<path fill="#A51931" d="M0 0h30v20H0z"/><path fill="#F4F5F8" d="M0 3.33h30v13.34H0z"/><path fill="#2D2A4A" d="M0 6.67h30v6.66H0z"/>'}</svg>`; b.lang = LANG === "th" ? "fr" : "th";
   b.setAttribute("aria-label", LANG === "th" ? "Passer en français" : "เปลี่ยนเป็นภาษาไทย");
 }
