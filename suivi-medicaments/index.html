@@ -90,6 +90,12 @@ svg{display:block;}
 .item .icon{width:44px; margin-right:-4px;}
 .note{font-size:13px; color:var(--soft); margin:12px 0 0;}
 .warn{color:var(--red); font-weight:600;}
+/* Partage */
+.person{display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere;}
+#sharePeople:not(:empty){margin-top:10px;}
+.live{width:10px; height:10px; flex:none; margin-top:5px; border-radius:50%; border:1.5px solid var(--soft);}
+.live.on{background:#3F6E4E; border-color:#3F6E4E;}
+.new{display:inline-block; padding:1px 6px; border-radius:3px; background:var(--accent); color:var(--onAccent); font-size:11px; font-weight:600;}
 /* Feuilles */
 dialog{border:var(--line); border-bottom:0; border-radius:var(--r) var(--r) 0 0; background:var(--box); color:var(--ink); padding:20px 16px calc(20px + env(safe-area-inset-bottom)); width:100%; max-width:640px; margin:auto auto 0;}
 dialog::backdrop{background:rgba(27,27,26,.35); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);}
@@ -139,6 +145,7 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
   <section class="card" id="shareCard" hidden>
     <h2 style="margin-bottom:4px">Partage</h2>
     <p id="shareState" style="margin:0" aria-live="polite"></p>
+    <div id="sharePeople"></div>
     <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
     <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
     <button class="btn" id="shareOut" style="margin-top:12px" hidden>Se déconnecter</button>
@@ -281,7 +288,7 @@ function addTemp(v, at) {
 }
 
 // ---- Affichage ----
-const by = x => x.by ? ` <span class="sub">par ${esc(x.by)}</span>` : "";
+const by = x => (x.by ? ` <span class="sub">par ${esc(x.by)}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">Nouveau</span>` : "");
 let win = null, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
