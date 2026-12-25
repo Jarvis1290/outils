@@ -90,7 +90,13 @@ svg{display:block;}
 .item .icon{width:44px; margin-right:-4px;}
 .note{font-size:13px; color:var(--soft); margin:12px 0 0;}
 .warn{color:var(--red); font-weight:600;}
-/* Partage */
+/* Partage : une couleur par personne */
+.azur{--p:#1A86E8; --pt:#005CB3; --pb:#DCE9F4;}
+.violet{--p:#BF55CF; --pt:#8A2F9B; --pb:#F1DFF1;}
+.item.azur,.item.violet{background:var(--pb); box-shadow:inset 5px 0 0 var(--p);}
+.item.azur .icon,.item.violet .icon{color:var(--ink);}
+.azur .who,.violet .who{color:var(--pt); font-weight:600;}
+.person.azur,.person.violet{background:var(--pb); box-shadow:inset 5px 0 0 var(--p); padding-left:16px; padding-right:10px;}
 .person{display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--rule); font-size:14px; overflow-wrap:anywhere;}
 #sharePeople:not(:empty){margin-top:10px;}
 .live{width:10px; height:10px; flex:none; margin-top:5px; border-radius:50%; border:1.5px solid var(--soft);}
@@ -148,7 +154,10 @@ dialog input{display:block; width:100%; min-height:48px; font:inherit; font-size
     <div id="sharePeople"></div>
     <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
     <button class="btn main" id="shareIn" style="width:100%; margin-top:12px" hidden>Se connecter avec Google</button>
-    <button class="btn" id="shareOut" style="margin-top:12px" hidden>Se déconnecter</button>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px">
+      <button class="btn" id="shareSwap" hidden>Échanger les couleurs</button>
+      <button class="btn" id="shareOut" hidden>Se déconnecter</button>
+    </div>
   </section>
 
   <section class="card">
@@ -288,7 +297,7 @@ function addTemp(v, at) {
 }
 
 // ---- Affichage ----
-const by = x => (x.by ? ` <span class="sub">par ${esc(x.by)}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">Nouveau</span>` : "");
+const by = x => (x.by ? ` <span class="sub who">par ${esc(x.by)}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">Nouveau</span>` : "");
 let win = null, filter = "all";
 const openDays = new Set(), closedDays = new Set();
 function render() {
@@ -354,7 +363,7 @@ function render() {
     det.ontoggle = () => { if (det.open) { openDays.add(dn); closedDays.delete(dn); } else { openDays.delete(dn); closedDays.add(dn); } };
     h.append(det);
     for (const x of list) {
-    const m = S.meds.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item";
+    const m = S.meds.find(o => o.id === x.med), it = document.createElement("div"); it.className = "item " + (S.colors?.[x.by] ?? "");
     it.innerHTML = x.kind === "take"
       ? `<span class="dot" style="background:${m.color}"></span><span class="t">${clock(x.at)}</span><span class="grow">${esc(m.name)}${x.dose ? ` <span class="sub">${esc(x.dose)}</span>` : ""}${by(x)}</span>`
       : `<span class="dot" style="background:${heat(x.v)}"></span><span class="t">${clock(x.at)}</span><span class="grow">${fmt(x.v)} °C${by(x)}</span>`;

@@ -45,14 +45,35 @@
   };
   const me = more => ({ k: "presence", name: S.me || user.email, email: user.email, ...more });
   const beat = (on = document.visibilityState === "visible") => { if (ready && user && navigator.onLine) return col.doc(PRES + user.uid).set(me({ on, out: false, seen: stampNow() }), { merge: true }).catch(e => console.warn("présence", e.code)); };
+  // Une couleur par personne, la même sur tous les téléphones. Le premier connecté est bleu azur, le suivant violet.
+  const COLORS = ["azur", "violet"];
+  function colorPeople() {
+    const used = new Set(), map = {};
+    for (const p of [...people].sort((a, b) => !!b.c - !!a.c || (a.uid < b.uid ? -1 : 1))) {
+      p.color = COLORS.includes(p.c) && !used.has(p.c) ? p.c : COLORS.find(c => !used.has(c)) ?? "";
+      used.add(p.color); if (p.color) map[p.name] = p.color;
+    }
+    if (people.length && JSON.stringify(map) !== JSON.stringify(S.colors ?? {})) { S.colors = map; return true; }
+  }
+  function claimColor() {
+    const mine = people.find(p => p.uid === user.uid); if (mine?.c) return;
+    const c = COLORS.find(c => !people.some(p => p.uid !== user.uid && p.color === c));
+    if (c) col.doc(PRES + user.uid).set(me({ c }), { merge: true }).catch(() => {});
+  }
+  $("shareSwap").onclick = () => {
+    if (!navigator.onLine) return toast("Il faut internet pour changer les couleurs");
+    const b = firebase.firestore().batch(); people.filter(p => p.color).forEach(p => b.set(col.doc(PRES + p.uid), { c: COLORS[1 - COLORS.indexOf(p.color)] }, { merge: true }));
+    b.commit().catch(fail);
+  };
   setInterval(() => { if (document.visibilityState === "visible") { beat(true); drawPeople(); } }, 60000);
   document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; beat(on); if (!on) { fresh.clear(); render(); } else drawPeople(); });
   function when(ms) { const n = Date.now(); return n - ms < 60000 ? "à l'instant" : (dayName(ms) === dayName(n) ? "aujourd'hui" : dayName(ms) === dayName(n - DAY) ? "hier" : "le " + shortDay(ms).toLowerCase()) + " à " + clock(ms); }
   function drawPeople() {
+    $("shareSwap").hidden = !(user && ready && live && people.filter(p => p.color).length === 2);
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
-      return `<div class="person"><span class="live ${on ? "on" : ""}"></span><div class="grow"><b>${esc(p.name)}</b>${mine ? " (toi)" : ""}<div class="sub">${esc(p.email)}</div>
+      return `<div class="person ${p.color || ""}"><span class="live ${on ? "on" : ""}"></span><div class="grow"><b>${esc(p.name)}</b>${mine ? " (toi)" : ""}<div class="sub">${esc(p.email)}</div>
         <div>${p.out ? "Déconnecté du partage" : on ? (mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? "Hors ligne" : "Connecté, vu " + when(p.seen)}</div>
         ${p.last ? `<div class="sub">${esc(p.last[0].toUpperCase() + p.last.slice(1))} (${when(p.lastAt)})</div>` : ""}</div></div>`;
     }).join("") + (list.length === 1 ? `<p class="note">Personne d'autre ne s'est encore connecté.</p>` : "");
@@ -76,11 +97,11 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", lastAt: x.lastAt?.toMillis?.() ?? 0 }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
-    error = "";
+    error = ""; const recolored = colorPeople();
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
-    if (ready && !changed.length && !pending().size) return draw();   // seule la présence a bougé
+    if (ready && !changed.length && !pending().size) return recolored ? save() : draw();   // seule la présence a bougé
     // Ce qui a changé ailleurs que sur ce téléphone.
     const here = local(), news = S.linked ? changed.filter(id => here.get(id) !== remote.get(id)).map(id => [id, remote.get(id) ?? null]) : [];
     if (!S.linked) {        // première connexion : on réunit les deux historiques, les réglages déjà partagés gagnent
@@ -97,7 +118,7 @@
     const start = !ready; sent = new Map(); ready = true;
     news.forEach(([id, t]) => t && id !== MEDS_ID && fresh.add(id));
     save();                 // garde sur le téléphone, affiche, puis envoie ce qui manque
-    if (start) beat();
+    if (start) { beat(); claimColor(); }
     if (news.length) { const who = people.filter(p => p.uid !== user?.uid); toast(news.length > 1 || who.length !== 1 ? news.length + (news.length > 1 ? " nouveautés reçues" : " nouveauté reçue") : who[0].name + " " + describe(news, before)); }
   }
   function fail(e) {
