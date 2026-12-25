@@ -78,7 +78,8 @@
   const FACES = "👨 👩 👴 👵 🧔 👱‍♀️ 👧 👦 👶 🧑‍🍳 🦸 🧙 😀 😄 😂 😊 😍 😎 😴 🤗 🤓 🥳 😇 😜 🐻 🐱 🐶 🦊 🐼 🦁 🐰 🦉 🐯 🐨 🐸 🐵 🐘 🐢 🦄 🐝 🦋 🐬 🌸 🌻 🌹 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❤️ 💙 💜 🍓 🍉 🥭 🍕 🍜 ☕ ⚽ 🎸 🎨 📚 🚗 🏍️ 🚲 ✈️ ⛰️ 🏠 🎁 👑".split(" ");
   // « Arrêté » voyage dans la fiche de la personne : une app pas encore à jour l'ignore sans gêner l'envoi des doses.
   const readStop = s => Object.fromEntries(Object.entries(s && typeof s === "object" ? s : {}).filter(([k, x]) => /^\w{1,20}$/.test(k) && x && typeof x.v === "boolean" && Number.isFinite(x.at)).map(([k, x]) => [k, { v: x.v, at: x.at }]));
-  function sendStop() { if (user && ready && S.stop && !medLock()) col.doc(PRES + user.uid).set({ s: S.stop }, { merge: true }).catch(fail); }
+  const canStop = () => !S.linked || !!role;
+  function sendStop() { if (user && ready && S.stop && canStop()) col.doc(PRES + user.uid).set({ s: S.stop }, { merge: true }).catch(fail); }
   function mergeStop() {   // le plus récent gagne ; un choix fait hors ligne part au retour du réseau
     const all = {}; for (const p of people) for (const [k, x] of Object.entries(p.stop)) if (!all[k] || x.at > all[k].at) all[k] = x;
     const mine = S.stop ?? {}, late = Object.entries(mine).some(([k, x]) => !all[k] || x.at > all[k].at), out = { ...mine }; let changed = false;
@@ -302,7 +303,7 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, sendStop, backup, listSaves };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, canStop, sendStop, backup, listSaves };
   if (document.visibilityState === "visible") noteOpen();
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;

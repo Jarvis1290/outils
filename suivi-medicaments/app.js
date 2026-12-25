@@ -238,7 +238,7 @@ function render() {
   drawLatest(now);
   $("meds").innerHTML = "";
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
-  const locked = !!window.Sync?.medLock();
+  const locked = window.Sync ? !window.Sync.canStop() : false;   // « Arrêt » : pour tout le monde, si le téléphone est relié
   for (const m of sortMeds(now)) {
     const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m); c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
     const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(t("Arrêter « {m} »", { m: t(m.name) }))}"><i>${ICON.checks}</i>${t("Arrêt")}</button>`;
