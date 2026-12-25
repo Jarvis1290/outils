@@ -76,14 +76,17 @@ svg{display:block;}
 .med + .med{border-top:var(--line);}
 .medsNote{margin:0; padding:10px 14px; border-top:1px solid var(--rule); font-size:13px; color:var(--soft); text-align:center;}
 .med{padding:14px 14px 18px;}
-.med h2{display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; font-size:18px; text-align:center; overflow-wrap:anywhere;}
-.now{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-radius:var(--r); border:var(--line);}
+.med h2{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; font-size:18px; text-align:center; overflow-wrap:anywhere;}
+.now{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 10px; padding:10px 14px; border-radius:var(--r); border:var(--line);}
 .now.wait{background:#F4AE45; color:var(--ink);}
 .now.ok{background:#2F6B46; color:#fff;}
 .now .big{font-size:40px; font-weight:700; line-height:1.1; letter-spacing:-.01em;}
 .now.ok .big{font-size:34px;}
 .now .lbl{font-size:14px; font-weight:600;}
-.now .side{text-align:right; font-size:16px; font-weight:700;}
+.now .side{font-size:14px; font-weight:700; white-space:nowrap;}
+@media (max-width:411px){ .now{padding:10px; column-gap:8px;} .now .big{font-size:35px;} .now .side{font-size:13px; letter-spacing:-.01em;} }
+.over{min-height:30px; padding:3px 8px; border:0; border-radius:var(--rs); font-size:13px; font-weight:700; line-height:1.3; background:#F4AE45; color:var(--ink);}
+button.over{min-height:44px; background:var(--red); color:#fff;}
 .medInfo{margin:8px 0 0; font-size:14px; text-align:center;}
 .nextT{margin:12px 0 6px; font-size:14px; font-weight:600; text-align:center;}
 .next{display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:6px;}
@@ -120,7 +123,7 @@ svg{display:block;}
 .tabs button:focus-visible{outline-offset:-3px;}
 .bar{display:flex; align-items:center; gap:4px; min-height:48px;}
 /* Roulette de période : tambour gravé couché, on le lance du doigt */
-.drum{position:relative; height:52px; margin:4px 0; border:var(--line); border-radius:var(--r); overflow:hidden; perspective:900px; background:#B9B5AB; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:ew-resize;}
+.drum{position:relative; height:52px; margin:-8px -14px 4px; border-bottom:var(--line); overflow:hidden; perspective:1600px; background:#B9B5AB; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:ew-resize;}
 .drum .rg{position:absolute; left:50%; top:0; bottom:0; width:0; transform-style:preserve-3d;}
 .drum .lb{position:absolute; left:-29.5px; width:59px; top:0; bottom:0; display:grid; place-items:center; backface-visibility:hidden; -webkit-backface-visibility:hidden; font-size:14px; font-weight:700; color:#57534B; white-space:nowrap;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 3px),linear-gradient(180deg,#C4C0B6,#EFECE5 35%,#FAF8F3 50%,#E9E6DE 65%,#BFBBB0); text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(0,0,0,.18);}
@@ -134,7 +137,11 @@ svg{display:block;}
 .toggle{display:flex; align-items:center; gap:8px; min-height:48px; padding:0; border:0; background:none; font-size:14px; font-weight:600;}
 .toggle i{width:20px; height:20px; border:var(--line); border-radius:3px; display:grid; place-items:center; color:transparent;}
 .toggle[aria-pressed="true"] i{background:var(--accent); color:var(--onAccent);}
-#curve{margin-top:4px;}
+#curve{position:relative; margin-top:4px;}
+.pin{cursor:pointer; outline-offset:-2px;}
+.badge{position:absolute; z-index:5; width:max-content; max-width:210px; transform:translate(-50%,-100%); padding:2px; background:var(--m); filter:drop-shadow(0 2px 3px rgba(0,0,0,.3)); --s:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px),0 14px); clip-path:var(--s);}
+.badge > div{padding:9px 18px 24px; background:var(--box); clip-path:var(--s); text-align:center; font-size:13px; line-height:1.4;}
+.badge b{color:var(--m); font-size:15px;}
 .legend{display:flex; gap:4px 14px; flex-wrap:wrap; font-size:12px; color:var(--soft); margin-top:8px;}
 .legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px;}
 .legend i.dash{width:16px; height:0; border-top:2px dashed var(--ink); opacity:.6; border-radius:0; vertical-align:3px;}
@@ -324,7 +331,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <script src="lang.js"></script>
 <script>
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "17", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "18", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -422,7 +429,7 @@ const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(
 const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
 const drug = x => x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
 // Durée lisible : « 1 h 10 », « 25 min ».
-const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m}", { h, m: two(m) }) : t("{h} h", { h }); };
+const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
 
 function addTake(med, at, prod) {
   if (S.takes.some(x => x.med === med && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
@@ -468,7 +475,7 @@ function drawLatest(now) {
   p.className = "num" + (fresh ? " isNew" : "");
   p.innerHTML = `${x.med ? `<span>${emo(medOf(x))}</span>` : `<span class="dot" style="background:${heat(x.v)}"></span>`}<span class="grow"><span class="sub">${t("Dernier ajout")}</span> <b>${x.med ? esc(drug(x)) : fmt(x.v) + " °C"}</b> · ${day}${clock(x.at)}${by(x)}</span>`;
 }
-let deg = null, win = 1, filter = "all", likeOpen = null;
+let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null;
 const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
 const openDays = new Set(), closedDays = new Set();
 function render() {
@@ -480,12 +487,13 @@ function render() {
   for (const m of S.meds) {
     const p = plan(m, now), c = document.createElement("div"), after = future(m, now).filter(at => at > (p.ready ? now : p.due)); c.className = "med";
     const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
-    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>
+    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">⚠️ ${t("Attention surdose")}</button>` : full ? `<span class="over">⚠️ ${t("maximum")}</span>` : ""}</h2>
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
-        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + "<br>"}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
+        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t("Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       ${after.length ? `<div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map(at => `<div class="${dayName(at) === dayName(now) ? "" : "tom"}"><b class="num">${clock(at)}</b>${dayTag(at)}</div>`).join("")}</div>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
+    c.querySelector("button.over")?.addEventListener("click", () => alert(t("{n} doses notées en 24 h, maximum {max}.\nVérifie l'historique. Si elles ont vraiment été données, appelle Tox Info Suisse au 145 (jour et nuit).", { n: p.n, max: m.max })));
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
       r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
@@ -532,6 +540,7 @@ function render() {
   $("avgBtn").setAttribute("aria-pressed", showAvg); $("avgBtn").firstElementChild.innerHTML = ICON.check;
   $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : new Date(from).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, now, tr) +
     `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="background:${heat(shown.length ? shown[shown.length - 1].v : 37)}"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne entre prises")}</span>` : ""}${tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>` + (showAvg ? trendText(tr) : "");
+  drawBadge(shownT);
 
   // Historique
   $("filters").innerHTML = "";
@@ -619,6 +628,21 @@ function trendText(tr) {
   return s;
 }
 
+// Toucher une icône du graphique : un écusson dit quel médicament a été donné. Un seul ouvert à la fois.
+function drawBadge(takes) {
+  $("curve").querySelector(".badge")?.remove();
+  const pin = [...$("curve").querySelectorAll(".pin")].find(g => g.dataset.k === pinOpen); if (!pin) { pinOpen = null; return; }
+  const i = takes.findIndex(k => k.id === pinOpen), m = medOf(takes[i]), all = takes.slice(i).filter(k => k.med === m.id).slice(0, +pin.dataset.n).reverse(), svg = $("curve").querySelector("svg");
+  const at = k => (dayName(k.at) === dayName(Date.now()) ? "" : new Date(k.at).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(k.at);
+  const d = document.createElement("div"); d.className = "badge"; d.style.setProperty("--m", m.color); d.setAttribute("role", "status");
+  d.innerHTML = `<div class="num">${all.length === 1 ? `<b>${esc(drug(all[0]))}</b><br>${all[0].dose ? esc(t(all[0].dose)) + "<br>" : ""}${at(all[0])}` : all.slice(0, 4).map(k => `<b>${esc(drug(k))}</b> ${at(k)}`).join("<br>") + (all.length > 4 ? `<br>${t("et {n} de plus", { n: all.length - 4 })}` : "")}</div>`;
+  $("curve").append(d);
+  const w = d.offsetWidth / 2, x = +pin.dataset.x; d.style.left = Math.min(Math.max(x, w), $("curve").clientWidth - w) + "px"; d.style.top = svg.getBoundingClientRect().top - $("curve").getBoundingClientRect().top + +pin.dataset.y + "px";
+}
+const touchPin = e => { const k = e.target.closest?.(".pin")?.dataset.k ?? null, next = k === pinOpen ? null : k; if (next !== pinOpen) { pinOpen = next; render(); } };
+document.addEventListener("click", touchPin);
+$("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchPin(e); } });
+
 function curveSvg(pts, takes, from, to, tr) {
   const long = to - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id));
   const vs = pts.map(p => p.v), lo = Math.min(36.8, ...vs.map(v => v - 0.2)), hi = Math.max(40.2, ...vs.map(v => v + 0.2));
@@ -645,7 +669,7 @@ function curveSvg(pts, takes, from, to, tr) {
     bins.forEach((b, i) => {
       const n = b.list.length, next = bins[i + 1]?.x ?? 1e9, lab = n > 1 ? "×" + n : long ? "" : clock(b.list[0].at), w = n > 1 ? 9 + 7 * String(n).length : 36;
       const right = b.x + 9 + w <= W && b.x + 9 + w < next - 10, left = !right && b.x - 9 - w > end;
-      s += `<g class="pin"><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><text x="${b.x}" y="${cy + 5}" font-size="14" text-anchor="middle">${emo(m)}</text>`;
+      s += `<g class="pin" role="button" tabindex="0" data-k="${b.list[0].id}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : 0}" width="44" height="${row === lanes.length - 1 ? T + 18 - (row ? cy - 11 : 0) : cy + 11}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><text x="${b.x}" y="${cy + 5}" font-size="14" text-anchor="middle">${emo(m)}</text>`;
       if (lab && (right || left)) s += `<text x="${right ? b.x + 10 : b.x - 10}" y="${cy + 4}" font-size="10" font-weight="700" text-anchor="${right ? "start" : "end"}" style="fill:${m.color}">${lab}</text>`;
       s += `</g>`; end = b.x + 9 + (right && lab ? w : 0);
     });
@@ -729,17 +753,20 @@ function editMed(m) {
   d.returnValue = ""; d.showModal();
 }
 // Roulette de période : 30 min, chaque heure jusqu'à 24, chaque jour jusqu'à 7, puis tout.
-const LAST = 31, STEP = 58, ANGLE = 16, RADIUS = STEP / 2 / Math.tan(ANGLE * Math.PI / 360), drum = $("drum"), ring = drum.querySelector(".rg");
+const LAST = 31, STEP = 58, BLANK = 12, drum = $("drum"), ring = drum.querySelector(".rg");
 const periodDays = i => i === 0 ? 1 / 48 : i <= 24 ? i / 24 : i <= 30 ? i - 23 : 0;
 const periodName = (i = picked) => i === 0 ? t("30 min") : i <= 24 ? t("{h} h", { h: i }) : i <= 30 ? t("{n} j", { n: i - 23 }) : t("Tout");
-let pos = 24, notch = 24, picked = 24, speed = 0, drag = null, spin = 0;
-for (let i = 0; i <= LAST; i++) { const b = document.createElement("div"); b.className = "lb"; ring.append(b); }
+let pos = 24, notch = 24, picked = 24, speed = 0, drag = null, spin = 0, ANGLE = 16, RADIUS = 200, drumW = 0;
+// Le tambour a toujours la largeur de la fenêtre ; avant « 30 min » et après « Tout », le métal continue sans gravure.
+for (let i = -BLANK; i <= LAST + BLANK; i++) { const b = document.createElement("div"); b.className = "lb"; ring.append(b); }
 drum.setAttribute("aria-valuemin", 0); drum.setAttribute("aria-valuemax", LAST);
-const drawWheel = () => { [...ring.children].forEach((b, i) => { b.textContent = periodName(i); }); turn(); };
+const drawWheel = () => { [...ring.children].forEach((b, k) => { const i = k - BLANK; b.textContent = i < 0 || i > LAST ? "" : periodName(i); }); turn(); };
 function turn() {
+  const W = drum.clientWidth;
+  if (W && W !== drumW) { drumW = W; for (let k = 0; k < 8; k++) RADIUS = W / 2 * 1.03 * Math.sqrt(1 + 2 * RADIUS / 1600); ANGLE = 2 * Math.atan(STEP / 2 / RADIUS) * 180 / Math.PI; }
   const n = Math.round(pos); if (n !== notch) { notch = n; if (drag || spin) navigator.vibrate?.(4); }
   ring.style.transform = `translateZ(${-RADIUS}px)`;
-  [...ring.children].forEach((b, i) => { const far = Math.abs(i - pos) > 5; b.style.display = far ? "none" : ""; if (!far) b.style.transform = `rotateY(${(i - pos) * ANGLE}deg) translateZ(${RADIUS}px)`; b.classList.toggle("cur", i === n); });
+  [...ring.children].forEach((b, k) => { const i = k - BLANK, far = Math.abs(i - pos) * ANGLE > 88; b.style.display = far ? "none" : ""; if (!far) b.style.transform = `rotateY(${(i - pos) * ANGLE}deg) translateZ(${RADIUS}px)`; b.classList.toggle("cur", i === n); });
   drum.setAttribute("aria-valuenow", n); drum.setAttribute("aria-valuetext", periodName(n));
 }
 let goal = null;
@@ -768,7 +795,7 @@ let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY))
 const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
   if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
-  f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fCurve" && f.open) render(); });
+  f.addEventListener("toggle", () => { foldState[f.id] = f.open; localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fCurve" && f.open) { turn(); render(); } });
 });
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
@@ -781,7 +808,7 @@ function drawLang() { applyLang(); foldText(); drawWheel(); $("ver").textContent
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; localStorage.setItem(LANG_KEY, LANG); drawLang(); };
 drawLang();
 setInterval(render, 30000);
-let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
+let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; turn(); render(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
