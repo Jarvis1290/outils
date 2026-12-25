@@ -1,6 +1,6 @@
 // Partage entre trois téléphones inventés et règles Firebase, dans l'émulateur (rien n'est envoyé).
 // Lancer dans suivi-medicaments : firebase emulators:exec --project demo-suivi "node tests/sync.test.js"
-const { chromium } = require('playwright');
+const { chromium } = require('./oui.js');
 const http = require("http"), fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0])); if (f.endsWith("/")) f += "index.html"; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": TYPE[path.extname(f)] ?? "text/plain" }); r.end(b); }); }).listen(8766).unref();

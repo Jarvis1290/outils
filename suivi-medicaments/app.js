@@ -83,7 +83,7 @@ let S = load(), good = JSON.stringify(S), failedAt = 0;
 // Enregistre, affiche, puis envoie. Téléphone plein : ce qu'on vient de noter est refusé clairement ; ce qui vient du partage reste affiché.
 function save(received) {
   const text = JSON.stringify(S), ok = keep(KEY, text);
-  if (!ok && !received) { failedAt = Date.now(); S = JSON.parse(good); render(); alert(t("⚠️ PAS ENREGISTRÉ !\nLe téléphone n'a plus de place. Libère de la place, puis note-le à nouveau.")); failedAt = Date.now(); return false; }
+  if (!ok && !received) { failedAt = Date.now(); S = JSON.parse(good); render(); say(t("⚠️ PAS ENREGISTRÉ !\nLe téléphone n'a plus de place. Libère de la place, puis note-le à nouveau.")); failedAt = Date.now(); return false; }
   good = text; $("fullBar").hidden = ok; render(); window.Sync?.push(); return true;
 }
 if (navigator.storage?.persist) navigator.storage.persist();
@@ -184,7 +184,24 @@ function addTake(med, at, prod) {
 }
 // Prise du même groupe trop proche de cette heure (pour éviter une dose notée ou donnée deux fois).
 const tooClose = (m, at, id) => S.takes.filter(x => x.med === m.id && x.id !== id && Math.abs(x.at - at) < m.every * HOUR).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
-const okClose = (m, at, id) => { const c = tooClose(m, at, id); return !c || confirm(t("{p} est déjà noté à {h}. Il faut {e} h entre deux doses du même groupe.\nNoter quand même ?", { p: drug(c), h: clock(c.at), e: dec(String(m.every)) })); };
+// Message de l'app, à la place de ceux du navigateur (qui affichent l'adresse du site). La première ligne sert de titre.
+// Sans « yes » : un simple « Fermer ». careful : le bouton noir est celui qui ne fait rien. Un message attend que le précédent soit fermé.
+let sayLine = Promise.resolve();
+const say = (text, o = {}) => (sayLine = sayLine.then(() => new Promise(res => {
+  const d = $("say"), [title, ...rest] = text.split("\n"), no = $("sayNo"), yes = $("sayYes"), done = v => { if (d.open) d.close(); res(v); };
+  $("sayTitle").textContent = title; $("sayBody").replaceChildren(...rest.map(l => { const p = document.createElement("p"); p.textContent = l; return p; }));
+  no.hidden = !o.yes; no.textContent = o.no ?? t("Annuler"); yes.textContent = o.yes ?? t("Fermer");
+  no.className = "btn" + (o.careful ? " main" : ""); yes.className = "btn" + (o.careful ? "" : " main"); $("sayBtns").className = o.yes ? "pair" : "";
+  no.onclick = () => done(false); yes.onclick = () => done(!!o.yes); d.onclose = () => { if (!d.open) res(false); };   // bouton retour ; l'évènement d'un message précédent est ignoré
+  d.showModal();
+})));
+// Pendant que le message est ouvert, une dose peut arriver d'un autre téléphone : on redemande si la dose gênante a changé.
+async function okClose(m, at, id) {
+  for (let seen; ;) {
+    const c = tooClose(m, at, id); if (!c || c.id === seen) return true; seen = c.id;
+    if (!await say(t("⚠️ Trop rapproché\n{p} est déjà noté à {h}.\nIl faut {e} h entre deux doses du même groupe.", { p: drug(c), h: clock(c.at), e: dec(String(m.every)) }), { yes: t("Noter quand même"), no: t("Ne pas noter"), careful: true })) return false;
+  }
+}
 
 // Fenêtre date + heure, avec en option la température (o.v) ou le choix du médicament (o.list, o.prod).
 function ask(title, init, o = {}) {
@@ -195,11 +212,11 @@ function ask(title, init, o = {}) {
     $("dlgProdBox").hidden = !o.list; sel.replaceChildren(...(o.list ?? []).map((p, i) => new Option(p.name + (p.dose ? " · " + t(p.dose) : ""), i, false, p.name === o.prod)));
     sel.required = !!o.list; if (o.list && o.list.length > 1 && !o.prod) sel.prepend(new Option(t("Choisir…"), "", true, true));
     // Une heure pas encore passée est refusée (15 minutes d'avance au plus) ; la fenêtre reste ouverte pour corriger.
-    d.querySelector("form").onsubmit = e => { if (e.submitter?.value === "ok" && new Date($("dlgWhen").value).getTime() > Date.now() + SOON) { e.preventDefault(); alert(t("Cette heure n'est pas encore passée.\nOn peut noter au maximum 15 minutes à l'avance. Vérifie la date et l'heure.")); } };
+    d.querySelector("form").onsubmit = e => { if (e.submitter?.value === "ok" && new Date($("dlgWhen").value).getTime() > Date.now() + SOON) { e.preventDefault(); say(t("Cette heure n'est pas encore passée.\nOn peut noter au maximum 15 minutes à l'avance. Vérifie la date et l'heure.")); } };
     d.onclose = () => {
       if (d.returnValue !== "ok" || !$("dlgWhen").value) return res(null);
       const at = new Date($("dlgWhen").value).getTime(), deg = Math.round(parseFloat(String(ti.value).replace(",", ".")) * 10) / 10;
-      if (withT && !(deg >= 35 && deg <= 42)) { alert(t("Température entre 35 et 42 °C, svp.")); return res(null); }
+      if (withT && !(deg >= 35 && deg <= 42)) { say(t("Température entre 35 et 42 °C, svp.")); return res(null); }
       res({ at, v: withT ? deg : undefined, prod: o.list?.[sel.value] });
     };
     d.returnValue = ""; d.showModal(); if (withT) setTimeout(() => ti.focus(), 50);
@@ -229,9 +246,9 @@ const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
 // L'administrateur arrête ; les autres mettent en stand-by. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt.
 const peek = new Set();   // groupes arrêtés, ouverts pour consulter
 const stopped = m => !!S.stop?.[m.id]?.v, onHold = m => stopped(m) && S.stop[m.id].k === "s", admin = () => !window.Sync?.medLock();
-function setStop(m) {
+async function setStop(m) {
   const v = !stopped(m), hold = v ? !admin() : onHold(m), n = t(m.name), shared = window.Sync?.on();
-  if (!confirm(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
+  if (!await say(t(v && hold ? "Mettre « {m} » en stand-by ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : !v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }), { yes: t(v && hold ? "Stand-by" : v ? "Arrêter" : "Reprendre") }) || stopped(m) === v) return;
   S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1), k: v && hold ? "s" : "", by: S.me ?? "" } };
   peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v && hold ? "{m} : en stand-by" : v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
 }
@@ -281,15 +298,17 @@ function render() {
       const r = document.createElement("div"); r.className = "prod";
       r.innerHTML = `${photoBox(prod)}<div class="grow">${photoName(prod)}${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
       bindPhotos(r, prod);
-      r.querySelector(".take").onclick = () => {
+      r.querySelector(".take").onclick = async () => {
         if (performance.now() - movedAt < 1200) return;
-        const q = plan(m, Date.now());
-        if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;
+        for (let seen; ;) {
+          const q = plan(m, Date.now()); if (q.ready || q.last.id === seen) break; seen = q.last.id;
+          if (!await say(t("⚠️ Trop tôt\n{p} a été donné à {h}.\nProchaine dose : {q}.\nNote-le seulement si tu l'as vraiment donné.", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }), { yes: t("Noter quand même"), no: t("Ne pas noter"), careful: true })) return;
+        }
         addTake(m.id, Date.now(), prod);
       };
       c.querySelector(".give").append(r);
     }
-    c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
+    c.querySelector(".later").onclick = async () => { const r = await ask(t(m.name), Date.now(), { list: m.products }); if (r && await okClose(m, r.at)) addTake(m.id, r.at, r.prod); };
     $("meds").append(c);
   }
   $("medList").innerHTML = ""; const lock = window.Sync?.medLock() ?? ""; $("medLock").hidden = !lock; $("wipe").hidden = !!lock; $("medLock").textContent = lock && t(lock);
@@ -357,13 +376,14 @@ function render() {
     e.onclick = async () => {
       if (x.kind === "take") {
         const g = medOf(x), now = { name: drug(x), dose: x.dose ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
-        const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }), o = S.takes.find(o => o.id === x.id); if (!r || !o || !okClose(g, r.at, x.id)) return;
+        const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }); if (!r || !await okClose(g, r.at, x.id)) return;
+        const o = S.takes.find(o => o.id === x.id); if (!o) return;
         o.at = r.at; if (r.prod.name !== now.name) { o.prod = r.prod.name; o.dose = r.prod.dose || undefined; } save(); return;
       }
       const r = await ask(t("Modifier la mesure"), x.at, { v: x.v }); if (!r) return; const o = S.temps.find(o => o.id === x.id); if (!o) return; o.at = r.at; o.v = r.v; save();
     };
     const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", t("Supprimer"));
-    del.onclick = () => { if (!confirm(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }))) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
+    del.onclick = async () => { if (!await say(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }), { yes: t("Supprimer") })) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
     it.append(e, del); det.append(it);
     if (can && likeOpen === x.id) {
       const row = document.createElement("div"); row.className = "likeRow"; row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Réagir"));
@@ -499,11 +519,11 @@ $("csv").onclick = () => inFrench(() => {   // toujours en français, pour le m�
   giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
 });
 // Ajoute ce qui manque, sans rien effacer et sans doublon (même ligne, ou même type à la même minute). Rend le nombre de lignes ajoutées.
-function mergeSave(d, sameIds) {
+async function mergeSave(d, sameIds) {
   if (!Array.isArray(d?.takes)) throw 0;
   const meds = Array.isArray(d.meds) && d.meds.every(m => m.id && m.name && m.every > 0 && m.max > 0) ? groupMeds(d.meds) : [];
   if (meds.length && !window.Sync?.medLock() && JSON.stringify(meds) !== JSON.stringify(S.meds)
-    && confirm(t("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?"))) {
+    && await say(t("Cette sauvegarde contient aussi les réglages des médicaments (noms, doses, règles).\nLes reprendre ?"), { yes: t("Oui"), no: t("Non") })) {
     for (const m of meds) {
       const o = S.meds.find(x => x.id === m.id), v = { id: String(m.id), name: String(m.name), every: +m.every, max: +m.max, color: o?.color ?? (/^var\(--\w+\)$/.test(m.color) ? m.color : "var(--soft)"), old: String(m.old ?? ""), products: m.products.map(p => ({ name: String(p.name), dose: String(p.dose ?? "") })) };
       if (o) Object.assign(o, v); else S.meds.push(v);
@@ -519,13 +539,13 @@ function mergeSave(d, sameIds) {
 $("import").onclick = () => $("file").click();
 $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try { mergeSave(JSON.parse(await f.text())); } catch { alert(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
+  try { await mergeSave(JSON.parse(await f.text())); } catch { say(t("Ce fichier n'est pas une sauvegarde de cette app.")); }
 };
 $("wipe").onclick = async () => {   // avec le partage : administrateur seulement
   if (window.Sync?.medLock()) return;
-  if (!confirm(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."))) return;
-  if (!confirm(t("Vraiment tout effacer ?"))) return;
-  if (window.Sync?.on() && !await window.Sync.backup() && !confirm(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"))) return;
+  if (!await say(t(window.Sync?.on() ? "Effacer tout l'historique, sur TOUS les téléphones partagés ?" : "Effacer tout l'historique de ce téléphone ?\nPense à sauvegarder avant."), { yes: t("Effacer"), careful: true })) return;
+  if (!await say(t("Vraiment tout effacer ?"), { yes: t("Tout effacer"), careful: true })) return;
+  if (window.Sync?.on() && !await window.Sync.backup() && !await say(t("La sauvegarde automatique avant effacement n'a pas marché.\nEffacer quand même ?"), { yes: t("Tout effacer"), careful: true })) return;
   S = { ...S, takes: [], temps: [], lastBackup: 0 }; if (save()) toast(t("Historique effacé, réglages des médicaments gardés"));
 };
 function prodRow(p = { name: "", dose: "" }) {
@@ -559,7 +579,7 @@ function editMed(m) {
   d.onclose = () => {
     if (d.returnValue !== "ok") return;
     const { products, every, max } = readForm();
-    if (!products.length || !(every > 0) || !(max >= 1)) return alert(t("Il faut un nom, un écart et un maximum valides."));
+    if (!products.length || !(every > 0) || !(max >= 1)) return say(t("Il faut un nom, un écart et un maximum valides."));
     Object.assign(S.meds.find(o => o.id === m.id) ?? m, { products, every, max }); if (save()) toast(t("{m} enregistré", { m: t(m.name) }));
   };
   d.returnValue = ""; d.showModal();
@@ -661,7 +681,7 @@ $("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forE
 $("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
 $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
-$("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && confirm(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }))) { S.temps = S.temps.filter(x => x.id !== last.id); $("undoBar").hidden = true; save(); } };
+$("tundo").onclick = async () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && await say(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }), { yes: t("Oui"), no: t("Non") })) { S.temps = S.temps.filter(x => x.id !== last.id); $("undoBar").hidden = true; save(); } };
 
 function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; keep(LANG_KEY, LANG); drawLang(); };
@@ -672,4 +692,4 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { fi
 matchMedia("(orientation:portrait)").addEventListener("change", fitText);
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); good = JSON.stringify(S); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-if (loadNote) setTimeout(() => alert(t(loadNote === "copy" ? "L'historique de ce téléphone était abîmé.\nLa copie du {d} a été remise. Vérifie les dernières lignes." : "L'historique de ce téléphone était abîmé et il n'y a pas de copie.\nAvec le partage, il revient des autres téléphones.", { d: new Date(+localStorage.getItem(COPY_AT) || Date.now()).toLocaleString(locale(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })), 300);
+if (loadNote) setTimeout(() => say(t(loadNote === "copy" ? "L'historique de ce téléphone était abîmé.\nLa copie du {d} a été remise. Vérifie les dernières lignes." : "L'historique de ce téléphone était abîmé et il n'y a pas de copie.\nAvec le partage, il revient des autres téléphones.", { d: new Date(+localStorage.getItem(COPY_AT) || Date.now()).toLocaleString(locale(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) })), 300);
