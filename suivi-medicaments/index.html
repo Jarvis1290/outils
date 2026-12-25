@@ -79,6 +79,17 @@ svg{display:block;}
 .medsNote{margin:0; padding:10px 14px; border-top:1px solid var(--rule); font-size:13px; color:var(--soft); text-align:center;}
 .med{padding:14px 14px 18px;}
 .med h2{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:10px; font-size:18px; text-align:center; overflow-wrap:anywhere;}
+.med{position:relative;}
+.med:has(.stop) h2{padding:0 28px; column-gap:6px;}
+.stop{position:absolute; top:4px; right:4px; width:44px; min-height:48px; padding:0; border:0; background:none; color:var(--soft); font-size:11px; line-height:1.2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;}
+.stop i{display:grid; place-items:center; width:22px; height:22px; border:1.5px solid var(--ink); border-radius:var(--rs); background:var(--box); color:var(--box);}
+.stop[aria-checked=true] i{background:var(--ink);}
+.med.off{padding:14px;}
+.peek{display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:44px; margin-bottom:-10px; padding:0; border:0; background:none; color:var(--soft); font-size:14px;}
+.peek[aria-expanded=true] svg{transform:rotate(180deg);}
+.past{margin-top:8px; border-top:1px solid var(--rule); font-size:14px; line-height:1.45; text-align:center;}
+.past > div{padding:8px 0 0;}
+.med.off h2{margin-bottom:2px; color:var(--soft);}
 .now{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 10px; padding:10px 14px; border-radius:var(--r); border:var(--line);}
 .now.wait{background:#F4AE45; color:var(--ink);}
 .now.ok{background:#2F6B46; color:#fff;}

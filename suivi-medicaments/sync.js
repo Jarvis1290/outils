@@ -76,6 +76,15 @@
   // Ordre d'attribution : les huit premières d'abord, comme avant.
   const COLORS = [...new Set(["azur", "violet", "turquoise", "rose", "vert", "jaune", "corail", "indigo", ...Object.keys(PALETTE)])];
   const FACES = "👨 👩 👴 👵 🧔 👱‍♀️ 👧 👦 👶 🧑‍🍳 🦸 🧙 😀 😄 😂 😊 😍 😎 😴 🤗 🤓 🥳 😇 😜 🐻 🐱 🐶 🦊 🐼 🦁 🐰 🦉 🐯 🐨 🐸 🐵 🐘 🐢 🦄 🐝 🦋 🐬 🌸 🌻 🌹 🌴 🍀 🌈 ☀️ 🌙 ⭐ ❤️ 💙 💜 🍓 🍉 🥭 🍕 🍜 ☕ ⚽ 🎸 🎨 📚 🚗 🏍️ 🚲 ✈️ ⛰️ 🏠 🎁 👑".split(" ");
+  // « Arrêté » voyage dans la fiche de la personne : une app pas encore à jour l'ignore sans gêner l'envoi des doses.
+  const readStop = s => Object.fromEntries(Object.entries(s && typeof s === "object" ? s : {}).filter(([k, x]) => /^\w{1,20}$/.test(k) && x && typeof x.v === "boolean" && Number.isFinite(x.at)).map(([k, x]) => [k, { v: x.v, at: x.at }]));
+  function sendStop() { if (user && ready && S.stop && !medLock()) col.doc(PRES + user.uid).set({ s: S.stop }, { merge: true }).catch(fail); }
+  function mergeStop() {   // le plus récent gagne ; un choix fait hors ligne part au retour du réseau
+    const all = {}; for (const p of people) for (const [k, x] of Object.entries(p.stop)) if (!all[k] || x.at > all[k].at) all[k] = x;
+    const mine = S.stop ?? {}, late = Object.entries(mine).some(([k, x]) => !all[k] || x.at > all[k].at), out = { ...mine }; let changed = false;
+    for (const [k, x] of Object.entries(all)) if (!mine[k] || x.at > mine[k].at) { out[k] = x; changed = true; }
+    if (changed) S.stop = out; if (late) setTimeout(sendStop); return changed;
+  }
   function colorPeople() {
     const used = new Set(), map = {};
     for (const p of [...people].sort((a, b) => !!b.c - !!a.c || (a.uid < b.uid ? -1 : 1))) {
@@ -226,9 +235,9 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), stop: readStop(x.s), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
-    error = ""; const recolored = colorPeople();
+    error = ""; const recolored = [colorPeople(), mergeStop()].some(Boolean);
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
     if (ready && !changed.length && !pending().size) { recolored ? save(true) : draw(); return daily(); }   // seule la présence a bougé
     // Ce qui a changé ailleurs que sur ce téléphone.
@@ -249,7 +258,7 @@
     const added = news.filter(([id, t]) => t && id !== MEDS_ID && !before[id]).sort((a, b) => JSON.parse(b[1]).at - JSON.parse(a[1]).at)[0];
     if (added) S.latest = added[0];
     save(true);             // garde sur le téléphone, affiche, puis envoie ce qui manque
-    if (start) { beat(); claimColor(); } daily();
+    if (start) { beat(); claimColor(); if ($("fSave").open) listSaves(); } daily();
     if (news.length) {
       const others = people.filter(p => p.uid !== user?.uid), ev = toEvent(news, before), added = ev.act === "a noté {q}" && JSON.parse(ev.x).by, name = added || (others.length === 1 && others[0].name);
       toast(ev.x && name ? nameOf(name) + " " + describe(ev) : tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues"));
@@ -293,7 +302,7 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, backup, listSaves };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, sendStop, backup, listSaves };
   if (document.visibilityState === "visible") noteOpen();
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;

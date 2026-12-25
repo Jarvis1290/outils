@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "21", VERSION_DATE = "2026-12-25T12:00";
+const VERSION = "22", VERSION_DATE = "2026-12-25T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -25,6 +25,7 @@ const ICON = {
   edit: svgIcon('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'),
   del: svgIcon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>'),
   undo: svgIcon('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+  checks: svgIcon('<path d="M2 13l4 4 8-10M11 16l1 1 9-10"/>', 16),
   check: svgIcon('<path d="M5 12l5 5 9-10"/>', 14),
   heart: svgIcon('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.500 4.200 4.200 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/>'),
   gear: svgIcon('<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>'),
@@ -211,6 +212,24 @@ function drawLatest(now) {
 }
 let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null, tCut = null, tUp = true;   // tCut : température choisie sur la roulette fine
 const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
+// Groupe arrêté : coché dans le coin de sa partie, qui se ferme. S.stop : { groupe: { v: arrêté, at: quand } }, le plus récent gagne.
+const peek = new Set();   // groupes arrêtés, ouverts pour consulter
+const stopped = m => !!S.stop?.[m.id]?.v;
+function setStop(m) {
+  const v = !stopped(m), n = t(m.name), shared = window.Sync?.on();
+  if (!confirm(t(!v ? "Reprendre « {m} » ?\nSa partie se rouvre et on peut de nouveau noter les doses." : shared ? "Arrêter « {m} » ?\nSa partie se ferme sur tous les téléphones. L'historique reste." : "Arrêter « {m} » ?\nSa partie se ferme. L'historique reste.", { m: n }))) return;
+  S.stop = { ...S.stop, [m.id]: { v, at: Math.max(Date.now(), (S.stop?.[m.id]?.at ?? 0) + 1) } };
+  peek.delete(m.id); if (save()) { window.Sync?.sendStop(); toast(t(v ? "{m} : arrêté" : "{m} : repris", { m: n })); }
+}
+// La prochaine dose toujours en haut, les groupes arrêtés en bas. L'ordre ne bouge pas pendant qu'on touche l'écran,
+// et « Donné » attend un instant après un changement : pas de dose notée au mauvais endroit.
+let order = [], movedAt = -1e9, touchedAt = -1e9, ticking = false;
+addEventListener("pointerdown", () => { touchedAt = performance.now(); }, true);
+function sortMeds(now) {
+  const rank = m => { const p = plan(m, now); return stopped(m) ? Infinity : p.ready ? 0 : p.due; }, next = [...S.meds].map(m => [rank(m), m]).sort((x, y) => x[0] === y[0] ? 0 : x[0] - y[0]).map(x => x[1].id);
+  if (next.join() !== order.join() && !(ticking && order.length === next.length && performance.now() - touchedAt < 5000)) { if (order.length) movedAt = performance.now(); order = next; }
+  return order.map(id => S.meds.find(m => m.id === id)).filter(Boolean);
+}
 const openDays = new Set(), closedDays = new Set(), cutClosed = new Set();
 function render() {
   const now = Date.now();
@@ -218,22 +237,34 @@ function render() {
   drawLatest(now);
   $("meds").innerHTML = "";
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
-  for (const m of S.meds) {
-    const p = plan(m, now), c = document.createElement("div"), after = future(m, now); c.className = "med";
+  const locked = !!window.Sync?.medLock();
+  for (const m of sortMeds(now)) {
+    const p = plan(m, now), c = document.createElement("div"), after = future(m, now), off = stopped(m); c.className = "med" + (off ? " off" : ""); c.dataset.m = m.id;
+    const box = locked ? "" : `<button class="stop" role="checkbox" aria-checked="${off}" aria-label="${esc(t("Arrêter « {m} »", { m: t(m.name) }))}"><i>${ICON.checks}</i>${t("Arrêt")}</button>`;
+    if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
+      // La flèche ouvre pour consulter seulement : rien à noter, et le groupe reste arrêté.
+      const last = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((x, y) => y.at - x.at)[0], open = peek.has(m.id), when = at => `<b>${t("{j} à {h}", { j: dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now - DAY) ? t("hier") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at).toLowerCase(), h: clock(at) })}</b>`;
+      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${box}<button class="peek num" aria-expanded="${open}">${t("Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() })}${svgIcon('<path d="M6 9l6 6 6-6"/>', 16)}</button>
+        ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « Arrêt ».")}</div>`}</div>` : ""}`;
+      c.querySelector(".peek").onclick = () => { open ? peek.delete(m.id) : peek.add(m.id); render(); document.querySelector(`.med[data-m="${CSS.escape(m.id)}"] .peek`)?.focus({ preventScroll: true }); };
+      if (box) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
+    }
     const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
-    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>
+    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
       ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div></div>`
         : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div></div>`}
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: "<b>" + esc(drug(p.last)) + "</b>", h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
       <div class="nextT">${t(p.ready ? "Ensuite, si donné maintenant" : "Ensuite")}</div><div class="next">${after.map((f, i) => { const tag = f.ok ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${f.ok ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${f.ok ? `<span class="late num">⚠️ ${f.tol ? t("{n}e dose", { n: m.max + 1 }) : t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
       ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
       <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
+    if (box) c.querySelector(".stop").onclick = () => setStop(m);
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m); });
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
       r.innerHTML = `<div class="grow"><b>${esc(prod.name)}</b>${prod.dose ? `<div class="sub">${esc(t(prod.dose))}</div>` : ""}</div><button class="btn take ${p.ready ? "main" : "early"}" aria-label="${esc(prod.name)} : ${t(p.ready ? "Donné" : "Trop tôt")}">${t(p.ready ? "Donné" : "Trop tôt")}</button>`;
       r.querySelector("button").onclick = () => {
+        if (performance.now() - movedAt < 1200) return;
         const q = plan(m, Date.now());
         if (!q.ready && !confirm(t("ATTENTION, trop tôt.\n{p} a été donné à {h}. Prochaine dose : {q}.\nTu l'as quand même donné et tu veux le noter ?", { p: drug(q.last), h: clock(q.last.at), q: clock(q.due) }))) return;
         addTake(m.id, Date.now(), prod);
@@ -606,7 +637,7 @@ $("tundo").onclick = () => { const last = [...S.temps].sort((a, b) => a.at - b.a
 function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; keep(LANG_KEY, LANG); drawLang(); };
 drawLang();
-setInterval(render, 30000);
+setInterval(() => { ticking = true; render(); ticking = false; }, 30000);
 let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; drawWheels(); render(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { fitText(); render(); } });
 matchMedia("(orientation:portrait)").addEventListener("change", fitText);
