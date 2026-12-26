@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "23.5", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "23.6", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -172,9 +172,14 @@ const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"], [/^dafalgan
 const photoBox = p => photoOf(p) ? `<button class="box" data-photo aria-label="${esc(t("Voir la photo : {m}", { m: p.name }))}"><img src="${photoOf(p)}" alt=""></button>` : "";
 const photoName = p => photoOf(p) ? `<button class="named" data-photo>${esc(p.name)}</button>` : `<b>${esc(p.name)}</b>`;
 const bindPhotos = (el, p) => el.querySelectorAll("[data-photo]").forEach(b => { b.onclick = () => showPhoto(p); });
-const given = x => ({ name: drug(x), dose: x.dose || medOf(x).products.find(p => p.name === drug(x))?.dose || "" });   // dose notée -> sa fiche
+const given = x => ({ name: drug(x), dose: doseOf(x) || sheetOf(x)?.dose || "" });   // dose notée -> sa fiche
 function showPhoto(p) { $("photoTitle").textContent = p.name + (p.dose ? " · " + t(p.dose) : ""); $("photoImg").src = photoOf(p); $("photoImg").alt = p.name; $("photo").showModal(); }
-const drug = x => /^ponstant$/i.test(x.prod ?? "") ? "Ponstan" : x.prod || medOf(x).old || medOf(x).name;   // médicament réellement donné
+// Nom affiché partout : celui de la fiche actuelle, si c'est le même médicament (majuscules, accents, ® et espaces ne comptent pas).
+// Une dose notée garde ce qui a été écrit ; un autre médicament garde son nom. « Méfénamique » (acide méfénamique) est le Ponstan de la famille.
+const same = s => String(s).normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase(), SAME = { ponstant: "ponstan", mefenamique: "ponstan", acidemefenamique: "ponstan" };
+const sheetOf = x => { const k = same(x.prod || medOf(x).old || medOf(x).name); return medOf(x).products.find(p => same(p.name) === k) ?? medOf(x).products.find(p => same(p.name) === SAME[k]); };
+const drug = x => sheetOf(x)?.name ?? (x.prod || medOf(x).old || medOf(x).name);   // médicament réellement donné
+const doseOf = x => { const d = sheetOf(x)?.dose; return x.dose && d && same(x.dose.replace(/(\d)[.,](\d)/g, "$1virgule$2")) === same(d.replace(/(\d)[.,](\d)/g, "$1virgule$2")) ? d : x.dose; };   // la quantité ne change jamais, seulement son écriture
 // Durée lisible : « 1 h 10 », « 25 min ».
 const dur = ms => { const n = Math.max(1, Math.round(ms / 60000)), h = Math.floor(n / 60), m = n % 60; return !h ? t("{m} min", { m }) : m ? t("{h} h {m} min", { h, m: two(m) }) : t("{h} h", { h }); };
 
@@ -370,13 +375,13 @@ function render() {
     it.className = "item " + (x.kind === "take" ? "isMed " : "") + (c in PALETTE ? "own " + c : ""); it.dataset.id = x.id;
     const loved = likes.length ? `<div class="likes">${likes.map(([n, r]) => esc(r) + " " + esc(nameOf(n))).join(" · ")}</div>` : "";
     it.innerHTML = (can ? `<button class="like" aria-expanded="${likeOpen === x.id}" aria-label="${t("Réagir")}">${mine || ICON.heart}</button>` : "") + (x.kind === "take"
-      ? `<span class="mTile" style="--m:${m.color}" aria-hidden="true">${emo(m)}</span><div class="grow"><span class="t">${clock(x.at)}</span> <b>${esc(drug(x))}</b>${x.dose ? `<div class="sub">${esc(t(x.dose))}</div>` : ""}<div>${by(x)}</div>${loved}</div>`
+      ? `<span class="mTile" style="--m:${m.color}" aria-hidden="true">${emo(m)}</span><div class="grow"><span class="t">${clock(x.at)}</span> <b>${esc(drug(x))}</b>${x.dose ? `<div class="sub">${esc(t(doseOf(x)))}</div>` : ""}<div>${by(x)}</div>${loved}</div>`
       : `<span class="pill num" style="background:${heat(x.v)}; color:${inkOn(heat(x.v))}">${fmt(x.v)} °C</span><div class="grow"><span class="t">${clock(x.at)}</span>${by(x)}${loved}</div>`);
     if (can) it.querySelector(".like").onclick = () => { likeOpen = likeOpen === x.id ? null : x.id; render(); };
     const e = document.createElement("button"); e.className = "icon"; e.innerHTML = ICON.edit; e.setAttribute("aria-label", t("Modifier"));
     e.onclick = async () => {
       if (x.kind === "take") {
-        const g = medOf(x), now = { name: drug(x), dose: x.dose ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
+        const g = medOf(x), now = { name: drug(x), dose: doseOf(x) ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
         const r = await ask(t("Modifier la prise"), x.at, { list, prod: now.name }); if (!r || !await okClose(g, r.at, x.id)) return;
         const o = S.takes.find(o => o.id === x.id); if (!o) return;
         o.at = r.at; if (r.prod.name !== now.name) { o.prod = r.prod.name; o.dose = r.prod.dose || undefined; } save(); return;
@@ -443,7 +448,7 @@ function drawBadge(takes) {
   const i = takes.findIndex(k => k.id === pinOpen), m = medOf(takes[i]), all = takes.slice(i).filter(k => k.med === m.id).slice(0, +pin.dataset.n).reverse(), svg = $("curve").querySelector("svg");
   const at = k => (dayName(k.at) === dayName(Date.now()) ? "" : new Date(k.at).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(k.at);
   const d = document.createElement("div"); d.className = "badge"; d.style.setProperty("--m", m.color); d.setAttribute("role", "status");
-  d.innerHTML = `<div class="num">${all.length === 1 ? `<b>${esc(drug(all[0]))}</b><br>${all[0].dose ? esc(t(all[0].dose)) + "<br>" : ""}${at(all[0])}` : all.slice(0, 4).map(k => `<b>${esc(drug(k))}</b> ${at(k)}`).join("<br>") + (all.length > 4 ? `<br>${t("et {n} de plus", { n: all.length - 4 })}` : "")}</div>`;
+  d.innerHTML = `<div class="num">${all.length === 1 ? `<b>${esc(drug(all[0]))}</b><br>${all[0].dose ? esc(t(doseOf(all[0]))) + "<br>" : ""}${at(all[0])}` : all.slice(0, 4).map(k => `<b>${esc(drug(k))}</b> ${at(k)}`).join("<br>") + (all.length > 4 ? `<br>${t("et {n} de plus", { n: all.length - 4 })}` : "")}</div>`;
   $("curve").append(d);
   const w = d.offsetWidth / 2, x = +pin.dataset.x; d.style.left = Math.min(Math.max(x, w), $("curve").clientWidth - w) + "px"; d.style.top = svg.getBoundingClientRect().top - $("curve").getBoundingClientRect().top + +pin.dataset.y + "px";
 }
@@ -515,7 +520,7 @@ $("export").onclick = async () => {
 };
 $("csv").onclick = () => inFrench(() => {   // toujours en français, pour le médecin
   const cell = t => /[;"\n]/.test(t) ? '"' + String(t).replace(/"/g, '""') + '"' : t;
-  const rows = [["date", "heure", "type", "valeur", "dose", "groupe"], ...[...S.takes.map(x => [x.at, "prise", drug(x), x.dose ?? "", medOf(x).name]), ...S.temps.map(x => [x.at, "température", fmt(x.v), "", ""])]
+  const rows = [["date", "heure", "type", "valeur", "dose", "groupe"], ...[...S.takes.map(x => [x.at, "prise", drug(x), doseOf(x) ?? "", medOf(x).name]), ...S.temps.map(x => [x.at, "température", fmt(x.v), "", ""])]
     .sort((a, b) => a[0] - b[0]).map(([at, k, v, d, g]) => [new Date(at).toLocaleDateString("fr-CH"), clock(at).replace("h", ":"), k, cell(v), cell(d), cell(g)])];
   giveFile("medicaments_" + stamp() + ".csv", "\ufeff" + rows.map(r => r.join(";")).join("\r\n"), "text/csv");
 });
