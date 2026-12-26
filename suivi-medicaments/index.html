@@ -27,8 +27,13 @@ header{display:flex; align-items:center; gap:8px; margin:0 0 10px;}
 header svg{flex:none;}
 header h1{flex:1; min-width:0; text-align:center; font-size:19px; line-height:1.2; margin:0; font-weight:700; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
 #todayTxt{flex:none; max-width:50px; font-size:12px; line-height:1.3; text-align:right;}
-#langBtn{flex:none; min-height:44px; padding:0 8px; font-size:13px;}
+#langBtn{flex:none; min-height:44px; min-width:48px; padding:0 8px; display:grid; place-items:center;}
+#langBtn svg{display:block; width:30px; height:20px; border-radius:2px; box-shadow:0 0 0 1px var(--rule);}
 @media (max-width:360px){ header{gap:6px;} header h1{font-size:17px;} }
+#online{display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; margin:0 0 8px; font-size:13px; font-weight:600;}
+#online[hidden]{display:none;}
+#online span{display:inline-flex; align-items:center; gap:6px; overflow-wrap:anywhere;}
+#online i{flex:none; width:10px; height:10px; border-radius:50%; background:#2E8B4E;}
 #latest{display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:8px 12px; border:1px solid var(--rule); border-radius:var(--r); background:var(--box); font-size:14px; line-height:1.4;}
 #latest[hidden]{display:none;}
 #latest.isNew{border:var(--line); background:#FBE6C4;}
@@ -277,6 +282,12 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 .soon{margin:8px 0 0; color:var(--red); font-size:14px; font-weight:600; text-align:center;}
 #medAsk{margin:0 0 14px; padding:10px 12px; border:var(--line); border-radius:var(--rs); font-size:15px; line-height:1.5;}
 #medAsk.risk{border-color:var(--red); background:var(--red); color:#fff;}
+.saveDay{border-top:1px solid var(--rule);}
+.saveDay summary{display:flex; align-items:center; gap:8px; min-height:48px; font-size:14px; cursor:pointer; list-style:none;}
+.saveDay summary::-webkit-details-marker{display:none;}
+.saveDay summary::after{content:"›"; font-size:20px; transition:transform .15s;}
+.saveDay[open] summary::after{transform:rotate(90deg);}
+.saveDay .saveRow{padding-left:14px;}
 .saveRow{display:flex; align-items:center; gap:8px; min-height:52px; border-top:1px solid var(--rule); font-size:14px;}
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
 @media (max-width:319px){ .pair .btn{padding-left:4px; padding-right:4px; font-size:14px; min-width:0;} .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
@@ -292,6 +303,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   </header>
   <button class="alertBar" id="offBar" aria-live="polite" hidden></button>
   <p class="alertBar" id="fullBar" role="alert" style="margin:0" hidden>Le téléphone est plein : ce qui arrive du partage n'est pas gardé. Libère de la place.</p>
+  <p id="online" role="group" hidden></p>
   <p id="latest" class="num" aria-live="polite" hidden></p>
 
   <section class="card meds" aria-label="Prochaines doses">

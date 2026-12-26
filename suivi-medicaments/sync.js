@@ -13,7 +13,7 @@
     try {
       const r = await may("gerant/moi") ? "owner" : await may("sauvegardes/essai") ? "member" : "old"; if (user !== u) return;
       const changed = r !== role; role = r; keep(ROLE, JSON.stringify({ uid: u.uid, role }));
-      if (changed) { render(); push(); } daily(); drawSaves(); if ($("fSave").open) listSaves();
+      if (changed) { render(); push(); } autoSave(); drawSaves(); if ($("fSave").open) listSaves();
     } catch (e) { console.warn("rôle", e.code); }
   }
   const medLock = () => !S.linked || role === "owner" || role === "old" ? "" : role === "member" ? "Seule la personne qui gère l'app peut modifier les fiches." : "Il faut être connecté au partage pour modifier les fiches.";
@@ -136,7 +136,7 @@
     b.set(col.doc(PRES + mine.uid), { c }, { merge: true }); if (other) b.set(col.doc(PRES + other.uid), { c: mine.color }, { merge: true });
     b.commit().catch(fail);
   };
-  setInterval(() => { if (document.visibilityState === "visible") { noteOpen(); beat(true); drawPeople(); if (live) keep(SEEN_LIVE, Date.now()); daily(); } }, 60000);
+  setInterval(() => { if (document.visibilityState === "visible") { noteOpen(); beat(true); drawPeople(); if (live) keep(SEEN_LIVE, Date.now()); autoSave(); } }, 60000);
   document.addEventListener("visibilitychange", () => { const on = document.visibilityState === "visible"; noteOpen();
     // Au retour, on ne se croit à jour qu'après une vraie réponse du serveur.
     if (!on) hiddenAt = Date.now(); else if (Date.now() - hiddenAt > 30000) { bigSince = 0; setLive(false); draw(); }
@@ -148,13 +148,20 @@
     const n = unnamed().length; if (!n || !await say(t("Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?", { p: nameOf(S.me), n }), { yes: t("Oui"), no: t("Non") })) return;
     unnamed().forEach(x => { x.by = S.me; }); if (save()) toast(t("C'est à ton nom"));
   };
+  // Tout en haut : les autres personnes qui ont l'app ouverte en ce moment. Personne : rien ne s'affiche.
+  const open = p => !p.out && p.on && Date.now() - p.seen < 150000;
+  function drawOnline() {
+    const l = user && ready && live && navigator.onLine ? people.filter(p => p.uid !== user.uid && open(p)) : [], html = l.map(p => `<span><i aria-hidden="true"></i>${esc(p.nick || p.name)}</span>`).join("");
+    $("online").hidden = !l.length; $("online").setAttribute("aria-label", t("En ligne")); if ($("online").innerHTML !== html) $("online").innerHTML = html;
+  }
   function drawPeople() {
+    drawOnline();
     if (document.activeElement?.id === "myName") return;   // on est en train d'écrire
     const free = user && ready ? unnamed().length : 0;
     $("shareMine").hidden = !free; $("shareMine").textContent = tn(free, "La ligne sans nom est à moi", "Les {n} lignes sans nom sont à moi");
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
-      const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : p.on && Date.now() - p.seen < 150000);
+      const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : open(p));
       return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.nick || p.name)}</b>${mine ? " " + t("(toi)") : ""}
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
         ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><form class="nameForm"><label>${t("Mon nom")}<input id="myName" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(p.nick || p.name)}"></label><button class="btn main">${t("Enregistrer")}</button></form><div class="sub" style="margin-bottom:10px">${t("Compte : {e}", { e: esc(p.email) })}</div><div class="sub">${t("Ma couleur")}</div><div class="swatches">${Object.keys(PALETTE).map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
@@ -177,44 +184,84 @@
   }
   $("offBar").onclick = () => { $("fSet").open = card.open = true; card.scrollIntoView({ behavior: "smooth" }); };
 
-  // ---- Sauvegarde automatique : une copie par jour dans Firebase, faite par le premier téléphone qui ouvre l'app ----
-  const SAVED = "suivi-medicaments-sauvegarde", saves = () => firebase.firestore().collection("foyer/principal/sauvegardes"), canSave = () => ready && (role === "owner" || role === "member");
-  let saving = false, list = null;
+  // ---- Sauvegarde automatique : une copie par heure dans Firebase, si quelque chose a changé, faite par un téléphone ouvert ----
+  // Après 3 jours, il en reste une par jour (la dernière), pendant 92 jours. Les 30 derniers jours sauvegardés restent toujours.
+  const SAVED = "suivi-medicaments-sauvegarde", CLEANED = "suivi-medicaments-menage", saves = () => firebase.firestore().collection("foyer/principal/sauvegardes"), canSave = () => ready && (role === "owner" || role === "member");
+  let saving = false, list = null, moreDays = false; const openDays = new Map();   // jour -> ouvert ou fermé à la main
   const content = () => { const last = l => [...l].sort((a, b) => a.at - b.at).slice(-3500); return { k: "save", at: stampNow(), by: S.me ?? "", nT: S.takes.length, nM: S.temps.length, data: JSON.stringify({ meds: S.meds, takes: last(S.takes), temps: last(S.temps) }) }; };
-  async function daily() {
-    const day = isoLocal(Date.now()).slice(0, 10); if (saving || !canSave() || !live || localStorage.getItem(SAVED) === day || pending().size || !(S.takes.length + S.temps.length)) return;
+  // Empreinte du contenu, la même sur tous les téléphones : rangée dans la présence, elle évite de refaire une copie identique.
+  const print = () => {
+    const rows = [...S.takes, ...S.temps].map(x => [x.id, x.at, x.v, x.med, x.prod, x.dose, x.by].join("|")).sort().concat(S.meds.map(m => [m.id, m.every, m.max, ...m.products.map(p => p.name + "/" + p.dose)].join("|")).sort()).join("\n");
+    let h = 5381, k = 52711; for (let i = 0; i < rows.length; i++) { const c = rows.charCodeAt(i); h = Math.imul(h, 33) ^ c; k = Math.imul(k, 31) + c | 0; } return (h >>> 0).toString(36) + (k >>> 0).toString(36);
+  };
+  const readSaved = b => b && Number.isFinite(b.t) ? { t: b.t, g: String(b.g ?? "") } : null;
+  const lastSaved = () => people.map(p => p.saved).filter(Boolean).sort((a, b) => b.t - a.t)[0];
+  async function autoSave() {
+    if (saving || !canSave() || !live || pending().size) return;
     saving = true;
     try {
-      const ref = saves().doc(day); if (!(await ref.get({ source: "server" })).exists) await ref.set(content());
-      keep(SAVED, day); if (role === "owner") { const all = await saves().get({ source: "server" }); for (const d of all.docs.slice(0, -30)) await d.ref.delete(); }   // on garde les 30 dernières
-      list = null; drawSaves(); if ($("fSave").open) listSaves();
-    } catch (e) { console.warn("sauvegarde", e.code); }
+      const slot = isoLocal(Date.now()).slice(0, 13) + "h", g = print();   // 2026-12-25T14h
+      if (S.takes.length + S.temps.length && localStorage.getItem(SAVED) !== slot && lastSaved()?.g !== g) {
+        const ref = saves().doc(slot);
+        if (!(await ref.get({ source: "server" })).exists) { await ref.set(content()); await col.doc(PRES + user.uid).set({ b: { t: Date.now(), g } }, { merge: true }); list = null; if ($("fSave").open) listSaves(); }
+        keep(SAVED, slot); drawSaves();
+      }
+      const day = slot.slice(0, 10); if (role === "owner" && localStorage.getItem(CLEANED) !== day) { await thin(); keep(CLEANED, day); }
+    } catch (e) { console.warn("sauvegarde", e.code ?? e.message); }
     saving = false;
   }
+  // Liste légère : le nom, l'heure et les nombres, sans télécharger le contenu de chaque copie.
+  async function index() {
+    try {
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${window.FIREBASE_CONFIG.projectId}/databases/(default)/documents/foyer/principal:runQuery`, { method: "POST", headers: { Authorization: "Bearer " + await user.getIdToken(), "Content-Type": "application/json" },
+        body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "sauvegardes" }], select: { fields: ["nT", "nM", "at"].map(fieldPath => ({ fieldPath })) } } }) });
+      if (!r.ok) throw Error("liste " + r.status);
+      return (await r.json()).filter(x => x.document).map(({ document: { name, fields: f = {} } }) => ({ id: name.split("/").pop(), nT: +f.nT?.integerValue || 0, nM: +f.nM?.integerValue || 0, at: Date.parse(f.at?.timestampValue) || 0 })).sort((a, b) => a.id < b.id ? -1 : 1);
+    } catch (e) { console.warn("sauvegarde", e.message); }
+    return (await saves().get({ source: "server" })).docs.map(d => ({ id: d.id, nT: +d.get("nT") || 0, nM: +d.get("nM") || 0, at: d.get("at")?.toMillis?.() ?? 0 }));
+  }
+  const ERASE = "-avant-effacement", dayOf = id => id.slice(0, 10);
+  function tooOld(ids, now) {   // ids triés ; rend ceux à effacer
+    const ago = n => isoLocal(now - n * DAY).slice(0, 10), days = [...new Set(ids.map(dayOf))], safe = new Set(days.slice(-30)), last = new Map();
+    for (const id of ids) if (!id.endsWith(ERASE)) last.set(dayOf(id), id);
+    return ids.filter(id => dayOf(id) < ago(92) && !safe.has(dayOf(id)) || dayOf(id) < ago(3) && !id.endsWith(ERASE) && last.get(dayOf(id)) !== id);
+  }
+  async function thin() { for (const id of tooOld((await index()).map(s => s.id), Date.now())) await saves().doc(id).delete(); }
   // Avant « Effacer l'historique ». Rend vrai si la copie est bien arrivée.
   async function backup() {
     if (!canSave() || !navigator.onLine) return false; if (!(S.takes.length + S.temps.length)) return true;
-    const send = saves().doc(isoLocal(Date.now()).replace(":", "h") + "-" + two(new Date().getSeconds()) + "-avant-effacement").set(content()).then(() => true, e => { console.warn("sauvegarde", e.code); return false; });
+    const send = saves().doc(isoLocal(Date.now()).replace(":", "h") + "-" + two(new Date().getSeconds()) + ERASE).set(content()).then(() => true, e => { console.warn("sauvegarde", e.code); return false; });
     const ok = await Promise.race([send, new Promise(r => setTimeout(r, 8000, false))]); list = null; if (ok && $("fSave").open) listSaves(); return ok;
   }
   async function listSaves() {
     if (role !== "owner" || !ready) return drawSaves();
-    try { list = (await saves().get({ source: "server" })).docs.reverse().map(d => ({ id: d.id, ...d.data() })); } catch (e) { console.warn("sauvegarde", e.code); }
+    try { list = (await index()).reverse(); } catch (e) { console.warn("sauvegarde", e.code); }
     drawSaves();
   }
   function drawSaves() {
-    const box = $("autoSaves"), day = localStorage.getItem(SAVED), name = s => shortDay(new Date(s.id.slice(0, 10) + "T12:00").getTime()) + (s.id.length > 10 ? " " + t("avant effacement") : ""); box.replaceChildren(); if (!S.linked || !user) return;
-    const p = document.createElement("p"); p.className = "note"; box.append(p);
-    p.textContent = role === "old" ? t("Sauvegarde automatique : pas encore active, il faut coller les nouvelles règles dans Firebase.") : !day ? t("Sauvegarde automatique : une par jour, 30 gardées.")
-      : t("Sauvegarde automatique : une par jour, 30 gardées. Dernière : {d}.", { d: shortDay(new Date(day + "T12:00").getTime()).toLowerCase() });
-    if (role === "owner") for (const s of list ?? []) {
-      const r = document.createElement("div"); r.className = "saveRow"; r.innerHTML = `<span class="grow"><b>${esc(name(s))}</b><br><span class="sub">${tn(+s.nT || 0, "{n} prise", "{n} prises")} · ${tn(+s.nM || 0, "{n} mesure", "{n} mesures")}</span></span><button class="text">${t("Remettre")}</button>`;
+    const box = $("autoSaves"); box.replaceChildren(); if (!S.linked || !user) return;
+    const p = document.createElement("p"), last = lastSaved(); p.className = "note"; box.append(p);
+    p.textContent = role === "old" ? t("Sauvegarde automatique : pas encore active, il faut coller les nouvelles règles dans Firebase.")
+      : t("Sauvegarde automatique : une par heure, si quelque chose a changé. Après 3 jours, une par jour, gardée 3 mois.") + (last ? " " + t("Dernière : {d}.", { d: when(last.t, true) }) : "");
+    if (role !== "owner" || !list) return;
+    const dayT = id => shortDay(new Date(dayOf(id) + "T12:00").getTime()), hour = s => s.at ? clock(s.at) : "", mark = s => s.id.endsWith(ERASE) ? " " + t("avant effacement") : "";
+    const row = (s, title) => {
+      const r = document.createElement("div"); r.className = "saveRow"; r.innerHTML = `<span class="grow"><b class="num">${esc(title)}</b><br><span class="sub">${tn(s.nT, "{n} prise", "{n} prises")} · ${tn(s.nM, "{n} mesure", "{n} mesures")}</span></span><button class="text">${t("Remettre")}</button>`;
       r.querySelector("button").onclick = async () => {
-        if (!await say(t("Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.", { d: name(s) }), { yes: t("Remettre") })) return;
-        try { await mergeSave(JSON.parse(s.data), true); } catch { say(t("Cette sauvegarde est illisible.")); }
+        if (!await say(t("Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.", { d: [dayT(s.id), hour(s)].filter(Boolean).join(", ") + mark(s) }), { yes: t("Remettre") })) return;
+        let d; try { d = await saves().doc(s.id).get({ source: "server" }); } catch { return say(t("Sauvegarde pas reçue.\nVérifie internet et réessaie.")); }
+        try { await mergeSave(JSON.parse(d.get("data")), true); } catch { say(t("Cette sauvegarde est illisible.")); }
       };
-      box.append(r);
+      return r;
+    };
+    const days = [...new Set(list.map(s => dayOf(s.id)))];
+    for (const day of moreDays ? days : days.slice(0, 7)) {
+      const l = list.filter(s => dayOf(s.id) === day); if (l.length === 1) { box.append(row(l[0], [dayT(day), hour(l[0])].filter(Boolean).join(", ") + mark(l[0]))); continue; }
+      const d = document.createElement("details"); d.className = "saveDay"; d.open = openDays.get(day) ?? day === days[0];
+      d.innerHTML = `<summary><b class="grow">${esc(dayT(day))}</b><span class="sub">${tn(l.length, "{n} sauvegarde", "{n} sauvegardes")}</span></summary>`; d.append(...l.map(s => row(s, (hour(s) || dayT(day)) + mark(s))));
+      d.querySelector("summary").onclick = () => openDays.set(day, !d.open); box.append(d);
     }
+    if (!moreDays && days.length > 7) { const b = document.createElement("button"); b.className = "text center"; b.textContent = t("Voir les jours d'avant"); b.onclick = () => { moreDays = true; drawSaves(); }; box.append(b); }
   }
 
   // ---- Envoi et réception ----
@@ -236,11 +283,11 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), stop: readStop(x.s), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), stop: readStop(x.s), saved: readSaved(x.b), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = [colorPeople(), mergeStop()].some(Boolean);
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
-    if (ready && !changed.length && !pending().size) { recolored ? save(true) : draw(); return daily(); }   // seule la présence a bougé
+    if (ready && !changed.length && !pending().size) { recolored ? save(true) : draw(); return autoSave(); }   // seule la présence a bougé
     // Ce qui a changé ailleurs que sur ce téléphone.
     const here = local(), news = S.linked ? changed.filter(id => here.get(id) !== remote.get(id)).map(id => [id, remote.get(id) ?? null]) : [];
     if (!S.linked) {        // première connexion : on réunit les deux historiques, les réglages déjà partagés gagnent
@@ -259,7 +306,7 @@
     const added = news.filter(([id, t]) => t && id !== MEDS_ID && !before[id]).sort((a, b) => JSON.parse(b[1]).at - JSON.parse(a[1]).at)[0];
     if (added) S.latest = added[0];
     save(true);             // garde sur le téléphone, affiche, puis envoie ce qui manque
-    if (start) { beat(); claimColor(); if ($("fSave").open) listSaves(); } daily();
+    if (start) { beat(); claimColor(); if ($("fSave").open) listSaves(); } autoSave();
     if (news.length) {
       const others = people.filter(p => p.uid !== user?.uid), ev = toEvent(news, before), added = ev.act === "a noté {q}" && JSON.parse(ev.x).by, name = added || (others.length === 1 && others[0].name);
       toast(ev.x && name ? nameOf(name) + " " + describe(ev) : tn(news.length, "{n} nouveauté reçue", "{n} nouveautés reçues"));
@@ -303,7 +350,7 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, canStop, sendStop, backup, listSaves };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, canStop, sendStop, backup, listSaves, tooOld };
   if (document.visibilityState === "visible") noteOpen();
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;

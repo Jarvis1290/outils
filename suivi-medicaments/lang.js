@@ -210,8 +210,12 @@ const TH = {
   "{n} jours": "{n} วัน",
   "avant effacement": "ก่อนลบ",
   "Sauvegarde automatique : pas encore active, il faut coller les nouvelles règles dans Firebase.": "สำรองข้อมูลอัตโนมัติ: ยังไม่เปิดใช้ ต้องใส่กฎใหม่ใน Firebase",
-  "Sauvegarde automatique : une par jour, 30 gardées.": "สำรองข้อมูลอัตโนมัติวันละครั้ง เก็บไว้ 30 ครั้ง",
-  "Sauvegarde automatique : une par jour, 30 gardées. Dernière : {d}.": "สำรองข้อมูลอัตโนมัติวันละครั้ง เก็บไว้ 30 ครั้ง ล่าสุด: {d}",
+  "Sauvegarde automatique : une par heure, si quelque chose a changé. Après 3 jours, une par jour, gardée 3 mois.": "สำรองข้อมูลอัตโนมัติทุกชั่วโมงเมื่อมีการเปลี่ยนแปลง หลังจาก 3 วันจะเหลือวันละครั้ง เก็บไว้ 3 เดือน",
+  "Dernière : {d}.": "ล่าสุด: {d}",
+  "Sauvegarde pas reçue.\nVérifie internet et réessaie.": "โหลดข้อมูลสำรองไม่ได้\nตรวจสอบอินเทอร์เน็ตแล้วลองใหม่",
+  "Voir les jours d'avant": "ดูวันก่อนหน้า",
+  "{n} sauvegarde": "สำรอง {n} ครั้ง",
+  "{n} sauvegardes": "สำรอง {n} ครั้ง",
   "Remettre": "นำกลับมา",
   "Remettre la sauvegarde « {d} » ?\nCe qui manque est ajouté, aussi les lignes supprimées depuis. Rien n'est effacé.": "นำข้อมูลสำรอง “{d}” กลับมาใช่ไหม?\nจะเพิ่มรายการที่ขาดหาย รวมถึงรายการที่ลบไปแล้ว และไม่ลบอะไรเลย",
   "Cette sauvegarde est illisible.": "อ่านข้อมูลสำรองนี้ไม่ได้",
@@ -244,6 +248,7 @@ const TH = {
   "La connexion n'a pas marché. Réessaie.": "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่",
   "Déconnecter ce téléphone du partage ?\nL'historique reste sur ce téléphone, mais ne sera plus mis à jour.": "ออกจากการแชร์ในโทรศัพท์เครื่องนี้ใช่ไหม?\nประวัติยังอยู่ในเครื่อง แต่จะไม่อัปเดตอีก",
   "(toi)": "(คุณ)",
+  "En ligne": "ออนไลน์",
   "Connecté": "เชื่อมต่ออยู่",
   "Connecté, app ouverte maintenant": "เชื่อมต่ออยู่ กำลังเปิดแอป",
   "Connecté, vu {q}": "เชื่อมต่ออยู่ ใช้ล่าสุด{q}",
@@ -266,7 +271,7 @@ const GUIDE = {
     ["📈 Graphique", ["Fais tourner la roulette pour choisir la durée, de 30 minutes à tout l'historique.", "💊 et 🧯 montrent les doses données. « ×3 » veut dire trois doses rapprochées. Touche-les pour voir le nom du médicament.", "« Traits » ajoute la moyenne (barre pâle) et la tendance (points ronds). « Texte » affiche ou cache les chiffres."]],
     ["📖 Historique", ["Fais tourner la roulette pour choisir : tout, les médicaments ou les températures.", "Sur « Température », la petite roulette montre les températures déjà notées. L'interrupteur à droite garde ce qui est au-dessus ▲ ou en dessous ▼.", "Le crayon corrige une ligne, la poubelle la supprime.", "Le cœur sert à réagir, par exemple pour dire « vu ». Ça ne change rien aux doses."]],
     ["👨‍👩‍👧 Partage", ["Il est dans « Paramètres ». Touche ta fiche pour changer ton nom, ta couleur et ton émoticône.", "Ce que tu notes ou effaces change sur tous les téléphones.", "Trop petit ou trop grand ? Choisis la <b>taille de l'app</b> tout en bas. « Auto » suit le réglage du téléphone.", "Message rouge <b>« Hors ligne »</b> à l'ouverture : il disparaît après 10 secondes et laisse une petite ligne. Les doses des autres peuvent manquer. Demande avant de donner.", "L'app n'envoie pas de notification : ouvre-la et regarde « Dernier ajout », tout en haut."]],
-    ["⚙️ Fiches et sauvegarde", ["Les fiches, dans « Paramètres », contiennent les noms, les doses et les heures à respecter. Seule la personne qui gère l'app peut les modifier.", "Avec le partage, une sauvegarde se fait toute seule chaque jour. Les 30 dernières sont gardées. Seul l'administrateur peut les remettre ou effacer l'historique.", "« Sauvegarder » crée un fichier à garder. « Restaurer » le remet dans l'app.", "« Exporter en CSV » crée un tableau pour le médecin."]],
+    ["⚙️ Fiches et sauvegarde", ["Les fiches, dans « Paramètres », contiennent les noms, les doses et les heures à respecter. Seule la personne qui gère l'app peut les modifier.", "Avec le partage, une sauvegarde se fait toute seule chaque heure, si quelque chose a changé. Après 3 jours, il en reste une par jour, pendant 3 mois. Seul l'administrateur peut les remettre ou effacer l'historique.", "« Sauvegarder » crée un fichier à garder. « Restaurer » le remet dans l'app.", "« Exporter en CSV » crée un tableau pour le médecin."]],
     ["⚠️ Important", ["L'app aide à se souvenir. Elle ne remplace ni la notice, ni un médecin.", "Fais vérifier les doses et les heures des fiches par le pédiatre ou le pharmacien."]],
   ],
   th: [
@@ -275,7 +280,7 @@ const GUIDE = {
     ["📈 กราฟ", ["หมุนวงล้อเพื่อเลือกช่วงเวลา ตั้งแต่ 30 นาทีจนถึงทั้งหมด", "💊 และ 🧯 แสดงยาที่ให้ไป “×3” หมายถึงให้ยา 3 ครั้งในเวลาใกล้กัน แตะไอคอนเพื่อดูชื่อยา", "“เส้น” เพิ่มค่าเฉลี่ย (แถบสีจาง) และแนวโน้ม (จุดกลม) “ข้อความ” ใช้แสดงหรือซ่อนตัวเลข"]],
     ["📖 ประวัติ", ["หมุนวงล้อเพื่อเลือก: ทั้งหมด ยา หรืออุณหภูมิ", "ที่ “อุณหภูมิ” วงล้อเล็กแสดงค่าที่เคยบันทึกไว้ ปุ่มด้านขวาเลือกค่าที่สูงกว่า ▲ หรือต่ำกว่า ▼", "แตะดินสอเพื่อแก้ไข แตะถังขยะเพื่อลบ", "แตะหัวใจเพื่อกดรีแอ็กชัน เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]],
     ["👨‍👩‍👧 แชร์ข้อมูล", ["อยู่ใน “ตั้งค่า” แตะการ์ดของคุณเพื่อเปลี่ยนชื่อ สี และอีโมจิ", "สิ่งที่คุณบันทึกหรือลบ จะเปลี่ยนในโทรศัพท์ทุกเครื่อง", "เล็กหรือใหญ่เกินไป? เลือก<b>ขนาดของแอป</b>ด้านล่างสุด “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์", "ข้อความสีแดง <b>“ออฟไลน์”</b> ตอนเปิดแอป หายไปใน 10 วินาที เหลือบรรทัดเล็ก ๆ: อาจไม่เห็นยาที่คนอื่นให้ไปแล้ว ถามก่อนให้ยา", "แอปไม่ส่งการแจ้งเตือน: เปิดแอปแล้วดู “บันทึกล่าสุด” ด้านบน"]],
-    ["⚙️ ข้อมูลยาและการสำรองข้อมูล", ["ข้อมูลยาอยู่ใน “ตั้งค่า” มีชื่อยา ขนาดยา และระยะเวลาที่ต้องเว้น แก้ไขได้เฉพาะผู้ดูแลแอป", "เมื่อเชื่อมต่อการแชร์ แอปจะสำรองข้อมูลเองทุกวัน และเก็บไว้ 30 ครั้งล่าสุด เฉพาะผู้ดูแลเท่านั้นที่นำกลับมาหรือลบประวัติทั้งหมดได้", "“สำรองข้อมูล” จะสร้างไฟล์เก็บไว้ “กู้คืนข้อมูล” จะนำไฟล์กลับเข้าแอป", "“ส่งออกเป็น CSV” จะสร้างตารางสำหรับให้หมอดู"]],
+    ["⚙️ ข้อมูลยาและการสำรองข้อมูล", ["ข้อมูลยาอยู่ใน “ตั้งค่า” มีชื่อยา ขนาดยา และระยะเวลาที่ต้องเว้น แก้ไขได้เฉพาะผู้ดูแลแอป", "เมื่อเชื่อมต่อการแชร์ แอปจะสำรองข้อมูลเองทุกชั่วโมงเมื่อมีการเปลี่ยนแปลง หลังจาก 3 วันจะเหลือวันละครั้ง เก็บไว้ 3 เดือน เฉพาะผู้ดูแลเท่านั้นที่นำกลับมาหรือลบประวัติทั้งหมดได้", "“สำรองข้อมูล” จะสร้างไฟล์เก็บไว้ “กู้คืนข้อมูล” จะนำไฟล์กลับเข้าแอป", "“ส่งออกเป็น CSV” จะสร้างตารางสำหรับให้หมอดู"]],
     ["⚠️ สำคัญ", ["แอปนี้ช่วยเตือนความจำเท่านั้น ใช้แทนเอกสารกำกับยาหรือหมอไม่ได้", "ให้กุมารแพทย์หรือเภสัชกรตรวจสอบขนาดยาและเวลาในข้อมูลยา"]],
   ],
 };
@@ -296,6 +301,7 @@ const fixedTexts = [];
   document.querySelectorAll("[aria-label]").forEach(e => { const k = e.getAttribute("aria-label"); if (k in TH) fixedTexts.push(() => e.setAttribute("aria-label", t(k))); }); }
 function applyLang() {
   document.documentElement.lang = LANG; document.title = t("Suivi des médicaments"); fixedTexts.forEach(f => f());
-  const b = document.getElementById("langBtn"); b.textContent = LANG === "th" ? "Français" : "ไทย"; b.lang = LANG === "th" ? "fr" : "th";
+  const b = document.getElementById("langBtn"); // Drapeau de la langue qu'on obtient en touchant (dessiné : les drapeaux en emoji manquent sur certains appareils).
+  b.innerHTML = `<svg viewBox="0 0 30 20" aria-hidden="true">${LANG === "th" ? '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#000091" d="M0 0h10v20H0z"/><path fill="#E1000F" d="M20 0h10v20H20z"/>' : '<path fill="#A51931" d="M0 0h30v20H0z"/><path fill="#F4F5F8" d="M0 3.33h30v13.34H0z"/><path fill="#2D2A4A" d="M0 6.67h30v6.66H0z"/>'}</svg>`; b.lang = LANG === "th" ? "fr" : "th";
   b.setAttribute("aria-label", LANG === "th" ? "Passer en français" : "เปลี่ยนเป็นภาษาไทย");
 }
