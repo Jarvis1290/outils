@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "24.1", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "24.2", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -732,13 +732,13 @@ function drawGuide(n) {
   $("guide").scrollTop = 0;
 }
 $("guide").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { drawGuide(+b.dataset.g); $("guide").focus({ preventScroll: true }); } });
-$("guideBtn").onclick = () => { touched.guide = Date.now(); $("guide").showModal(); drawGuide(-1); };
+$("guideBtn").onclick = () => { closePop(); touched.guide = Date.now(); $("guide").showModal(); drawGuide(-1); };
 // Toutes les fenêtres se ferment en touchant à côté, ou avec la croix en haut à droite. Pour une question, cela veut dire « non ».
 async function shutBox(d) {
   if (d.dirty && !await say(t("Fermer sans enregistrer ?\nTes changements seront perdus."), { yes: t("Fermer") })) return;
   d.returnValue = ""; d.close("");
 }
-for (const d of document.querySelectorAll("dialog")) {
+for (const d of document.querySelectorAll("dialog:not(.pop)")) {
   const beside = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }, x = document.createElement("button"); let out = false;
   d.addEventListener("pointerdown", e => { out = beside(e); }); d.addEventListener("click", e => { if (out && beside(e)) shutBox(d); out = false; });
   x.type = "button"; x.className = "x"; x.innerHTML = svgIcon('<path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/>', 20); x.setAttribute("aria-label", t("Fermer")); x.onclick = () => shutBox(d); d.prepend(x);
@@ -754,14 +754,33 @@ function drawVersions() {
     return `<div class="vers num"><div class="top">${v ? `<b>${v}</b> · ` : ""}<span class="sub">${d.toLocaleDateString(locale(), { day: "numeric", month: "short" })} · ${clock(d)}</span></div><ul>${(LANG === "th" ? th : fr).map(l => `<li>${l}</li>`).join("")}</ul></div>`; }).join("");
   $("versAll").hidden = allVers || VERSIONS.length <= 5;
 }
-$("versBtn").onclick = () => { allVers = false; drawVersions(); touched.vers = Date.now(); $("vers").showModal(); $("vers").scrollTop = 0; };
-$("setBtn").onclick = () => { const f = $("fSet"); f.open = !f.open; if (f.open) f.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+// Bulles du bas : une seule à la fois, la pointe sur le bouton touché. Toucher à côté ferme la bulle, sans rien faire d'autre (pas de dose notée par erreur).
+const POPS = { fSet: "setBtn", vers: "versBtn" }, PANES = ["fMeds", "shareCard", "fSave", "fFont", "sizes"];
+function popUp() { return Object.keys(POPS).find(id => $(id).open); }
+function placePop(id) {
+  const box = $(id), b = $(POPS[id]).getBoundingClientRect(), d = box.parentElement.getBoundingClientRect(), k = d.width / box.parentElement.offsetWidth || 1;   // k : agrandissement de la page
+  box.style.setProperty("--ax", (b.left + b.width / 2 - d.left) / k + "px"); box.style.setProperty("--mh", (Math.max(300, Math.min(b.top, innerHeight - 90)) / k - (id === "fSet" ? 125 : 30)) + "px");
+}
+function closePop() { const id = popUp(); if (!id) return; $(id).open = false; $(POPS[id]).setAttribute("aria-expanded", false); }
+function showPane(p) { for (const id of PANES) { $(id).open = id === p; document.querySelector(`.dial [data-p=${id}]`).setAttribute("aria-expanded", id === p); } $("fSet").querySelector(".popIn").scrollTop = 0; }
+function openPop(id, pane) {
+  closePop(); touched[id] = Date.now(); if (id === "fSet") showPane(pane ?? ($("shareCard").hidden || S.linked ? null : "shareCard"));
+  $(id).open = true; $(POPS[id]).setAttribute("aria-expanded", true); placePop(id);
+}
+for (const [id, b] of Object.entries(POPS)) $(b).onclick = () => { if ($(id).open) return closePop(); if (id === "vers") { allVers = false; drawVersions(); } openPop(id); $(id).querySelector(".popIn").scrollTop = 0; };
+document.querySelector(".dial").onclick = e => { const b = e.target.closest("button"); if (b) showPane($(b.dataset.p).open ? null : b.dataset.p); };
+document.addEventListener("click", e => {
+  if (!e.isTrusted || !popUp() || e.composedPath().some(n => n.matches?.(".dock,dialog,#undoBar"))) return;
+  e.preventDefault(); e.stopPropagation(); closePop();
+}, true);
+addEventListener("keydown", e => { const id = popUp(); if (e.key === "Escape" && id && !document.querySelector("dialog:modal")) { closePop(); $(POPS[id]).focus(); } });
+addEventListener("resize", () => { const id = popUp(); if (id) placePop(id); });
 $("versAll").onclick = () => { allVers = true; drawVersions(); };
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
 const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];
 let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
-const AUTO = ["fSet", "fMeds", "shareCard", "fSave"];   // sections du bas : fermées à l'ouverture, et refermées après 5 minutes sans y toucher
-const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
+const AUTO = ["fSet", ...PANES];   // bulle des paramètres : fermées à l'ouverture, et refermées après 5 minutes sans y toucher
+const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open && !AUTO.includes(f.id)) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
   if (AUTO.includes(f.id)) { if (f.id !== "shareCard" || S.linked) f.open = false; } else if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
   f.addEventListener("toggle", () => { touched[f.id] = Date.now(); foldState[f.id] = f.open; keep(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fSave" && f.open) window.Sync?.listSaves(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
@@ -769,12 +788,13 @@ folds.forEach(f => {
 for (const e of ["pointerdown", "keydown", "input"]) addEventListener(e, ev => { for (let n = ev.target; n?.closest; n = n.parentElement) { const id = n.dataset?.m ?? n.id; if (id in touched) touched[id] = Date.now(); } }, true);
 // Rien ne se ferme pendant qu'un message est ouvert ou qu'on écrit. La page ne bouge pas sous les yeux.
 function closeIdle() {
-  for (const id of ["guide", "vers"]) if ($(id).open && Date.now() - (touched[id] ?? 0) > IDLE) $(id).close();
-  if (document.querySelector("dialog[open]")) return;
+  if ($("guide").open && Date.now() - (touched.guide ?? 0) > IDLE) $("guide").close();
+  const up = popUp(); if (up === "vers" && Date.now() - (touched.vers ?? 0) > IDLE) closePop();
+  if (document.querySelector("dialog:modal")) return;
   const now = Date.now(), old = id => now - (touched[id] ?? 0) > IDLE, writing = el => el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
   const shut = folds.filter(f => AUTO.includes(f.id) && f.open && old(f.id) && !writing(f) && (f.id !== "shareCard" || S.linked)), meds = [openMeds, peek].flatMap(s => [...s].filter(old).map(id => [s, id])); if (!shut.length && !meds.length) return;
   const mark = [...document.querySelectorAll("main > *")].find(e => { const r = e.getBoundingClientRect(); return r.height && r.top >= 0; }), y = mark?.getBoundingClientRect().top;
-  shut.forEach(f => { f.open = false; }); meds.forEach(([s, id]) => s.delete(id)); if (meds.length) render();
+  if (shut.some(f => f.id === "fSet")) closePop(); shut.forEach(f => { f.open = false; }); meds.forEach(([s, id]) => s.delete(id)); if (meds.length) render();
   if (mark && scrollY > 0) requestAnimationFrame(() => { const d = mark.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy(0, d); });
 }
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
@@ -782,9 +802,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 // Un ordinateur ignore ce réglage (il a déjà son zoom) : le choix n'y est pas montré.
 $("sizes").hidden = matchMedia("(pointer:fine)").matches;
 function drawSizes() { for (const b of $("sizeTabs").children) { const on = +b.dataset.z === zoom(); b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on); } }
-$("sizeTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; keep(ZOOM, b.dataset.z); fitText(); drawSizes(); setTimeout(() => $("sizes").scrollIntoView({ block: "center" }), 150); };
+$("sizeTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; keep(ZOOM, b.dataset.z); fitText(); drawSizes(); setTimeout(() => { $("setBtn").scrollIntoView({ block: "end" }); if (popUp()) placePop("fSet"); }, 150); };
 drawSizes();
-$("foldAll").onclick = () => { const open = !folds.some(f => f.open); folds.forEach(f => { f.open = open; }); };
+$("foldAll").onclick = () => { closePop(); const list = folds.filter(f => !AUTO.includes(f.id)), open = !list.some(f => f.open); list.forEach(f => { f.open = open; }); };
 $("lineBtn").onclick = () => { S.lines = !S.lines; save(); };
 $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };

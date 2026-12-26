@@ -5,8 +5,8 @@ const GUIDE = {
   fr: [
     ["book", "Découvrir l'app", "À quoi elle sert, ce qu'on voit à l'écran", [
       ["À quoi sert l'app ?", "Elle retient à ta place les médicaments donnés et les températures. Elle calcule aussi l'heure de la prochaine dose.", "Tu as seulement deux choses à faire : noter chaque dose donnée, et noter chaque température mesurée."],
-      ["Ce qu'on voit, de haut en bas", { mots: ["Tout en haut | La dernière dose et la dernière température notées.", "Les médicaments | Une case de couleur par groupe, avec l'heure de la prochaine dose.", "Température | Les cases de couleur pour noter une température.", "Graphique | La courbe de la température.", "Historique | La liste de tout ce qui a été noté.", "Les petits liens, tout en bas | « Paramètres » : le partage, les fiches, la sauvegarde, la police et la taille. « Mode d'emploi » : cette fenêtre."] }],
-      ["Ouvrir et fermer", { mots: ["Une partie de la page | Touche son titre pour l'ouvrir. Touche-le encore pour la fermer.", "Une fenêtre comme celle-ci | Touche à côté de la fenêtre, ou la croix en haut à droite.", "Tout seul | Les médicaments et les parties du bas se ferment après 5 minutes sans y toucher. Rien n'est perdu."] }],
+      ["Ce qu'on voit, de haut en bas", { mots: ["Tout en haut | La dernière dose et la dernière température notées.", "Les médicaments | Une case de couleur par groupe, avec l'heure de la prochaine dose.", "Température | Les cases de couleur pour noter une température.", "Graphique | La courbe de la température.", "Historique | La liste de tout ce qui a été noté.", "La barre, tout en bas | « Paramètres » : le partage, les fiches, la sauvegarde, la police et la taille. « Mode d'emploi » : cette fenêtre."] }],
+      ["Ouvrir et fermer", { mots: ["Une partie de la page | Touche son titre pour l'ouvrir. Touche-le encore pour la fermer.", "Une fenêtre comme celle-ci | Touche à côté de la fenêtre, ou la croix en haut à droite.", "Tout seul | Les médicaments et les paramètres se ferment après 5 minutes sans y toucher. Rien n'est perdu."] }],
       ["Mettre l'app sur l'écran d'accueil", { mots: ["iPhone | Ouvre l'app dans Safari. Touche le carré avec la flèche vers le haut, puis « Sur l'écran d'accueil ».", "Android | Ouvre l'app dans Chrome. Touche les trois points en haut, puis « Ajouter à l'écran d'accueil »."] }]]],
     ["pill", "Donner un médicament", "Regarder la couleur, donner, noter", [
       ["1. Regarde la couleur", { mots: ["{vert:Maintenant} | Vert : une dose est possible maintenant.", "{orange:16h30} | Orange : attends jusqu'à l'heure écrite. À côté, « dans 4 h » dit combien de temps il reste."] }],
@@ -47,8 +47,8 @@ const GUIDE = {
       ["« Hors ligne »", "Le téléphone n'a pas d'Internet. Tu peux continuer à noter : tout partira plus tard. Mais les doses données par les autres peuvent manquer.", "Demande-leur avant de donner un médicament."]]],
     ["gear", "Régler l'app", "Langue, police, taille", [
       ["Changer de langue", "Touche le drapeau, tout en haut à droite. L'app passe du français au thaï, ou du thaï au français."],
-      ["Changer la police des titres", "Tout en bas de la page, touche « Paramètres ». Dans cette partie, choisis Literata ou Bitter."],
-      ["Agrandir ou réduire", "Tout en bas de la page, touche « Paramètres ». À la fin de cette partie, choisis la taille de l'app. « Auto » suit le réglage de ton téléphone."],
+      ["Changer la police des titres", "Tout en bas de la page, touche « Paramètres », puis « Police ». Choisis Literata ou Bitter."],
+      ["Agrandir ou réduire", "Tout en bas de la page, touche « Paramètres », puis « Taille ». Choisis la taille de l'app. « Auto » suit le réglage de ton téléphone."],
       ["Bon à savoir", "Ces choix changent seulement ton téléphone, pas celui des autres."]]],
     ["gear", "Fiches et sauvegarde", "Surtout pour l'administrateur", [
       ["Les fiches des médicaments", "Elles contiennent les noms, les doses, l'écart entre deux doses et le maximum en 24 heures. Avec le partage, seul l'administrateur peut les changer.", "Fais toujours vérifier ces chiffres par le pédiatre ou le pharmacien."],
@@ -65,8 +65,8 @@ const GUIDE = {
   th: [
     ["book", "รู้จักแอป", "แอปใช้ทำอะไร และหน้าจอมีอะไรบ้าง", [
       ["แอปนี้ใช้ทำอะไร?", "แอปช่วยจำยาที่ให้และอุณหภูมิแทนคุณ และคำนวณเวลาให้ยาครั้งต่อไปด้วย", "คุณทำแค่สองอย่าง: บันทึกยาทุกครั้งที่ให้ และบันทึกอุณหภูมิทุกครั้งที่วัด"],
-      ["สิ่งที่เห็นบนหน้าจอ จากบนลงล่าง", { mots: ["ด้านบนสุด | ยาครั้งล่าสุดและอุณหภูมิล่าสุดที่บันทึกไว้", "ยา | แต่ละกลุ่มมีช่องสี พร้อมเวลาให้ยาครั้งต่อไป", "อุณหภูมิ | ช่องสีสำหรับบันทึกอุณหภูมิ", "กราฟ | เส้นแสดงอุณหภูมิ", "ประวัติ | รายการทั้งหมดที่บันทึกไว้", "ลิงก์เล็กด้านล่างสุด | “ตั้งค่า”: การแชร์ ข้อมูลยา การสำรองข้อมูล แบบอักษร และขนาดแอป “วิธีใช้”: หน้าต่างนี้"] }],
-      ["เปิดและปิด", { mots: ["ส่วนต่าง ๆ ของหน้า | แตะหัวข้อเพื่อเปิด แตะอีกครั้งเพื่อปิด", "หน้าต่างแบบนี้ | แตะด้านนอกหน้าต่าง หรือแตะกากบาทด้านบนขวา", "ปิดเอง | ช่องยาและส่วนด้านล่างจะปิดเองถ้าไม่แตะ 5 นาที ข้อมูลไม่หาย"] }],
+      ["สิ่งที่เห็นบนหน้าจอ จากบนลงล่าง", { mots: ["ด้านบนสุด | ยาครั้งล่าสุดและอุณหภูมิล่าสุดที่บันทึกไว้", "ยา | แต่ละกลุ่มมีช่องสี พร้อมเวลาให้ยาครั้งต่อไป", "อุณหภูมิ | ช่องสีสำหรับบันทึกอุณหภูมิ", "กราฟ | เส้นแสดงอุณหภูมิ", "ประวัติ | รายการทั้งหมดที่บันทึกไว้", "แถบด้านล่างสุด | “ตั้งค่า”: การแชร์ ข้อมูลยา การสำรองข้อมูล แบบอักษร และขนาดแอป “วิธีใช้”: หน้าต่างนี้"] }],
+      ["เปิดและปิด", { mots: ["ส่วนต่าง ๆ ของหน้า | แตะหัวข้อเพื่อเปิด แตะอีกครั้งเพื่อปิด", "หน้าต่างแบบนี้ | แตะด้านนอกหน้าต่าง หรือแตะกากบาทด้านบนขวา", "ปิดเอง | ช่องยาและตั้งค่าจะปิดเองถ้าไม่แตะ 5 นาที ข้อมูลไม่หาย"] }],
       ["วางแอปไว้บนหน้าจอหลัก", { mots: ["iPhone | เปิดแอปใน Safari แตะรูปสี่เหลี่ยมที่มีลูกศรชี้ขึ้น แล้วแตะ “เพิ่มไปยังหน้าจอโฮม”", "Android | เปิดแอปใน Chrome แตะจุดสามจุดด้านบน แล้วแตะ “เพิ่มลงในหน้าจอหลัก”"] }]]],
     ["pill", "ให้ยา", "ดูสี ให้ยา แล้วบันทึก", [
       ["1. ดูสี", { mots: ["{vert:ตอนนี้} | สีเขียว: ให้ยาได้ตอนนี้", "{orange:16:30} | สีส้ม: รอจนถึงเวลาที่เขียนไว้ ข้าง ๆ มีบอกว่าเหลืออีกนานเท่าไร เช่น “อีก 4 ชม.”"] }],
@@ -107,8 +107,8 @@ const GUIDE = {
       ["“ออฟไลน์”", "โทรศัพท์ไม่มีอินเทอร์เน็ต คุณยังบันทึกได้ ข้อมูลจะส่งทีหลัง แต่อาจไม่เห็นยาที่คนอื่นให้ไปแล้ว", "ถามคนอื่นก่อนให้ยา"]]],
     ["gear", "ตั้งค่าแอป", "ภาษา แบบอักษร ขนาด", [
       ["เปลี่ยนภาษา", "แตะธงด้านบนขวา แอปจะเปลี่ยนระหว่างภาษาไทยกับภาษาฝรั่งเศส"],
-      ["เปลี่ยนแบบอักษรของหัวข้อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” ในส่วนนี้ เลือก Literata หรือ Bitter"],
-      ["ขยายหรือย่อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” ท้ายส่วนนี้ เลือกขนาดของแอป “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์"],
+      ["เปลี่ยนแบบอักษรของหัวข้อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วแตะ “แบบอักษร” เลือก Literata หรือ Bitter"],
+      ["ขยายหรือย่อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วแตะ “ขนาด” เลือกขนาดของแอป “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์"],
       ["ควรรู้", "ตัวเลือกเหล่านี้มีผลกับโทรศัพท์ของคุณเท่านั้น ไม่มีผลกับเครื่องของคนอื่น"]]],
     ["gear", "ข้อมูลยาและการสำรองข้อมูล", "ส่วนใหญ่สำหรับผู้ดูแล", [
       ["ข้อมูลยา", "มีชื่อยา ขนาดยา ระยะห่างระหว่างครั้ง และจำนวนสูงสุดใน 24 ชั่วโมง เมื่อแชร์ข้อมูล เฉพาะผู้ดูแลเท่านั้นที่แก้ไขได้", "ให้กุมารแพทย์หรือเภสัชกรตรวจสอบตัวเลขเหล่านี้เสมอ"],

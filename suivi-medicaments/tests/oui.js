@@ -18,6 +18,7 @@ module.exports = { chromium: { launch: async o => {
         if (sessionStorage.__shut || typeof openMeds === 'undefined') return;
         for (const id of [...S.meds.map(m => m.id), ...AUTO]) Object.defineProperty(touched, id, { get: () => 9e15, set() {}, enumerable: true });
         S.meds.forEach(m => openMeds.add(m.id)); openItems.has = () => true; for (const id of ['fSet', 'fMeds', 'shareCard', 'fSave']) $(id).open = true; render();
+        window.popUp = () => null; const st = document.createElement('style'); st.textContent = '.dock > #fSet{position:static!important;} .popIn{max-height:none!important;}'; document.head.append(st);   // bulle posée dans la page, pour ne rien couvrir
       } catch {} });
     });
     c.on('console', m => { if (m.text().startsWith('SAY|')) m.page().emit('dialog', { message: () => m.text().slice(4), accept() {}, dismiss() {} }); });
