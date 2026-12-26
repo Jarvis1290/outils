@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "24", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "24.1", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -505,8 +505,8 @@ $("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key ===
 function curveSvg(pts, takes, from, to, tr) {
   const long = to - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id));
   const vs = pts.map(p => p.v), lo = Math.min(36.8, ...vs.map(v => v - 0.2)), hi = Math.max(40.2, ...vs.map(v => v + 0.2));
-  const W = Math.max($("curve").clientWidth, 260), T = 12 + lanes.length * 22, H = 160 + T, L = 34, R = 34, B = 34, A = H - 20;   // A : bas du dessin, au-dessus des heures
-  const x = t => L + (t - from) / Math.max(to - from, 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const W = Math.max($("curve").clientWidth, 260), T = 12, H = 172 + lanes.length * 22, L = 34, R = 34, A = H - 20 - lanes.length * 22;   // A : bas de la courbe ; dessous, les prises, puis les heures
+  const x = t => L + (t - from) / Math.max(to - from, 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (A - 14 - T);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${t("Courbe de température et prises de médicaments")}">`;
   for (let g = Math.ceil(lo); g <= Math.floor(hi); g++) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity=".15"/><text x="4" y="${y(g) + 4}" font-size="11" fill="currentColor" opacity=".6">${g}°</text>`;
   // Heures, ou dates à chaque minuit si la période est longue, jamais plus que la place disponible.
@@ -515,20 +515,20 @@ function curveSvg(pts, takes, from, to, tr) {
     const nights = []; const d = new Date(from); d.setHours(24, 0, 0, 0); while (d.getTime() <= to) { nights.push(d.getTime()); d.setDate(d.getDate() + 1); }
     const step = Math.ceil(nights.length / Math.max(1, Math.floor((W - L - R) / 42))); nights.filter((_, i) => i % step === 0).forEach(at => { const d = new Date(at); s += `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${A}" stroke="currentColor" stroke-opacity=".1"/>`; tick(at, two(d.getDate()) + "." + two(d.getMonth() + 1)); });
   } else for (let i = 0; i <= 4; i++) { const at = from + (to - from) * i / 4; tick(at, clock(at)); }
-  // Prises : une ligne par groupe. Trop serrées, elles se regroupent en une icône avec leur nombre.
+  // Prises, sous la courbe : une ligne par groupe. Trop serrées, elles se regroupent en une icône avec leur nombre.
   lanes.forEach((m, row) => {
-    const cy = 12 + row * 22, bins = [];
+    const cy = A + 13 + row * 22, bins = [];
     for (const k of takes.filter(k => k.med === m.id)) {
       const X = x(k.at), b = bins[bins.length - 1];
       const joined = b && X - b.x < 44; if (joined) b.list.push(k); else bins.push({ x: X, list: [k] });
       if (joined && long) continue;   // un seul trait par icône sur une longue période
-      s += `<line x1="${X}" x2="${X}" y1="${T - 2}" y2="${A}" style="stroke:${m.color}" stroke-width="${long ? 1 : 1.5}" opacity="${long ? .3 : .55}"/>`;
+      s += `<line x1="${X}" x2="${X}" y1="${T}" y2="${A}" style="stroke:${m.color}" stroke-width="${long ? 1 : 1.5}" opacity="${long ? .3 : .55}"/>`;
     }
     let end = 2;
     bins.forEach((b, i) => {
       const n = b.list.length, next = bins[i + 1]?.x ?? 1e9, lab = n > 1 ? "×" + n : long ? "" : clock(b.list[0].at), w = n > 1 ? 9 + 7 * String(n).length : 36;
       const right = b.x + 9 + w <= W && b.x + 9 + w < next - 10, left = !right && b.x - 9 - w > end;
-      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : 0}" width="44" height="${row === lanes.length - 1 ? T + 18 - (row ? cy - 11 : 0) : cy + 11}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><svg x="${b.x - 8.5}" y="${cy - 8.5}" width="17" height="17" viewBox="0 0 256 256" fill="currentColor" style="color:${m.color}">${DUO[PIC[m.id] ?? "pill"]}</svg>`;
+      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : A - 20}" width="44" height="${(row === lanes.length - 1 ? H : cy + 11) - (row ? cy - 11 : A - 20)}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><svg x="${b.x - 8.5}" y="${cy - 8.5}" width="17" height="17" viewBox="0 0 256 256" fill="currentColor" style="color:${m.color}">${DUO[PIC[m.id] ?? "pill"]}</svg>`;
       if (lab && (right || left)) s += `<text x="${right ? b.x + 10 : b.x - 10}" y="${cy + 4}" font-size="10" font-weight="700" text-anchor="${right ? "start" : "end"}" style="fill:${m.color}">${lab}</text>`;
       s += `</g>`; end = b.x + 9 + (right && lab ? w : 0);
     });
@@ -663,11 +663,11 @@ function makeDrum(el, o) {
       const i = n + k - half, a = (i - pos) * angle, far = Math.abs(a) > 90; b.style.display = far ? "none" : ""; if (far) return;
       b.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`; b.classList.toggle("cur", i === n);
       if (b.i !== i || b.lang !== LANG) {
-        b.i = i; b.lang = LANG; const s = label(i), c = s && o.color?.(norm(i)); b.innerHTML = `<span>${s}</span>`; b.w = wide(s); b.small = Math.min(12.5, (o.step - 10) / b.w); b.style.fontSize = b.small.toFixed(1) + "px";
+        b.i = i; b.lang = LANG; const s = label(i), c = s && o.color?.(norm(i)); b.innerHTML = `<span>${s}</span>`; b.w = wide(s); b.small = Math.min(12.5, (o.step - (o.color ? 22 : 10)) / b.w); b.style.fontSize = b.small.toFixed(1) + "px";
         b.style.background = c ? `linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
       }
     });
-    const c = ring.children[half], off = pos - n, near = Math.max(0, 1 - Math.abs(off) * 2), z = near * near * (3 - 2 * near), big = Math.min(38, (o.side ? W - 2 * room(n) : o.step * 1.3) / c.w), size = c.small + (big - c.small) * z;
+    const c = ring.children[half], off = pos - n, near = Math.max(0, 1 - Math.abs(off) * 2), z = near * near * (3 - 2 * near), big = Math.min(38, (o.side ? W - 2 * room(n) : o.step * (o.color && !norm(n) ? 1 : 1.3)) / c.w), size = c.small + (big - c.small) * z;
     if (lens.i !== n || lens.lang !== LANG || lens.html !== c.innerHTML) { lens.i = n; lens.lang = LANG; lens.innerHTML = lens.html = c.innerHTML; lens.style.color = c.style.color; }
     lens.style.fontSize = size.toFixed(1) + "px"; lens.style.transform = `translateX(${(-off * o.step).toFixed(1)}px)`;
     [...ring.children].forEach((b, k) => { if (k !== half && b.firstChild) b.firstChild.style.transform = `translateX(${(Math.sign(k - half) * Math.max(0, c.w * size / 2 + 9 + b.w * b.small / 2 - o.step)).toFixed(1)}px)`; });
@@ -707,10 +707,10 @@ const period = makeDrum($("drum"), { last: 31, step: 58, start: 24, text: period
 // Filtre de l'historique : tourne à l'infini.
 const FILTERS = [["all", () => t("Tout")], ["meds", () => t("Médicaments")], ...S.meds.map(m => [m.id, () => emo(m) + " " + esc(t(S.meds.find(o => o.id === m.id)?.name ?? m.name))]), ["t", () => duo("thermo") + " " + t("Température")]];
 const fWheel = makeDrum($("fDrum"), { last: FILTERS.length - 1, step: 176, loop: true, text: i => FILTERS[i][1](), side: i => ({ all: () => t("Tout"), meds: () => S.meds.map(m => emo(m, 20)).join(""), t: () => duo("thermo", 20) }[FILTERS[i][0]] ?? (() => emo(medOf({ med: FILTERS[i][0] }), 20)))(), pick: i => { filter = FILTERS[i][0]; render(); } });
-// Filtre fin des températures : « Toutes », puis seulement celles notées dans l'historique, jusqu'à 40,9.
+// Filtre fin des températures, qui tourne à l'infini : « Tout » (du rouge au vert, pour relier les deux bouts), puis seulement celles notées dans l'historique, jusqu'à 40,9.
 let tVals = [];
-const tWheel = makeDrum($("tDrum"), { last: 0, step: 52, text: i => i ? fmt(tVals[i - 1]) : t("Toutes"),
-  color: i => { if (!i) return null; const v = tVals[i - 1], a = tVals[i - 2] ?? v, b = tVals[i] ?? v; return [heat((a + v) / 2), heat((v + b) / 2), inkOn(heat(v))]; },
+const tWheel = makeDrum($("tDrum"), { last: 0, step: 52, loop: true, text: i => i ? fmt(tVals[i - 1]) : t("Tout"),
+  color: i => { if (!i) return tVals.length ? [tVals.map(heat).reverse().join(), heat(tVals[0]), "#0E0E0D"] : null; const v = tVals[i - 1], a = tVals[i - 2] ?? v, b = tVals[i] ?? v; return [heat((a + v) / 2), heat((v + b) / 2), inkOn(heat(v))]; },
   pick: i => { tCut = i ? tVals[i - 1] : null; cutClosed.clear(); render(); } });
 function syncTemps() {
   if (tWheel.busy) return;   // on ne change pas les crans sous le doigt
@@ -754,25 +754,27 @@ function drawVersions() {
     return `<div class="vers num"><div class="top">${v ? `<b>${v}</b> · ` : ""}<span class="sub">${d.toLocaleDateString(locale(), { day: "numeric", month: "short" })} · ${clock(d)}</span></div><ul>${(LANG === "th" ? th : fr).map(l => `<li>${l}</li>`).join("")}</ul></div>`; }).join("");
   $("versAll").hidden = allVers || VERSIONS.length <= 5;
 }
+$("versBtn").onclick = () => { allVers = false; drawVersions(); touched.vers = Date.now(); $("vers").showModal(); $("vers").scrollTop = 0; };
+$("setBtn").onclick = () => { const f = $("fSet"); f.open = !f.open; if (f.open) f.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 $("versAll").onclick = () => { allVers = true; drawVersions(); };
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
 const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];
 let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
-const AUTO = ["fSet", "fMeds", "shareCard", "fSave", "fVers"];   // sections du bas : fermées à l'ouverture, et refermées après 5 minutes sans y toucher
+const AUTO = ["fSet", "fMeds", "shareCard", "fSave"];   // sections du bas : fermées à l'ouverture, et refermées après 5 minutes sans y toucher
 const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
   if (AUTO.includes(f.id)) { if (f.id !== "shareCard" || S.linked) f.open = false; } else if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
-  f.addEventListener("toggle", () => { touched[f.id] = Date.now(); if (f.id === "fVers" && f.open) drawVersions(); foldState[f.id] = f.open; keep(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fSave" && f.open) window.Sync?.listSaves(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
+  f.addEventListener("toggle", () => { touched[f.id] = Date.now(); foldState[f.id] = f.open; keep(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fSave" && f.open) window.Sync?.listSaves(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
 });
 for (const e of ["pointerdown", "keydown", "input"]) addEventListener(e, ev => { for (let n = ev.target; n?.closest; n = n.parentElement) { const id = n.dataset?.m ?? n.id; if (id in touched) touched[id] = Date.now(); } }, true);
 // Rien ne se ferme pendant qu'un message est ouvert ou qu'on écrit. La page ne bouge pas sous les yeux.
 function closeIdle() {
-  if ($("guide").open && Date.now() - (touched.guide ?? 0) > IDLE) $("guide").close();
+  for (const id of ["guide", "vers"]) if ($(id).open && Date.now() - (touched[id] ?? 0) > IDLE) $(id).close();
   if (document.querySelector("dialog[open]")) return;
   const now = Date.now(), old = id => now - (touched[id] ?? 0) > IDLE, writing = el => el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
   const shut = folds.filter(f => AUTO.includes(f.id) && f.open && old(f.id) && !writing(f) && (f.id !== "shareCard" || S.linked)), meds = [openMeds, peek].flatMap(s => [...s].filter(old).map(id => [s, id])); if (!shut.length && !meds.length) return;
   const mark = [...document.querySelectorAll("main > *")].find(e => { const r = e.getBoundingClientRect(); return r.height && r.top >= 0; }), y = mark?.getBoundingClientRect().top;
-  shut.forEach(f => { f.open = false; if (f.id === "fVers") allVers = false; }); meds.forEach(([s, id]) => s.delete(id)); if (meds.length) render();
+  shut.forEach(f => { f.open = false; }); meds.forEach(([s, id]) => s.delete(id)); if (meds.length) render();
   if (mark && scrollY > 0) requestAnimationFrame(() => { const d = mark.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy(0, d); });
 }
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.

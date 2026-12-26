@@ -5,7 +5,7 @@ const GUIDE = {
   fr: [
     ["book", "Découvrir l'app", "À quoi elle sert, ce qu'on voit à l'écran", [
       ["À quoi sert l'app ?", "Elle retient à ta place les médicaments donnés et les températures. Elle calcule aussi l'heure de la prochaine dose.", "Tu as seulement deux choses à faire : noter chaque dose donnée, et noter chaque température mesurée."],
-      ["Ce qu'on voit, de haut en bas", { mots: ["Tout en haut | La dernière dose et la dernière température notées.", "Les médicaments | Une case de couleur par groupe, avec l'heure de la prochaine dose.", "Température | Les cases de couleur pour noter une température.", "Graphique | La courbe de la température.", "Historique | La liste de tout ce qui a été noté.", "Paramètres | Le partage, les fiches, la sauvegarde et la police."] }],
+      ["Ce qu'on voit, de haut en bas", { mots: ["Tout en haut | La dernière dose et la dernière température notées.", "Les médicaments | Une case de couleur par groupe, avec l'heure de la prochaine dose.", "Température | Les cases de couleur pour noter une température.", "Graphique | La courbe de la température.", "Historique | La liste de tout ce qui a été noté.", "Les petits liens, tout en bas | « Paramètres » : le partage, les fiches, la sauvegarde, la police et la taille. « Mode d'emploi » : cette fenêtre."] }],
       ["Ouvrir et fermer", { mots: ["Une partie de la page | Touche son titre pour l'ouvrir. Touche-le encore pour la fermer.", "Une fenêtre comme celle-ci | Touche à côté de la fenêtre, ou la croix en haut à droite.", "Tout seul | Les médicaments et les parties du bas se ferment après 5 minutes sans y toucher. Rien n'est perdu."] }],
       ["Mettre l'app sur l'écran d'accueil", { mots: ["iPhone | Ouvre l'app dans Safari. Touche le carré avec la flèche vers le haut, puis « Sur l'écran d'accueil ».", "Android | Ouvre l'app dans Chrome. Touche les trois points en haut, puis « Ajouter à l'écran d'accueil »."] }]]],
     ["pill", "Donner un médicament", "Regarder la couleur, donner, noter", [
@@ -33,7 +33,7 @@ const GUIDE = {
     ["chart", "Lire le graphique", "La courbe, les doses, les traits", [
       ["La courbe", "Chaque point rond est une température. Plus le point est haut, plus elle est haute. Vert : basse. Rouge : haute."],
       ["Choisir la durée", "Fais glisser la roulette avec le doigt, vers la gauche ou la droite. La durée choisie est au milieu, en grand : de 30 minutes à tout l'historique."],
-      ["Les doses", { mots: ["Pilule | Une dose de paracétamol.", "Extincteur | Une dose d'anti-inflammatoire.", "×3 | Trois doses proches l'une de l'autre."] }, "Touche un de ces dessins pour voir le nom du médicament. Touche ailleurs pour le fermer."],
+      ["Les doses", { mots: ["Où ? | Juste sous la courbe, à l'heure où elles ont été données.", "Pilule | Une dose de paracétamol.", "Extincteur | Une dose d'anti-inflammatoire.", "×3 | Trois doses proches l'une de l'autre."] }, "Touche un de ces dessins pour voir le nom du médicament. Touche ailleurs pour le fermer."],
       ["Les deux cases à cocher", { mots: ["Traits | Montre la moyenne (trait fin) et la tendance (points ronds). La tendance dit si la température monte ou descend.", "Texte | Montre ou cache les chiffres."] }]]],
     ["clock", "Retrouver ou corriger", "L'historique, ligne par ligne", [
       ["Trouver une ligne", { mots: ["Un autre jour | Touche la date pour ouvrir ou fermer ce jour.", "La roulette | Choisis tout, les médicaments, un seul groupe, ou les températures.", "La petite roulette | Avec « Température », choisis un chiffre. ▲ garde ce qui est au-dessus, ▼ ce qui est en dessous."] }],
@@ -41,14 +41,14 @@ const GUIDE = {
       ["Supprimer", { pas: ["Touche la ligne. Elle s'ouvre.", "Touche « Supprimer », puis confirme."] }, "Avec le partage, la ligne disparaît sur tous les téléphones."],
       ["Réagir", "Avec le partage, « Réagir » envoie un petit dessin, par exemple pour dire « vu ». Ça ne change rien aux doses."]]],
     ["people", "Partager avec la famille", "Les mêmes notes sur tous les téléphones", [
-      ["Se connecter", { pas: ["Ouvre « Paramètres », puis « Partage ».", "Touche [[Se connecter avec Google]].", "Choisis ton compte Google."] }, "Seules les adresses autorisées par l'administrateur peuvent entrer. Si ça ne marche pas, demande-lui."],
+      ["Se connecter", { pas: ["Tout en bas de la page, touche « Paramètres », puis « Partage ».", "Touche [[Se connecter avec Google]].", "Choisis ton compte Google."] }, "Seules les adresses autorisées par l'administrateur peuvent entrer. Si ça ne marche pas, demande-lui."],
       ["Ensuite, tout est automatique", "Ce que tu notes, corriges ou supprimes change aussi chez les autres. En haut de l'app, un point vert montre qui est connecté."],
-      ["Changer mon nom, ma couleur, mon émoticône", { pas: ["Ouvre « Paramètres », puis « Partage ».", "Touche ta fiche, celle avec ton nom. Les choix s'ouvrent.", "Fais ton choix."] }, "Dans l'historique, la couleur montre qui a noté la ligne."],
+      ["Changer mon nom, ma couleur, mon émoticône", { pas: ["Tout en bas de la page, touche « Paramètres », puis « Partage ».", "Touche ta fiche, celle avec ton nom. Les choix s'ouvrent.", "Fais ton choix."] }, "Dans l'historique, la couleur montre qui a noté la ligne."],
       ["« Hors ligne »", "Le téléphone n'a pas d'Internet. Tu peux continuer à noter : tout partira plus tard. Mais les doses données par les autres peuvent manquer.", "Demande-leur avant de donner un médicament."]]],
     ["gear", "Régler l'app", "Langue, police, taille", [
       ["Changer de langue", "Touche le drapeau, tout en haut à droite. L'app passe du français au thaï, ou du thaï au français."],
-      ["Changer la police des titres", "Ouvre « Paramètres ». Tout en bas de cette partie, choisis Literata ou Bitter."],
-      ["Agrandir ou réduire", "Tout en bas de la page, choisis la taille de l'app. « Auto » suit le réglage de ton téléphone."],
+      ["Changer la police des titres", "Tout en bas de la page, touche « Paramètres ». Dans cette partie, choisis Literata ou Bitter."],
+      ["Agrandir ou réduire", "Tout en bas de la page, touche « Paramètres ». À la fin de cette partie, choisis la taille de l'app. « Auto » suit le réglage de ton téléphone."],
       ["Bon à savoir", "Ces choix changent seulement ton téléphone, pas celui des autres."]]],
     ["gear", "Fiches et sauvegarde", "Surtout pour l'administrateur", [
       ["Les fiches des médicaments", "Elles contiennent les noms, les doses, l'écart entre deux doses et le maximum en 24 heures. Avec le partage, seul l'administrateur peut les changer.", "Fais toujours vérifier ces chiffres par le pédiatre ou le pharmacien."],
@@ -58,14 +58,14 @@ const GUIDE = {
       ["Je ne vois plus le bouton « Donné »", "Le médicament est fermé. Touche sa case de couleur pour l'ouvrir."],
       ["Je ne sais plus si la dose a été donnée", "Regarde tout en haut, puis dans l'historique. Si rien n'est noté, demande aux autres avant de donner."],
       ["L'app ne m'a pas prévenu", "C'est normal : elle n'envoie pas de notification et ne sonne pas. Il faut l'ouvrir pour voir l'heure."],
-      ["Je ne vois pas les notes des autres", { pas: ["Vérifie qu'Internet marche.", "Ouvre « Paramètres », puis « Partage » : tu dois être connecté.", "Ferme l'app et ouvre-la de nouveau."] }],
+      ["Je ne vois pas les notes des autres", { pas: ["Vérifie qu'Internet marche.", "Tout en bas de la page, touche « Paramètres », puis « Partage » : tu dois être connecté.", "Ferme l'app et ouvre-la de nouveau."] }],
       ["L'app refuse mon heure", "Elle est dans le futur. On peut noter au maximum 15 minutes à l'avance. Vérifie aussi la date."],
       ["J'ai un doute sur l'enfant ou sur une dose", { mots: ["145 | Tox Info Suisse, pour une dose en trop. Jour et nuit.", "144 | En cas d'urgence."] }]]],
   ],
   th: [
     ["book", "รู้จักแอป", "แอปใช้ทำอะไร และหน้าจอมีอะไรบ้าง", [
       ["แอปนี้ใช้ทำอะไร?", "แอปช่วยจำยาที่ให้และอุณหภูมิแทนคุณ และคำนวณเวลาให้ยาครั้งต่อไปด้วย", "คุณทำแค่สองอย่าง: บันทึกยาทุกครั้งที่ให้ และบันทึกอุณหภูมิทุกครั้งที่วัด"],
-      ["สิ่งที่เห็นบนหน้าจอ จากบนลงล่าง", { mots: ["ด้านบนสุด | ยาครั้งล่าสุดและอุณหภูมิล่าสุดที่บันทึกไว้", "ยา | แต่ละกลุ่มมีช่องสี พร้อมเวลาให้ยาครั้งต่อไป", "อุณหภูมิ | ช่องสีสำหรับบันทึกอุณหภูมิ", "กราฟ | เส้นแสดงอุณหภูมิ", "ประวัติ | รายการทั้งหมดที่บันทึกไว้", "ตั้งค่า | การแชร์ ข้อมูลยา การสำรองข้อมูล และแบบอักษร"] }],
+      ["สิ่งที่เห็นบนหน้าจอ จากบนลงล่าง", { mots: ["ด้านบนสุด | ยาครั้งล่าสุดและอุณหภูมิล่าสุดที่บันทึกไว้", "ยา | แต่ละกลุ่มมีช่องสี พร้อมเวลาให้ยาครั้งต่อไป", "อุณหภูมิ | ช่องสีสำหรับบันทึกอุณหภูมิ", "กราฟ | เส้นแสดงอุณหภูมิ", "ประวัติ | รายการทั้งหมดที่บันทึกไว้", "ลิงก์เล็กด้านล่างสุด | “ตั้งค่า”: การแชร์ ข้อมูลยา การสำรองข้อมูล แบบอักษร และขนาดแอป “วิธีใช้”: หน้าต่างนี้"] }],
       ["เปิดและปิด", { mots: ["ส่วนต่าง ๆ ของหน้า | แตะหัวข้อเพื่อเปิด แตะอีกครั้งเพื่อปิด", "หน้าต่างแบบนี้ | แตะด้านนอกหน้าต่าง หรือแตะกากบาทด้านบนขวา", "ปิดเอง | ช่องยาและส่วนด้านล่างจะปิดเองถ้าไม่แตะ 5 นาที ข้อมูลไม่หาย"] }],
       ["วางแอปไว้บนหน้าจอหลัก", { mots: ["iPhone | เปิดแอปใน Safari แตะรูปสี่เหลี่ยมที่มีลูกศรชี้ขึ้น แล้วแตะ “เพิ่มไปยังหน้าจอโฮม”", "Android | เปิดแอปใน Chrome แตะจุดสามจุดด้านบน แล้วแตะ “เพิ่มลงในหน้าจอหลัก”"] }]]],
     ["pill", "ให้ยา", "ดูสี ให้ยา แล้วบันทึก", [
@@ -93,7 +93,7 @@ const GUIDE = {
     ["chart", "อ่านกราฟ", "เส้นอุณหภูมิ ยา และเส้นช่วยอ่าน", [
       ["เส้นอุณหภูมิ", "จุดกลมแต่ละจุดคืออุณหภูมิหนึ่งค่า ยิ่งอยู่สูง อุณหภูมิยิ่งสูง สีเขียว: ต่ำ สีแดง: สูง"],
       ["เลือกช่วงเวลา", "ใช้นิ้วเลื่อนวงล้อไปทางซ้ายหรือขวา ช่วงเวลาที่เลือกอยู่ตรงกลาง ตัวใหญ่ ตั้งแต่ 30 นาทีจนถึงทั้งหมด"],
-      ["ยาที่ให้", { mots: ["เม็ดยา | พาราเซตามอล 1 ครั้ง", "ถังดับเพลิง | ยาต้านการอักเสบ 1 ครั้ง", "×3 | ให้ยา 3 ครั้งในเวลาใกล้กัน"] }, "แตะรูปเหล่านี้เพื่อดูชื่อยา แตะที่อื่นเพื่อปิด"],
+      ["ยาที่ให้", { mots: ["อยู่ตรงไหน? | ใต้เส้นอุณหภูมิ ตรงกับเวลาที่ให้ยา", "เม็ดยา | พาราเซตามอล 1 ครั้ง", "ถังดับเพลิง | ยาต้านการอักเสบ 1 ครั้ง", "×3 | ให้ยา 3 ครั้งในเวลาใกล้กัน"] }, "แตะรูปเหล่านี้เพื่อดูชื่อยา แตะที่อื่นเพื่อปิด"],
       ["ช่องสองช่องด้านล่าง", { mots: ["เส้น | แสดงค่าเฉลี่ย (เส้นบาง) และแนวโน้ม (จุดกลม) แนวโน้มบอกว่าอุณหภูมิกำลังขึ้นหรือลง", "ข้อความ | แสดงหรือซ่อนตัวเลข"] }]]],
     ["clock", "ค้นหาหรือแก้ไข", "ประวัติทีละรายการ", [
       ["หารายการ", { mots: ["วันอื่น | แตะวันที่เพื่อเปิดหรือปิดวันนั้น", "วงล้อ | เลือกทั้งหมด ยา ยากลุ่มเดียว หรืออุณหภูมิ", "วงล้อเล็ก | ที่ “อุณหภูมิ” เลือกตัวเลข ▲ เก็บค่าที่สูงกว่า ▼ เก็บค่าที่ต่ำกว่า"] }],
@@ -101,14 +101,14 @@ const GUIDE = {
       ["ลบ", { pas: ["แตะรายการ รายการจะเปิดออก", "แตะ “ลบ” แล้วยืนยัน"] }, "ถ้าแชร์ข้อมูลอยู่ รายการจะหายไปจากโทรศัพท์ทุกเครื่อง"],
       ["กดรีแอ็กชัน", "เมื่อแชร์ข้อมูล “กดรีแอ็กชัน” จะส่งรูปเล็ก ๆ เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]]],
     ["people", "แชร์กับครอบครัว", "ข้อมูลเดียวกันในโทรศัพท์ทุกเครื่อง", [
-      ["เข้าสู่ระบบ", { pas: ["เปิด “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”", "แตะ [[เข้าสู่ระบบด้วย Google]]", "เลือกบัญชี Google ของคุณ"] }, "เข้าได้เฉพาะอีเมลที่ผู้ดูแลอนุญาต ถ้าเข้าไม่ได้ ให้ถามผู้ดูแล"],
+      ["เข้าสู่ระบบ", { pas: ["ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”", "แตะ [[เข้าสู่ระบบด้วย Google]]", "เลือกบัญชี Google ของคุณ"] }, "เข้าได้เฉพาะอีเมลที่ผู้ดูแลอนุญาต ถ้าเข้าไม่ได้ ให้ถามผู้ดูแล"],
       ["หลังจากนั้นทุกอย่างทำงานเอง", "สิ่งที่คุณบันทึก แก้ไข หรือลบ จะเปลี่ยนในเครื่องของคนอื่นด้วย ด้านบนของแอป จุดสีเขียวแสดงว่าใครเชื่อมต่ออยู่"],
-      ["เปลี่ยนชื่อ สี และอีโมจิของฉัน", { pas: ["เปิด “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”", "แตะการ์ดที่มีชื่อของคุณ ตัวเลือกจะเปิดออก", "เลือกตามที่ชอบ"] }, "ในประวัติ สีบอกว่าใครเป็นคนบันทึก"],
+      ["เปลี่ยนชื่อ สี และอีโมจิของฉัน", { pas: ["ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”", "แตะการ์ดที่มีชื่อของคุณ ตัวเลือกจะเปิดออก", "เลือกตามที่ชอบ"] }, "ในประวัติ สีบอกว่าใครเป็นคนบันทึก"],
       ["“ออฟไลน์”", "โทรศัพท์ไม่มีอินเทอร์เน็ต คุณยังบันทึกได้ ข้อมูลจะส่งทีหลัง แต่อาจไม่เห็นยาที่คนอื่นให้ไปแล้ว", "ถามคนอื่นก่อนให้ยา"]]],
     ["gear", "ตั้งค่าแอป", "ภาษา แบบอักษร ขนาด", [
       ["เปลี่ยนภาษา", "แตะธงด้านบนขวา แอปจะเปลี่ยนระหว่างภาษาไทยกับภาษาฝรั่งเศส"],
-      ["เปลี่ยนแบบอักษรของหัวข้อ", "เปิด “ตั้งค่า” ด้านล่างสุดของส่วนนี้ เลือก Literata หรือ Bitter"],
-      ["ขยายหรือย่อ", "ด้านล่างสุดของหน้า เลือกขนาดของแอป “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์"],
+      ["เปลี่ยนแบบอักษรของหัวข้อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” ในส่วนนี้ เลือก Literata หรือ Bitter"],
+      ["ขยายหรือย่อ", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” ท้ายส่วนนี้ เลือกขนาดของแอป “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์"],
       ["ควรรู้", "ตัวเลือกเหล่านี้มีผลกับโทรศัพท์ของคุณเท่านั้น ไม่มีผลกับเครื่องของคนอื่น"]]],
     ["gear", "ข้อมูลยาและการสำรองข้อมูล", "ส่วนใหญ่สำหรับผู้ดูแล", [
       ["ข้อมูลยา", "มีชื่อยา ขนาดยา ระยะห่างระหว่างครั้ง และจำนวนสูงสุดใน 24 ชั่วโมง เมื่อแชร์ข้อมูล เฉพาะผู้ดูแลเท่านั้นที่แก้ไขได้", "ให้กุมารแพทย์หรือเภสัชกรตรวจสอบตัวเลขเหล่านี้เสมอ"],
@@ -118,7 +118,7 @@ const GUIDE = {
       ["ไม่เห็นปุ่ม “ให้ยาแล้ว”", "ช่องยาปิดอยู่ แตะช่องสีเพื่อเปิด"],
       ["จำไม่ได้ว่าให้ยาไปแล้วหรือยัง", "ดูด้านบนสุด แล้วดูในประวัติ ถ้าไม่มีบันทึกไว้ ให้ถามคนอื่นก่อนให้ยา"],
       ["แอปไม่ได้เตือนฉัน", "ไม่ใช่ความผิดปกติ: แอปไม่ส่งการแจ้งเตือนและไม่มีเสียง ต้องเปิดแอปเพื่อดูเวลา"],
-      ["ไม่เห็นข้อมูลของคนอื่น", { pas: ["ตรวจดูว่าอินเทอร์เน็ตใช้ได้", "เปิด “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”: คุณต้องเข้าสู่ระบบอยู่", "ปิดแอปแล้วเปิดใหม่"] }],
+      ["ไม่เห็นข้อมูลของคนอื่น", { pas: ["ตรวจดูว่าอินเทอร์เน็ตใช้ได้", "ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”: คุณต้องเข้าสู่ระบบอยู่", "ปิดแอปแล้วเปิดใหม่"] }],
       ["แอปไม่ยอมรับเวลาที่ใส่", "เวลานั้นยังมาไม่ถึง บันทึกล่วงหน้าได้ไม่เกิน 15 นาที ตรวจดูวันที่ด้วย"],
       ["ไม่แน่ใจเรื่องเด็กหรือยาที่ให้", { mots: ["145 | Tox Info Suisse เมื่อได้ยาเกิน ตลอด 24 ชั่วโมง", "144 | กรณีฉุกเฉิน"] }]]],
   ],
