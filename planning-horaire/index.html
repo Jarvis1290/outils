@@ -758,6 +758,83 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .wval .ok{display:flex;align-items:flex-start;gap:10px;font-weight:800;text-align:left}
 .wval .ok .ico{flex:none;width:24px;height:24px;color:#2fbf8a}
 .wval .small{font-weight:500;text-align:left}
+/* ===== v2.8 (26.12) : départ en haut, textes et boutons plus grands, noms sous les icônes ===== */
+:root{--good:#0a7d64;--bad:#c92a52;--segbg:#ebe6ff}
+:root[data-ph-theme="fonce"]{--good:#3ee6c1;--bad:#ff6b8b;--segbg:#17153a}
+@media (prefers-color-scheme:dark){:root[data-ph-theme="auto"]{--good:#3ee6c1;--bad:#ff6b8b;--segbg:#17153a}}
+.k,.lbl{font-size:13px;text-transform:none;letter-spacing:0}
+.small,.wk small,.swr small,.foot,.kv,.lnk,.chip,.hsum,.hday,.hnow,.dayok small,.notes ul,.notes p,.dep .detail,.fv span{font-size:13.5px}
+.lnk,.chip,.absrow .chip,.rord .btn{min-height:48px}
+.xbtn{width:48px;height:48px}
+.stepper button{height:48px}
+.grid .c{height:48px}.grid{font-size:13px}
+.mini button{min-height:48px;padding:7px 9px}.mini button span{font-size:13px}.mini button b{font-size:15px}
+.sw::before{content:"";position:absolute;inset:-11px -4px}
+/* choix : plus hauts, sur toute la largeur */
+.seg2{background:var(--segbg);box-shadow:inset 0 1px 3px rgba(40,30,120,.22)}
+.seg2 button{min-height:48px;font-size:14px;flex:1 1 auto;padding:6px 10px}
+.swr .seg2{flex:1 1 100%}
+.rord .it{padding:6px 6px 6px 12px}.rord .it span:not(.ico){font-size:16px;min-width:0}
+.rord .it button{width:48px;height:48px;font-size:14px;flex:none}
+.set{font-size:17px}
+/* barre : un nom sous chaque icône */
+:root[data-rail="g"] #rail,:root[data-rail="d"] #rail{width:68px}
+:root[data-rail="g"] .app{padding-left:80px}
+:root[data-rail="d"] .app{padding-right:80px}
+#rail .nl{font-size:10.5px;font-weight:600;line-height:1;letter-spacing:-.02em;white-space:nowrap;color:inherit}
+#rail button[data-t],#rail .tlb{width:62px;height:52px;border-radius:14px;flex-direction:column;gap:4px;display:flex;align-items:center;justify-content:center;opacity:1}
+#rail button[data-t] .ico,#rail .set .ico,#rail .tlb .ico{width:23px;height:23px}
+#rail .tbox{gap:6px;color:var(--rail-fg)}
+#rail #fab{width:48px;height:48px}
+#rail .wmini b{font-size:13px}
+:root[data-rail="b"] #rail .tbox .nl{display:none}
+/* carte du départ */
+.dep.hero{margin-top:0}
+.dep.hero .row{gap:10px}
+.dep.hero .big{font-size:34px;white-space:nowrap}
+.dep.hero .ring,.dep.hero .ring svg{width:52px;height:52px}
+.dep.hero .detail{text-align:left;margin-top:8px}
+.dep.hero .wsolde{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;margin:0;padding:8px 10px;border-radius:14px;min-height:60px;flex:none}
+.dep.hero .wsolde>b{font-size:20px}
+.dep.hero .wsolde small{font-size:13px;margin:0}
+.dep.hero .lnk{margin-top:10px}
+.wtop.hero{margin-top:12px}
+.wtop.hero .wstrip{grid-template-columns:repeat(5,1fr)!important;gap:5px}
+.wtop.hero .wd.sel .t{display:none}
+.wtop.hero .wd.sel{justify-content:center}
+.wd b,.wstrip .wd.today b{font-size:14px;letter-spacing:0}
+.wd small,.wd .t,.wd .e,.wd .e .cur{font-size:13px;letter-spacing:-.02em}
+.hero .frise .lab.l0 b,.hero .frise .lab.l1 b{display:none}
+.hero .frise.drag .lab b{display:block}
+.frise .lab,.frise .pz,.frise .hr{font-size:13px}
+.frise .pz::before{content:"";position:absolute;inset:-8px -4px -6px}
+.times button{min-height:56px}
+.times button span{font-size:13px;text-transform:none;letter-spacing:-.02em}
+.times button b{font-size:16px}.times button i{font-size:13px}
+/* semaine */
+.bcol .bl{font-size:14px}.bcol .bl small,.bcol .bv{font-size:13px;letter-spacing:-.02em}
+.wleg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.wleg .blk{display:inline-block;width:20px;cursor:default;vertical-align:-1px}
+.wleg div{flex:1 1 100%}
+/* rappel de sauvegarde : une ligne */
+#remind{padding:6px;gap:6px;border-radius:16px}
+#remind .go{flex:1;min-height:48px;padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;line-height:1.15}
+#remind .go small{display:block;font-size:13px;font-weight:500}
+#remind .later{min-height:48px;border-radius:12px;white-space:nowrap}
+:root[data-rail="g"] #remind{left:78px}
+:root[data-rail="d"] #remind{right:78px}
+body.remind .app{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+:root[data-rail="b"] body.remind .app{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+/* paramètres : parties à ouvrir */
+.secb{width:100%;min-height:56px;margin-top:10px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;background:var(--surf);color:var(--fg);font-size:16px;font-weight:800;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.secb .ico{transition:rotate .2s;color:var(--mut)}
+.secb[aria-expanded="true"] .ico{rotate:180deg}
+.notes details{margin-top:12px}.notes summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--accS);cursor:pointer}
+@media (max-width:350px){#remind .go{padding:4px 6px}#remind .later{padding:6px 8px}.times{gap:4px}.times button b{font-size:14px}.btn.fin{font-size:15px;padding:8px}.app{padding-right:8px}.card{padding:12px 10px}.wtop.hero .wstrip{gap:3px}.wd small,.wd .t,.wd .e,.wd .e .cur,.times button span{font-size:12px}.dep.hero .big{font-size:32px}.dep.hero .ring{display:none}.frise .hr{font-size:11px}}
+.wd.conge .t{line-height:1.5}
+.wd.sel{opacity:1}
+.btn.fin .ico{color:#fff}
+@media (max-width:385px){.dep.hero .ring{display:none}}
 </style>
 </head>
 <body>
@@ -968,7 +1045,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "2.7", APP_DATE = "16.11.2026";
+var APP_VERSION = "2.8", APP_DATE = "26.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -1042,7 +1119,7 @@ function okDate(v){ return (typeof v==="string" && /^\d{4}-\d{2}-\d{2}$/.test(v)
 function normDay(o){
   o=o||{};
   return {arrival:okTime(o.arrival), lunchStart:okTime(o.lunchStart), lunchEnd:okTime(o.lunchEnd), departure:okTime(o.departure),
-    skipM:!!(o.skipM||o.skipMorningBreak), skipA:!!(o.skipA||o.skipAfternoonBreak), absMin:+o.absMin||0, noLunch:!!o.noLunch, apero:+o.apero||0, touched:!!o.touched, auto:!!o.auto};
+    skipM:!!(o.skipM||o.skipMorningBreak), skipA:!!(o.skipA||o.skipAfternoonBreak), absMin:+o.absMin||0, noLunch:!!o.noLunch, apero:+o.apero||0, touched:!!o.touched, auto:!!o.auto, off:!!o.off};
 }
 // Données v1.x (ou fichier de sauvegarde ancien) → v2. Ne perd rien : jours validés, pot, historique.
 function migrate(d){
@@ -1075,7 +1152,7 @@ function migrate(d){
     var ca = (typeof h.closedAt==="string" && !isNaN(Date.parse(h.closedAt))) ? h.closedAt : null;
     var start = okDate(h.start) || mondayISO(new Date(new Date(ca||Date.now()).getTime()-2*864e5));
     return {start:start, week:Math.round(+h.week)||weekNum(fromIso(start)), closedAt:ca, days:days,
-      weekEcartMin:+h.weekEcartMin||0, potAppliedMin:+h.potAppliedMin||0, potBeforeMin:+h.potBeforeMin||0, potAfterMin:+h.potAfterMin||0, spreadWeeks:+h.spreadWeeks||0};
+      off:Array.isArray(h.off)?h.off.filter(function(x){ return DAYS.indexOf(x)>=0; }):[], weekEcartMin:+h.weekEcartMin||0, potAppliedMin:+h.potAppliedMin||0, potBeforeMin:+h.potBeforeMin||0, potAfterMin:+h.potAfterMin||0, spreadWeeks:+h.spreadWeeks||0};
   });
   var cw = d.currentWeek||{};
   if(d.v>=2){
@@ -1128,13 +1205,14 @@ function weekDates(start){ var m=fromIso(start); return DAYS.map(function(_,i){ 
 function todayIdx(){ var t=dayStart(new Date()), m=fromIso(S.currentWeek.start); return Math.round((t-m)/864e5); }
 function curMode(){ return S.report.allFriday ? "vendredi" : S.report.mode; }
 function potShare(){ return S.pot.spreadWeeks>0 ? S.pot.totalMin/S.pot.spreadWeeks : 0; }
+function isOff(d){ return !!(d&&d.off); } // vacances / congé : le jour ne compte pas
 function destinations(day,mode,days){
-  var i=DAYS.indexOf(day), later=DAYS.slice(i+1);
+  var i=DAYS.indexOf(day), later=DAYS.slice(i+1).filter(function(x){ return !isOff(days[x]); }); // un jour de congé ne reçoit rien
   if(!later.length) return [];
   if(mode==="suivant") return [later[0]];
   if(mode==="etale"){ var free=later.filter(function(x){ return !(days[x]&&days[x].touched); }); return free.length?free:[later[later.length-1]]; }
-  if(mode==="perso"){ var p=((S.report.perso||{})[day]||[]).filter(function(x){ return later.indexOf(x)>=0; }); return p.length?p:["vendredi"]; }
-  return ["vendredi"];
+  if(mode==="perso"){ var p=((S.report.perso||{})[day]||[]).filter(function(x){ return later.indexOf(x)>=0; }); if(p.length) return p; }
+  return [later[later.length-1]];
 }
 // Pour chaque jour : cible du jour (référence − report reçu + exception), ce qui est fait, départ prévu.
 function computeWeek(week){
@@ -1143,8 +1221,8 @@ function computeWeek(week){
   DAYS.forEach(function(x){ inc[x]=0; from[x]=[]; });
   var P = potShare();
   if(Math.abs(P)>0.5){
-    var tg = mode==="etale" ? DAYS.filter(function(x){ return !(days[x]&&days[x].touched); }) : ["vendredi"];
-    if(!tg.length) tg=["vendredi"];
+    var tg = mode==="etale" ? DAYS.filter(function(x){ return !(days[x]&&days[x].touched) && !isOff(days[x]); }) : [];
+    if(!tg.length) tg=[DAYS.filter(function(x){ return !isOff(days[x]); }).pop()||"vendredi"];
     tg.forEach(function(x){ inc[x]+=P/tg.length; from[x].push({src:"pot",min:P/tg.length}); });
   }
   var ti = todayIdx(), toPot = 0;
@@ -1153,7 +1231,9 @@ function computeWeek(week){
     var target = r - inc[day] + (adj[day]||0);
     var info = {day:day, ref:r, target:target, inc:inc[day], adj:adj[day]||0, from:from[day], d:d, today:i===ti, past:i<ti};
     var res = 0;
-    if(d.touched && d.arrival && d.departure){
+    if(isOff(d)){
+      info.off = true; info.planTarget = 0; info.arr = toMin(ref(day).arrival); info.dep = departFor(day,{},info.arr,r).dep; res = r - target;
+    } else if(d.touched && d.arrival && d.departure){
       info.done = true; info.worked = worked(day,d); info.ecart = info.worked - r; info.dep = toMin(d.departure);
       res = info.worked - target;
     } else {
@@ -1195,8 +1275,9 @@ function closeWeek(){
   var before = S.pot.totalMin, after = Math.round(before - applied + ecart);
   var days = {};
   DAYS.forEach(function(x){ var d=w.days[x]; if(d && d.touched && d.arrival && d.departure){ var c=clone(d); c.ecartMin=Math.round(worked(x,d)-ref(x).refMin); days[x]=c; } });
-  if(Object.keys(days).length || Math.abs(applied)>0.5){
-    S.history.push({start:w.start, week:weekNum(fromIso(w.start)), closedAt:new Date().toISOString(), days:days,
+  var off = DAYS.filter(function(x){ return isOff(w.days[x]); });
+  if(Object.keys(days).length || off.length || Math.abs(applied)>0.5){
+    S.history.push({start:w.start, off:off, week:weekNum(fromIso(w.start)), closedAt:new Date().toISOString(), days:days,
       weekEcartMin:Math.round(ecart), potAppliedMin:Math.round(applied), potBeforeMin:before, potAfterMin:after, spreadWeeks:S.pot.spreadWeeks});
     S.pot.totalMin = after; S.pot.manualMin = 0;
     if(S.pot.spreadWeeks>0) S.pot.spreadWeeks = Math.max(0, S.pot.spreadWeeks-1);
@@ -1243,14 +1324,14 @@ function tabOrder(all){ var o=ls("ph-order","today,week,pot").split(",").filter(
 
 function buildRail(){
   var r=$("#rail"), fab=$("#fab"); if(fab) fab.remove(); r.innerHTML="";
-  var set=el("button","set",ic("gear-six")); set.dataset.t="settings"; set.setAttribute("aria-label","Paramètres"); r.appendChild(set);
+  var set=el("button","set",ic("gear-six")+'<span class="nl">Paramètres</span>'); set.dataset.t="settings"; set.setAttribute("aria-label","Paramètres"); r.appendChild(set);
   // v2.3 : ⏱ Réglages horaires au milieu de la barre, à part des onglets (petits traits de chaque côté)
   var sp1=el("div","sp"), sp2=el("div","sp"), tb=el("div","tbox");
-  tb.appendChild(el("i","rsep")); if(fab) tb.appendChild(fab); tb.appendChild(el("i","rsep"));
+  tb.appendChild(el("i","rsep")); if(fab) tb.appendChild(fab); tb.appendChild(el("span","nl","Horaires")); tb.appendChild(el("i","rsep"));
   r.appendChild(sp1); r.appendChild(tb); r.appendChild(sp2);
   // v2.4 : bouton ↺ historique (entre ⚙ et ⏱) et mini semaine (entre ⏱ et les onglets)
   if(H.rail!=="b"){ Hist.mount(sp1); if(!tabHidden("week")){ var wm=el("button","wmini"); wm.setAttribute("aria-label","Ma semaine"); wm.onclick=function(){ go("week"); }; sp2.appendChild(wm); } }
-  tabOrder().forEach(function(t){ var b=el("button",null,ic(TABS[t].i)); b.dataset.t=t; b.setAttribute("aria-label",TABS[t].t); r.appendChild(b); });
+  tabOrder().forEach(function(t){ var b=el("button",null,ic(TABS[t].i)+'<span class="nl">'+TABS[t].t+'</span>'); b.dataset.t=t; b.setAttribute("aria-label",TABS[t].t); r.appendChild(b); });
   r.querySelectorAll("button[data-t]").forEach(function(b){ b.onclick=function(){ go(b.dataset.t); }; });
   var tabs=r.querySelectorAll("button[data-t]:not(.set)");
   if(H.rail==="b"){ tabs.forEach(function(b,i){ b.style.order=i<2?1+i:4+i; }); tb.style.order=3; }
@@ -1282,12 +1363,22 @@ function drawWeekMini(){ var wm=$("#rail .wmini"); if(!wm) return; var W=compute
   requestAnimationFrame(function(){ wm.style.visibility=wm.parentNode&&wm.parentNode.clientHeight<96?"hidden":""; }); }
 
 // ----- Aujourd'hui -----
+// v2.8 : la carte du départ passe tout en haut, avec le solde de la semaine à côté ; les heures ne sont plus répétées partout
+function heroTop(v,strip,panel,W){
+  var dc=panel.querySelector(".dep"), sc=strip.querySelector(".wsolde"), row=dc&&dc.querySelector(".row"), det=dc&&dc.querySelector(".detail");
+  if(!row||!sc||!det){ v.appendChild(strip); v.appendChild(panel); return; }
+  dc.classList.add("hero"); strip.classList.add("hero"); panel.classList.add("hero");
+  sc.innerHTML='<span class="k">Semaine</span><b class="'+cls(W.solde)+'">'+fhm(W.solde)+'</b>'+(Math.abs(W.P)>0.5?'<small>pot '+fhm(W.P)+'</small>':"");
+  det.innerHTML=det.innerHTML.split("<br>").filter(Boolean).join(" · ");
+  row.replaceChild(sc,det); row.after(det);
+  v.appendChild(dc); v.appendChild(strip); v.appendChild(panel);
+}
 function renderToday(v){
   var ti=todayIdx();
   if(ti<0||ti>4){
     var c=computeWeek();
-    v.appendChild(weekStrip(c));
-    if(selDay){ var bk2=el("button","lnk back",ic("arrow-counter-clockwise")+" Fermer "+LB[selDay].toLowerCase()); bk2.onclick=function(){ selDay=null; fsel=null; render(); }; v.appendChild(bk2); v.appendChild(dayPanel(selDay,c[selDay],{big:true})); return; }
+    var st1=weekStrip(c); if(!selDay) v.appendChild(st1);
+    if(selDay){ var bk2=el("button","lnk back",ic("arrow-counter-clockwise")+" Fermer "+LB[selDay].toLowerCase()); bk2.onclick=function(){ selDay=null; fsel=null; render(); }; heroTop(v,st1,dayPanel(selDay,c[selDay],{big:true}),c); st1.appendChild(bk2); return; }
     var card=el("div","card");
     card.innerHTML='<div class="big" style="font-size:24px">Bon week-end ! '+ic("moon-stars")+'</div><p class="small">La semaine se clôture toute seule dimanche à minuit et son solde part dans le pot.</p>'+
       '<div class="row" style="margin-top:8px"><span class="k">Solde de la semaine</span><b class="big '+cls(c.solde)+'" style="font-size:26px">'+fhm(c.solde)+'</b></div>';
@@ -1295,12 +1386,12 @@ function renderToday(v){
     v.appendChild(weekValCard(c)); return;
   }
   var W=computeWeek(), day=selDay||DAYS[ti], c=W[day];
-  v.appendChild(weekStrip(W));
+  var st2=weekStrip(W); if(dayShut) v.appendChild(st2);
   // v2.4.1 : jour refermé = la bande seule (toucher un jour le rouvre)
   if(dayShut){ var op=el("button","lnk back",ic("arrow-counter-clockwise")+" Ouvrir aujourd'hui"); op.onclick=function(){ dayShut=false; selDay=null; fsel=null; render(); }; v.appendChild(op); return; }
-  if(selDay && selDay!==DAYS[ti]){ var bk=el("button","lnk back",ic("arrow-counter-clockwise")+" Revenir à aujourd'hui"); bk.onclick=function(){ selDay=null; fsel=null; render(); }; v.appendChild(bk); }
-  if(c.done){ var dok=el("div","dayok",ic("check-circle")+'<span>Journée terminée<small>'+fh(toMin(c.d.arrival))+' → '+fh(c.dep)+' · '+fdur(c.worked)+' travaillées · '+fsign(c.ecart)+'</small></span>'); v.appendChild(dok); }
-  v.appendChild(dayPanel(day,c,{today:c.today,big:true}));
+  if(selDay && selDay!==DAYS[ti]){ var bk=el("button","lnk back",ic("arrow-counter-clockwise")+" Revenir à aujourd'hui"); bk.onclick=function(){ selDay=null; fsel=null; render(); }; st2.appendChild(bk); }
+  if(c.done){ var dok=el("div","dayok",ic("check-circle")+'<span>Journée terminée</span>'); v.appendChild(dok); }
+  heroTop(v,st2,dayPanel(day,c,{today:c.today,big:true}),W);
   var h=reportHint(W); if(h) v.appendChild(h);
   if(ti===4 && !selDay) v.appendChild(weekValCard(W));
 }
@@ -1335,7 +1426,7 @@ function renderWval(sh){
   var W=computeWeek(); sh.appendChild(sheetHead("Valider la semaine"));
   var box=el("div","card"), rows="", nd=0;
   DAYS.forEach(function(x){ var c=W[x], d=S.currentWeek.days[x]||{};
-    var st = c.done ? '<b class="'+cls(c.ecart)+'">'+fsign(c.ecart)+'</b>' : d.arrival ? '<span class="muted">départ prévu '+fh(c.dep)+' retenu</span>' : '<span class="muted">pas pointé</span>';
+    var st = c.done ? '<b class="'+cls(c.ecart)+'">'+fsign(c.ecart)+'</b>' : d.arrival ? '<span class="muted">départ prévu '+fh(c.dep)+' retenu</span>' : c.off ? '<span class="muted">congé 🌴</span>' : '<span class="muted">pas pointé</span>';
     if(c.done||d.arrival) nd++;
     rows+='<div class="rowx"><span>'+LB[x]+'</span>'+st+'</div>'; });
   rows+='<div class="rowx"><span>Solde de la semaine</span><b class="'+cls(W.solde)+'">'+fhm(W.solde)+'</b></div>';
@@ -1352,8 +1443,9 @@ function weekStrip(W){
     var x=W[day], d=x.d, t="", e="", st="";
     if(x.done){ t=fh(toMin(d.arrival))+"<br>"+fh(x.dep); e='<span class="'+cls(x.ecart)+'">'+fsign(x.ecart)+(Math.abs(x.ecart)>0.5?"":"")+'</span> ✓'; st="done"; }
     else if(d.arrival){ t=fh(toMin(d.arrival))+"<br>→ "+fh(x.dep); e='<span class="cur">en cours</span>'; }
+    else if(x.off){ t="🌴<br>congé"; e=""; st="conge"; }
     else if(x.past){ t="pas<br>pointé"; e=""; st="off"; }
-    else { t="dû "+fdur(x.planTarget)+"<br>sortie "+fh(x.dep); e=Math.abs(x.planTarget-x.ref)>0.5?'<span class="muted">'+fsign(x.planTarget-x.ref)+'</span>':'<span class="muted">–</span>'; }
+    else { t="à faire<br>"+fdur(x.planTarget); e=Math.abs(x.planTarget-x.ref)>0.5?'<span class="muted">'+fsign(x.planTarget-x.ref)+'</span>':'<span class="muted">–</span>'; }
     var b=el("button","wd "+st+(x.today?" today":""),'<b>'+SH[day].toUpperCase()+(x.today?' <i></i>':'')+'</b><small>'+dmy(dates[i]).slice(0,2)+'</small><span class="t">'+t+'</span><span class="e">'+e+'</span>');
     if(!dayShut && (selDay||(W[day].today&&day))===day) b.classList.add("sel");
     b.onclick=function(){ if(day==='vendredi'&&aperoTap()) return;
@@ -1364,7 +1456,7 @@ function weekStrip(W){
     box.appendChild(b);
   });
   var sc=el("div","wsolde",'<div><span class="k">Solde semaine</span>'+(Math.abs(W.P)>0.5?'<small>dont '+fhm(W.P)+' du pot</small>':'<small>'+modeName()+'</small>')+'</div><b class="'+cls(W.solde)+'">'+fhm(W.solde)+'</b>');
-  sc.onclick=function(){ if(!tabHidden("week")) go("week"); };
+  sc.onclick=function(){ if(!tabHidden("week")) go("week"); }; asBtn(sc);
   var ti=selDay?DAYS.indexOf(selDay):DAYS.findIndex(function(x){ return W[x].today; });
   if(dayShut) box.classList.add("shut");
   if(ti>=0 && !dayShut) box.style.gridTemplateColumns=DAYS.map(function(x,i){ return i===ti?"1.7fr":"1fr"; }).join(" ");
@@ -1389,7 +1481,7 @@ function renderApero(sh){
 function reportHint(W){
   var m={};
   DAYS.forEach(function(day){ (W[day].from||[]).forEach(function(f){ if(f.src==="pot"||Math.abs(f.min)<0.5) return; var k=f.src; (m[k]=m[k]||[]).push([day,f.min]); }); });
-  var parts=Object.keys(m).map(function(src){ var tot=W[src].ecart, to=m[src].map(function(x){ return LB[x[0]].toLowerCase()+" ("+fsign(-x[1])+")"; }).join(", ");
+  var parts=Object.keys(m).map(function(src){ var tot=W[src].ecart==null?W[src].res:W[src].ecart, to=m[src].map(function(x){ return LB[x[0]].toLowerCase()+" ("+fsign(-x[1])+")"; }).join(", ");
     return "<b>"+fsign(tot)+"</b> de "+LB[src].toLowerCase()+" → "+to; });
   if(Math.abs(W.P)>0.5) parts.push("<b>"+fhm(W.P)+"</b> du pot → "+(curMode()==="etale"?"jours restants":"vendredi"));
   if(!parts.length) return null;
@@ -1402,9 +1494,13 @@ function dayPanel(day,c,o){
   o=o||{};
   var hist=o.hist, d=hist ? o.d : (S.currentWeek.days[day]||{}), wrap=el("div");
   var a = d.arrival ? toMin(d.arrival) : (hist?null:c.arr), dep = d.departure ? toMin(d.departure) : (hist?null:c.dep);
+  if(!hist && isOff(d)){
+    var oc=el("div","card dep"); oc.innerHTML='<div class="row"><div style="flex:1"><div class="k">'+LB[day]+'</div><div class="big">Congé 🌴</div></div><div class="detail">Ce jour ne compte pas dans tes heures.</div></div>';
+    var ob=el("button","lnk",ic("arrow-counter-clockwise")+(c.past?" J'ai travaillé ce jour-là":" Finalement, je travaille")); ob.onclick=function(){ dayObj(day).off=false; commit(o); }; oc.appendChild(ob); wrap.appendChild(oc); return wrap;
+  }
   // frise
   var fc=el("div","card");
-  fc.appendChild(el("div","k","Ta journée")); fc.appendChild(el("div","small",o.big?"glisse ou touche l'arrivée, le midi (ronds = début / fin) ou le départ, puis −5 / +5 · touche une pause pour la sauter":"touche l'arrivée, le midi ou le départ pour le régler · ailleurs = agrandir · double toucher = roulette"));
+  fc.appendChild(el("div","k","Ta journée")); fc.appendChild(el("div","small",o.big?"Touche un rond pour changer l'heure, une pause pour la sauter.":"touche l'arrivée, le midi ou le départ pour le régler · ailleurs = agrandir · double toucher = roulette"));
   var zo=function(){ pushSheet({type:"zoom",day:day,hist:hist,d:hist?d:null,onEdit:o.onEdit}); };
   fc.appendChild(frise(day,d,a,dep,{today:o.today, proj:!d.arrival, projDep:!d.departure, hist:hist, onEdit:o.onEdit, refresh:o.refresh, big:o.big, onZoom:o.big?null:zo}));
   // heures (toucher = roulette)
@@ -1463,7 +1559,7 @@ function dayPanel(day,c,o){
       var ring="";
       if(o.today && d.arrival){ var a0=toMin(d.arrival), pr=Math.max(0,Math.min(1,(nowMin()-a0)/Math.max(1,c.dep-a0))), R=26, C=2*Math.PI*R;
         ring='<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="'+R+'" class="rb"/><circle cx="32" cy="32" r="'+R+'" class="rf" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pr)).toFixed(1)+'"/></svg><b>'+Math.round(pr*100)+'%</b></div>'; }
-      dc.innerHTML='<div class="row">'+ring+'<div style="flex:1"><div class="k">Tu sors à</div><div class="big">'+fh(c.dep)+'</div></div><div class="detail">'+parts.join("<br>")+(c.skipsLunch&&!d.noLunch?"<br>pas besoin de midi":"")+(d.arrival?"":"<br><i>si tu arrives à "+fh(c.arr)+"</i>")+'</div></div>';
+      dc.innerHTML='<div class="row">'+ring+'<div style="flex:1"><div class="k">'+(c.past&&!d.arrival?"Départ habituel":"Tu sors à")+'</div><div class="big">'+fh(c.dep)+'</div></div><div class="detail">'+parts.join("<br>")+(c.skipsLunch&&!d.noLunch?"<br>pas besoin de midi":"")+(d.arrival?"":"<br><i>si tu arrives à "+fh(c.arr)+"</i>")+'</div></div>';
       // v2.4.2 : valider la journée finie (toucher = départ prévu ; appui long = roulette pour choisir l'heure)
       // v2.4.3 : aussi sans pointage (jour pas pointé) : arrivée et départ prévus retenus d'un coup
       if(!o.hist){
@@ -1475,6 +1571,7 @@ function dayPanel(day,c,o){
         vb.oncontextmenu=function(e){ e.preventDefault(); };
         vb.onclick=function(){ if(vlong){ vlong=false; return; } var dd=dayObj(day), m=nowMode?Math.round(nowMin()):Math.round(c.dep); if(!dd.arrival) dd.arrival=toClock(Math.round(c.arr)); dd.departure=toClock(m); dd.touched=true; dd.auto=false; commit(o); if(navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} pushSheet({type:"fin",day:day}); };
         dc.appendChild(vb);
+        if(!d.arrival){ var cg=el("button","lnk","🌴 Vacances / congé"); cg.onclick=function(){ dayObj(day).off=true; commit(o); toast(LB[day]+" : congé, ce jour ne compte pas"); }; dc.appendChild(cg); }
         if(nowMode){ var pl=el("button","lnk",ic("check-circle")+" Valider au départ prévu ("+fh(c.dep)+")"); pl.onclick=function(){ var dd=dayObj(day); dd.departure=toClock(Math.round(c.dep)); dd.touched=true; dd.auto=false; commit(o); pushSheet({type:"fin",day:day}); }; dc.appendChild(pl); }
       }
     }
@@ -1700,28 +1797,28 @@ function renderWeek(v){
 var selBlk=null;
 function modeName(){ return MODES.filter(function(m){ return m[0]===S.report.mode; })[0][1]; }
 function barsView(c,dates){
-  var box=el("div","card wbars"), bars=el("div","bars"), H=Math.max(260,(window.innerHeight||800)-300);
+  var box=el("div","card wbars"), bars=el("div","bars"), H=Math.max(240,Math.min(330,(window.innerHeight||800)-400));
   bars.style.height=H+"px";
   var maxT=Math.max.apply(null,DAYS.map(function(x){ return c[x].done?c[x].worked:c[x].planTarget; }).concat([600]));
   DAYS.forEach(function(day){
     var x=c[day], col=el("div","bcol"+(x.done?" done":"")), bb=el("div","bb");
     col.dataset.day=day;
-    var val = x.done ? x.ecart : x.planTarget - x.ref, n=Math.min(16,Math.round(Math.abs(val)/15));
+    var val = x.done ? x.ecart : x.off ? 0 : x.planTarget - x.ref, n=Math.min(16,Math.round(Math.abs(val)/15));
     var total = x.done ? x.worked : x.planTarget;
-    bb.style.height = Math.max(26, Math.round(total/maxT*(H-80)))+"px";
+    bb.style.height = Math.max(26, Math.round(total/maxT*(H-100)))+"px";
     for(var i=0;i<n;i++){
       var b=el("div","blk "+(x.done ? (val>0?"p":"m") : (val<0?"p":"m")));
       if(!x.done){ b.dataset.day=day; b.dataset.sign=val<0?"-1":"1"; if(selBlk&&selBlk.day===day&&i===0) b.classList.add("sel"); }
       bb.appendChild(b);
     }
     col.appendChild(bb);
-    var bl=el("div","bl",SH[day]+'<small>'+dmy(dates[DAYS.indexOf(day)])+'</small>'); bl.onclick=function(){ var t=computeWeek()[day].today; dayShut=false; selDay=(t||(tab==="today"&&selDay===day))?null:day; fsel=null; go("today"); }; col.appendChild(bl);
-    col.appendChild(el("div","bv",(x.done?"fait ":"")+fdur(total)));
+    var bl=el("div","bl",SH[day]+'<small>'+dmy(dates[DAYS.indexOf(day)])+'</small>'); bl.onclick=function(){ var t=computeWeek()[day].today; dayShut=false; selDay=(t||(tab==="today"&&selDay===day))?null:day; fsel=null; go("today"); }; asBtn(bl); col.appendChild(bl);
+    col.appendChild(el("div","bv",x.off?"congé":(x.done?"✓":"")+fdur(total)));
     col.appendChild(el("div","bv "+cls(val),n?fsign(val):"·"));
     bars.appendChild(col);
   });
   box.appendChild(bars);
-  box.appendChild(el("div","small",'<span style="color:var(--good)">■</span> heures en plus (ou à faire en moins) · <span style="color:var(--bad)">■</span> à rattraper. Les jours faits (pointillés) ne bougent pas. Une exception ne vaut que pour cette semaine.'));
+  box.appendChild(el("div","small wleg",'<span><i class="blk p"></i> en avance</span><span><i class="blk m"></i> à rattraper</span><div>Un bloc = 15 minutes. Glisse-le sur un autre jour pour le déplacer, juste cette semaine.</div>'));
   // glisser un bloc
   var drag=null, ghost=null;
   bars.addEventListener("pointerdown",function(e){
@@ -1758,7 +1855,7 @@ function barsView(c,dates){
 function moveBlock(from,to,sign){
   selBlk=null;
   if(!to || from===to){ render(); return; }
-  var tc=computeWeek()[to]; if(tc.done){ toast(SH[to]+" est déjà fait"); render(); return; }
+  var tc=computeWeek()[to]; if(tc.done||tc.off){ toast(SH[to]+(tc.off?" est en congé":" est déjà fait")); render(); return; }
   var adj=S.currentWeek.adj||(S.currentWeek.adj={});
   // bloc vert (le jour fait moins) : le jour source refait 15’, la destination fait 15’ de moins ; bloc rouge : l'inverse
   adj[from]=(adj[from]||0)+(sign<0?15:-15); adj[to]=(adj[to]||0)+(sign<0?-15:15);
@@ -1788,7 +1885,7 @@ function renderPot(v){
   list.forEach(function(x){
     var h=x[0], ds=weekDates(h.start), r=el("div","wk");
     r.innerHTML='<div>Semaine '+esc(h.week)+'<small>'+dmy(ds[0])+' – '+dmy(ds[4])+'.'+ds[4].getFullYear()+' · pot '+fhm(h.potBeforeMin)+' → '+fhm(h.potAfterMin)+'</small></div><span class="v '+cls(h.weekEcartMin)+'">'+fhm(h.weekEcartMin)+' '+ic("pencil-simple")+'</span>';
-    r.onclick=function(){ pushSheet({type:"hweek",i:x[1]}); };
+    r.onclick=function(){ pushSheet({type:"hweek",i:x[1]}); }; asBtn(r);
     hc.appendChild(r);
   });
   v.appendChild(hc);
@@ -1801,7 +1898,7 @@ function renderHistWeek(sh,i){
   DAYS.forEach(function(day,k){
     var d=h.days[day], r=el("div","dr");
     if(d){ var e=worked(day,d)-ref(day).refMin; r.innerHTML='<div class="n">'+SH[day]+'<small>'+dmy(ds[k])+'</small></div><div class="t">'+fh(toMin(d.arrival))+' – '+fh(toMin(d.departure))+(d.absMin?' <small class="muted">· abs. '+fdur(d.absMin)+'</small>':'')+'</div><div class="e '+cls(e)+'">'+fsign(e)+'</div><div class="ok">'+ic("pencil-simple")+'</div>'; }
-    else r.innerHTML='<div class="n">'+SH[day]+'<small>'+dmy(ds[k])+'</small></div><div class="t proj">pas travaillé · toucher pour ajouter</div><div class="e"></div><div class="ok">+</div>';
+    else r.innerHTML='<div class="n">'+SH[day]+'<small>'+dmy(ds[k])+'</small></div><div class="t proj">'+((h.off||[]).indexOf(day)>=0?"congé 🌴":"pas travaillé")+' · toucher pour ajouter</div><div class="e"></div><div class="ok">+</div>';
     r.onclick=function(){
       if(!h.days[day]){ var rf=ref(day), a=toMin(rf.arrival); h.days[day]={arrival:rf.arrival,lunchStart:null,lunchEnd:null,departure:toClock(departFor(day,{},a,rf.refMin).dep),skipM:false,skipA:false,absMin:0,touched:true,auto:false}; recalcHistory(i); save(); render(); }
       pushSheet({type:"hday",i:i,day:day});
@@ -1923,6 +2020,15 @@ function segRow(label,opts,cur,fn){ var r=el("div","swr",'<span>'+label+'</span>
   opts.forEach(function(o){ var b=el("button",cur===o[0]?"on":null,o[1]); b.setAttribute("aria-pressed",cur===o[0]); b.onclick=function(){ fn(o[0]); }; g.appendChild(b); });
   r.appendChild(g); return r; }
 function swRow(label,on,fn,note){ var r=el("div","swr",'<span>'+label+(note?'<small>'+note+'</small>':'')+'</span>'), b=el("button","sw"+(on?" on":"")); b.setAttribute("aria-label",label); b.onclick=fn; r.appendChild(b); return r; }
+var secOpen={};
+// v2.8 : chaque partie s'ouvre au toucher
+function foldSecs(v){
+  v.querySelectorAll(":scope > .sec").forEach(function(h){
+    var n=h.nextElementSibling, k=h.textContent, b=el("button","secb",'<span>'+k+'</span>'+ic("caret-down")); if(!n) return;
+    var put=function(){ n.hidden=!secOpen[k]; b.setAttribute("aria-expanded",String(!!secOpen[k])); };
+    b.onclick=function(){ secOpen[k]=!secOpen[k]; put(); n.classList.toggle("open"); }; put(); h.replaceWith(b);
+  });
+}
 function renderSettings(v){
   v.appendChild(el("div","sec","Affichage"));
   var a=el("div","card stack");
@@ -1985,6 +2091,7 @@ function renderSettings(v){
   var qb=el("button","btn",ic("sparkle")+" Quoi de neuf · comment ça marche"); qb.style.marginTop="12px"; qb.onclick=function(){ pushSheet({type:"about"}); };
   q.appendChild(qb); v.appendChild(q);
   v.appendChild(el("div","foot","Planning Horaire v"+APP_VERSION+" · données sur ton téléphone, copie sur Drive"));
+  foldSecs(v);
 }
 function renderBets(sh){
   sh.appendChild(sheetHead(ic("sparkle")+" Le carnet des bêtises"));
@@ -1996,7 +2103,17 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v2.7 · 16.11.2026</h3><ul>'+
+  n.innerHTML='<h3>v2.8 · 26.12.2026</h3><ul>'+
+    '<li><b>Vacances / congé</b> : touche un jour, puis « Vacances / congé ». Il ne compte pas dans tes heures.</li>'+
+    '<li><b>L\'heure de départ en haut</b>, en grand, avec le solde de la semaine à côté.</li>'+
+    '<li><b>Plus facile à toucher et à lire</b> : boutons et textes plus grands, un nom sous chaque icône.</li>'+
+    '<li><b>Moins de place perdue</b> : le rappel de sauvegarde tient sur une ligne, les paramètres s\'ouvrent partie par partie.</li>'+
+    '<li><b>Thème clair</b> plus lisible, page Semaine plus simple.</li>'+
+    '</ul>'+'<h3>Comment ça marche</h3>'+
+    '<p><b>Référence</b> : '+fdur(S.settings.weekday.refMin)+' du lundi au jeudi, '+fdur(S.settings.friday.refMin)+' le vendredi. La pause de midi est déduite, les pauses de 15 min sont offertes (sautée = +15).</p>'+
+    '<p><b>Une journée</b> compte dès que tu as pointé l\'arrivée. Si tu ne notes pas ton départ, le départ prévu est retenu à minuit. Un jour sans arrivée ne compte pas (congé).</p>'+
+    '<p><b>Le pot</b> garde ce qui reste en fin de semaine ; tu peux l\'étaler sur 0 à 12 semaines.</p>'+
+    '<details><summary>Voir les anciennes versions</summary><h3>v2.7 · 16.11.2026</h3><ul>'+
     '<li><b>Fin de journée</b> : un gros bouton dans la carte du jour (toucher = je pars maintenant, appui long = choisir l\'heure), une bande verte « Journée terminée » en haut et un récap net.</li>'+
     '<li><b>Fin de semaine</b> : le vendredi (et le week-end), « Valider la semaine » calcule le solde pour ne rien toucher pendant le week-end.</li>'+
     '<li><b>Onglets cachables</b> : Paramètres → Affichage, tu peux cacher Semaine et Pot.</li>'+
@@ -2044,15 +2161,12 @@ function renderAbout(sh){
     '<li><b>Historique éditable</b> avec les dates ; une correction recalcule le pot des semaines suivantes.</li>'+
     '<li>Barre d\'icônes, thème pistache clair ou foncé, rappel de sauvegarde réglable.</li>'+
     '<li>La sauvegarde Drive garde aussi tous tes réglages (horaires, report, affichage, rappel).</li></ul>'+
-    '<h3>Comment ça marche</h3>'+
-    '<p><b>Référence</b> : '+fdur(S.settings.weekday.refMin)+' du lundi au jeudi, '+fdur(S.settings.friday.refMin)+' le vendredi. La pause de midi est déduite, les pauses de 15 min sont offertes (sautée = +15).</p>'+
-    '<p><b>Une journée</b> compte dès que tu as pointé l\'arrivée. Si tu ne notes pas ton départ, le départ prévu est retenu à minuit. Un jour sans arrivée ne compte pas (congé).</p>'+
-    '<p><b>Le pot</b> garde ce qui reste en fin de semaine ; tu peux l\'étaler sur 0 à 12 semaines.</p>'+
-    '<h3>v1.4 · 22.10.2026</h3><ul><li>Icônes Phosphor.</li></ul><h3>v1.3 · 19.10.2026</h3><ul><li>Historique des semaines, sauvegarde Drive v2.</li></ul>';
+    '<h3>v1.4 · 22.10.2026</h3><ul><li>Icônes Phosphor.</li></ul><h3>v1.3 · 19.10.2026</h3><ul><li>Historique des semaines, sauvegarde Drive v2.</li></ul></details>';
   sh.appendChild(n);
 }
 
 // ----- panneaux du bas (pile) -----
+function asBtn(e){ e.setAttribute("role","button"); e.tabIndex=0; e.onkeydown=function(k){ if(k.key==="Enter"||k.key===" "){ k.preventDefault(); e.click(); } }; }
 function sheetHead(t){ var h=el("div"); h.innerHTML='<div class="grab"></div>'; var r=el("div","sh-h"); r.appendChild(el("h2",null,t)); var x=el("button","xbtn",ic("x")); x.setAttribute("aria-label","Fermer"); x.onclick=closeSheet; r.appendChild(x); h.appendChild(r); return h; }
 function pushSheet(s){ sheets.push(s); redrawSheet(); }
 function closeSheet(){ sheets.pop(); redrawSheet(); render(); }
@@ -2100,7 +2214,7 @@ function renderRemind(){
   document.body.classList.toggle("remind",due);
   if(!due){ box.hidden=true; return; }
   var last=lastSave();
-  box.innerHTML='<div class="tx">'+ic("cloud-arrow-up","#b3c99f")+' Sauvegarde Drive<small>'+(last?"dernière le "+dmy(last):"jamais faite")+'</small></div><button class="later">Plus tard</button><button class="go">Sauvegarder</button>';
+  box.innerHTML='<button class="go">'+ic("cloud-arrow-up","#fff")+'<span>Sauvegarder<small>'+(last?"dernière : "+dmy(last):"jamais fait")+'</small></span></button><button class="later">Plus tard</button>';
   box.hidden=false;
   box.querySelector(".later").onclick=function(){ S.remind.snooze=atHour(addDays(new Date(),1),S.remind.hour).toISOString(); save(); renderRemind(); };
   box.querySelector(".go").onclick=function(){ Sauvegarde.sauvegarder().then(function(ok){ if(ok){ S.remind.snooze=null; save(); } renderRemind(); }); };
@@ -2176,11 +2290,11 @@ var Hist=(function(){
   function cur(){ var d=clone(S), h=JSON.stringify(d.history); delete d.history; return {d:JSON.stringify({d:d,p:prefsNow(true)}),h:h}; }
 
   // ----- ce qui a changé, en mots -----
-  var FD={arrival:"arrivée",lunchStart:"début du midi",lunchEnd:"fin du midi",departure:"départ",skipM:"pause du matin",skipA:"pause de l'après-midi",absMin:"absence",noLunch:"midi",apero:"apéro"};
-  function fv(f,v){ if(f==="skipM"||f==="skipA") return v?"sautée":"prise"; if(f==="noLunch") return v?"aucun":"normal";
+  var FD={arrival:"arrivée",lunchStart:"début du midi",lunchEnd:"fin du midi",departure:"départ",skipM:"pause du matin",skipA:"pause de l'après-midi",absMin:"absence",noLunch:"midi",apero:"apéro",off:"congé"};
+  function fv(f,v){ if(f==="skipM"||f==="skipA") return v?"sautée":"prise"; if(f==="noLunch") return v?"aucun":"normal"; if(f==="off") return v?"oui":"non";
     if(f==="absMin"||f==="apero") return v?fdur(v):"aucun"; return v?fh(toMin(v)):"—"; }
   function dayLines(pre,a,b,out){ a=a||{}; b=b||{}; var n=0;
-    Object.keys(FD).forEach(function(f){ var x=a[f]||null, y=b[f]||null; if(f==="skipM"||f==="skipA"||f==="noLunch"){ x=!!a[f]; y=!!b[f]; } if(f==="absMin"||f==="apero"){ x=+a[f]||0; y=+b[f]||0; }
+    Object.keys(FD).forEach(function(f){ var x=a[f]||null, y=b[f]||null; if(f==="skipM"||f==="skipA"||f==="noLunch"||f==="off"){ x=!!a[f]; y=!!b[f]; } if(f==="absMin"||f==="apero"){ x=+a[f]||0; y=+b[f]||0; }
       if(x!==y){ out.push(pre+FD[f]+" "+fv(f,x)+" → "+fv(f,y)); n++; } });
     if(!n && !!a.touched!==!!b.touched) out.push(pre+(b.touched?"journée comptée":"journée remise à vide"));
   }
@@ -2262,7 +2376,7 @@ var Hist=(function(){
   var box=null;
   function mount(sp){ box=el("button","tlb"); box.setAttribute("aria-label","Historique des changements"); box.onclick=function(){ pushSheet({type:"hist"}); }; sp.appendChild(box); draw(); }
   function draw(){ if(!box||!box.isConnected) return; var n=E.filter(function(e){ return dayLbl(e.t)==="Aujourd'hui" && e.k!=="start"; }).length;
-    box.innerHTML=ic("arrow-counter-clockwise")+'<small>'+(n?n:"")+'</small>'; }
+    box.innerHTML=ic("arrow-counter-clockwise")+'<small>'+(n?n:"")+'</small><span class="nl">Historique</span>'; }
 
   // ----- la liste : jour, heure, ce qui a changé ; un toucher déplie le détail -----
   function renderList(sh){
@@ -2322,7 +2436,7 @@ var SV_CFG={
     return n+" semaine(s) clôturée(s), pot "+(pot>=0?"+":"")+fhm(pot).slice(1)+", "+j+" jour(s) faits cette semaine";
   },
   valider:function(d){ return d && d.settings && d.currentWeek && d.pot ? null : "données de Planning Horaire incomplètes"; },
-  vide:function(d){ var cw=d.currentWeek||{}, days=cw.days||cw; return !(d.history&&d.history.length) && !DAYS.some(function(x){ return days[x]&&(days[x].touched||days[x].arrival&&cw.days); }); }
+  vide:function(d){ var cw=d.currentWeek||{}, days=cw.days||cw; return !(d.history&&d.history.length) && !DAYS.some(function(x){ return days[x]&&(days[x].touched||days[x].off||days[x].arrival&&cw.days); }); }
 };
 Sauvegarde.init(SV_CFG);
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
