@@ -2,9 +2,9 @@
 // Tout est gardé dans le téléphone dès la première ouverture : page, icônes, polices.
 // La page : réseau d'abord (nouvelle version au lancement suivant), mais si le réseau ne répond pas
 // en 4 s, la copie du téléphone s'ouvre tout de suite (mode avion, réseau faible).
-const CACHE = "planning-horaire-v2.8";
+const CACHE = "planning-horaire-v3.0";
 const PREFIX = "planning-horaire-";
-const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/fonts.css", "./fonts/Inter-latin-ext-cf3eb50f.woff2", "./fonts/Inter-latin-f11d729b.woff2"];
+const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/fonts.css", "./fonts/bitter.woff2"];
 const TIMEOUT = 4000;
 
 self.addEventListener("install", e => {
@@ -17,10 +17,10 @@ self.addEventListener("activate", e => {
 });
 
 const OFFLINE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hors ligne</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#14171c;color:#eef0f3;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+<title>Hors ligne</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#E9E6DF;color:#1B1B1A;font-family:system-ui,sans-serif;text-align:center;padding:24px">
 <div><div style="font-size:56px">✈️</div><h1 style="font-size:22px">Pas de réseau</h1>
-<p style="color:#9aa3ad;max-width:320px">Planning Horaire n'a pas encore été ouverte avec du réseau sur ce téléphone. Ouvre-la une fois connecté : ensuite elle marche partout, même en mode avion.</p>
-<button onclick="location.reload()" style="font-size:16px;padding:10px 18px;border-radius:12px;border:0;background:#f5a524;color:#14110a;font-weight:700">Réessayer</button></div></body></html>`;
+<p style="color:#5F5C56;max-width:320px">Planning Horaire n'a pas encore été ouverte avec du réseau sur ce téléphone. Ouvre-la une fois connecté : ensuite elle marche partout, même en mode avion.</p>
+<button onclick="location.reload()" style="font-size:16px;padding:10px 18px;min-height:48px;border-radius:4px;border:1.5px solid #1B1B1A;background:#8FB36B;color:#1B1B1A;font-weight:700">Réessayer</button></div></body></html>`;
 
 function fromCache(req) {
   return caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("./index.html"))
