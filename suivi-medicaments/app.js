@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "24.3", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "24.4", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -390,7 +390,7 @@ function render() {
   const shown = temps.filter(x => x.at >= from && x.at <= end), shownT = takes.filter(x => x.at >= from);
   const showAvg = !!S.lines, tr = trend(shown, shownT, from, end), some = shown.length || shownT.length;
   for (const [id, on] of [["lineBtn", showAvg], ["textBtn", !S.hideText]]) { $(id).setAttribute("aria-pressed", on); $(id).firstElementChild.innerHTML = ICON.check; }
-  $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : new Date(from).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, end, showAvg ? tr : { segs: [], fit: null }, ahead(from, end, now)) +
+  $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : graphDay(from, from) + ", ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, end, showAvg ? tr : { segs: [], fit: null }, ahead(from, end, now)) +
     `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="width:22px; background:linear-gradient(90deg,${[37, 38, 39, 40, 40.9].map(heat).join()})"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne entre prises")}</span>` : ""}${showAvg && tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>`;
   $("curveText").innerHTML = some && !S.hideText ? trendText(tr) : "";
   drawBadge(shownT);
@@ -490,7 +490,7 @@ function drawBadge(takes) {
   $("curve").querySelector(".badge")?.remove();
   const pin = [...$("curve").querySelectorAll(".pin")].find(g => g.dataset.k === pinOpen); if (!pin) { pinOpen = null; return; }
   const i = takes.findIndex(k => k.id === pinOpen), m = medOf(takes[i]), all = takes.slice(i).filter(k => k.med === m.id).slice(0, +pin.dataset.n).reverse(), svg = $("curve").querySelector("svg");
-  const at = k => (dayName(k.at) === dayName(Date.now()) ? "" : new Date(k.at).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(k.at);
+  const at = k => (dayName(k.at) === dayName(Date.now()) ? "" : graphDay(k.at, k.at) + ", ") + clock(k.at);
   const d = document.createElement("div"); d.className = "badge"; d.style.setProperty("--m", m.color); d.setAttribute("role", "status");
   d.innerHTML = `<div class="num">${all.length === 1 ? `<b>${esc(drug(all[0]))}</b><br>${all[0].dose ? esc(t(doseOf(all[0]))) + "<br>" : ""}${at(all[0])}` : all.slice(0, 4).map(k => `<b>${esc(drug(k))}</b> ${at(k)}`).join("<br>") + (all.length > 4 ? `<br>${t("et {n} de plus", { n: all.length - 4 })}` : "")}</div>`;
   $("curve").append(d);
@@ -511,6 +511,8 @@ function ahead(from, end, now) {
     return list.slice(0, 2).filter(o => (!o.ok || o.tol) && o.at > end && o.at - end <= 1.5 * (end - from)).map(o => ({ med: m.id, at: o.at, warn: !!o.ok && !minor(o) }));
   });
 }
+// Dates du graphique : le jour de la semaine et le numéro, sans le mois (« sam. 26 »). Le mois revient au-delà de 4 semaines, sinon deux jours porteraient le même nom.
+const graphDay = (at, since) => { const d = new Date(at); return Date.now() - since > 28 * DAY ? two(d.getDate()) + "." + two(d.getMonth() + 1) : d.toLocaleDateString(locale(), { weekday: "short" }) + " " + d.getDate(); };
 function curveSvg(pts, takes, from, end, tr, soon) {   // end : maintenant ; to : bout du dessin, avec les prochaines prises
   const to = Math.max(end, ...soon.map(o => o.at + (end - from) * .02)), long = end - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id) || soon.some(o => o.med === m.id));
   const vs = pts.map(p => p.v), lo = Math.min(36.8, ...vs.map(v => v - 0.2)), hi = Math.max(40.2, ...vs.map(v => v + 0.2));
@@ -522,7 +524,7 @@ function curveSvg(pts, takes, from, end, tr, soon) {   // end : maintenant ; to 
   const tick = (at, lab) => { s += `<text x="${Math.min(Math.max(x(at), L + 14), W - 18)}" y="${H - 4}" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">${lab}</text>`; };
   if (end - from > 36 * HOUR) {
     const nights = []; const d = new Date(from); d.setHours(24, 0, 0, 0); while (d.getTime() <= to) { nights.push(d.getTime()); d.setDate(d.getDate() + 1); }
-    const step = Math.ceil(nights.length / Math.max(1, Math.floor((W - L - R) / 42))); nights.filter((_, i) => i % step === 0).forEach(at => { const d = new Date(at); s += `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${A}" stroke="currentColor" stroke-opacity=".1"/>`; tick(at, two(d.getDate()) + "." + two(d.getMonth() + 1)); });
+    const step = Math.ceil(nights.length / Math.max(1, Math.floor((W - L - R) / 48))); nights.filter((_, i) => i % step === 0).forEach(at => { const d = new Date(at); s += `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${A}" stroke="currentColor" stroke-opacity=".1"/>`; tick(at, graphDay(at, from)); });
   } else for (let i = 0; i <= 4; i++) { const at = from + (to - from) * i / 4; tick(at, clock(at)); }
   if (to > end) {
     const X = x(end), w = W - R - X; s += `<rect class="ahead" x="${X}" y="${T}" width="${w}" height="${A - T}" fill="currentColor" opacity=".06"/>`;
