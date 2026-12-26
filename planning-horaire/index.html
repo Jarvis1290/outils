@@ -741,6 +741,9 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .frise.dial{height:auto;width:calc(100% - 6px);aspect-ratio:1;margin:0 auto;touch-action:pan-y}
 .dial svg{display:block}.dial>svg{width:100%;height:100%;overflow:visible}.dial text{font:800 23px var(--t);fill:var(--fg)}
 .dial .sec{transform-origin:150px 150px;margin:0}
+/* l'heure du point tenu, au milieu sous le 12 */
+.dlab{position:absolute;box-shadow:0 0 0 2px var(--face);left:50%;top:38.8%;transform:translate(-50%,-50%);z-index:2;min-width:33%;padding:4px 9px 6px;border-radius:8px;background:var(--fg);color:var(--surf);text-align:center;white-space:nowrap;pointer-events:none;line-height:1.1}
+.dlab span{display:block;font-size:14px;font-weight:600}.dlab b{display:block;font:800 30px/1.05 var(--t)}
 /* agenda */
 .agw{margin-top:12px}
 .agt{margin:0;background:var(--acc);color:var(--on-acc);display:grid;grid-template-columns:1fr auto;padding:9px 13px 10px;font-size:14px;font-weight:600}
@@ -778,7 +781,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .fx-p{position:fixed;z-index:300;pointer-events:none;width:8px;height:8px;border-radius:2px}
 .fx-bub{position:fixed;z-index:300;pointer-events:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--acc)}
 @media (max-width:365px){:root:not([data-rail="b"]) .bars{gap:2px}:root:not([data-rail="b"]) .bcol .bv,:root:not([data-rail="b"]) .bcol .bl small{font-size:12.5px}.seg2 button{padding:6px 4px}}
-@media (max-width:345px){header.top h1{font-size:23px}.wd small{display:block;margin:0}.btn.fin{font-size:16px}.btn.sec{font-size:14px}.app{padding-left:14px;padding-right:14px}#rail .nl{font-size:11.5px}}
+@media (max-width:345px){.dlab{padding:3px 7px 4px}.dlab span{font-size:13px}.dlab b{font-size:25px}header.top h1{font-size:23px}.wd small{display:block;margin:0}.btn.fin{font-size:16px}.btn.sec{font-size:14px}.app{padding-left:14px;padding-right:14px}#rail .nl{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.fx-jelly,.sw.fx-on::after,.sw.fx-off::after{animation:none}}
 </style>
 </head>
@@ -990,7 +993,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "3.0", APP_DATE = "26.12.2026";
+var APP_VERSION = "3.1", APP_DATE = "26.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -1403,8 +1406,10 @@ function handle(x,k,pos,px,py,ag,w){
   if(!ag&&py<45){ if(px>=185) X=34; else { X=(px<=150?-1:1)*(26+h); Y=0; } }
   var cx=ag?px*w:px/300*w; X=Math.max(h+2-cx,Math.min(w-h-2-cx,X));
   var ko=k==="a"?"knob ka":k==="d"?"knob kd":k==="s"?"lunch":p?"pz":"";
-  return '<div class="h '+ko+(no?" off":"")+(on?" on":"")+(g?" go":"")+'" data-h="'+k+'" style="'+pos+'" role="'+(p?"button":"slider")+'" tabindex="0" aria-label="'+PN3[k][0]+(no?" sautée":"")+(p?" "+t+'"':'" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="'+ptVal(x,k)+'" aria-valuetext="'+t+'"')+'><span class="pt '+(p?"p":k)+(no?" no":"")+'">'+ic(PN3[k][1])+'</span>'+(on?'<em style="--dx:'+X+'px;--dy:'+Y+'px">'+(g?t:no?"Sautée +15":PN3[k][0]+" "+t)+'</em>':"")+'</div>';
+  return '<div class="h '+ko+(no?" off":"")+(on?" on":"")+(g?" go":"")+'" data-h="'+k+'" style="'+pos+'" role="'+(p?"button":"slider")+'" tabindex="0" aria-label="'+PN3[k][0]+(no?" sautée":"")+(p?" "+t+'"':'" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="'+ptVal(x,k)+'" aria-valuetext="'+t+'"')+'><span class="pt '+(p?"p":k)+(no?" no":"")+'">'+ic(PN3[k][1])+'</span>'+(on&&ag?'<em style="--dx:'+X+'px;--dy:'+Y+'px">'+(g?t:no?"Sautée +15":PN3[k][0]+" "+t)+'</em>':"")+'</div>';
 }
+// cadran : l'heure du point tenu s'affiche au milieu, sous le 12, le temps de l'appui
+function dialLabel(x,k){ return '<div class="dlab" aria-hidden="true"><span>'+PN3[k][0]+(k[0]==="p"&&x.d[skipK(k)]?" sautée":"")+'</span><b>'+fh(ptVal(x,k))+'</b></div>'; }
 function cadranHTML(x,w){
   var A=x.A, D=x.D, T=nowMin(), i, p, q, s="", seg=function(a,b){ var n=Math.max(a,Math.min(b,x.n)); return arc3(a,n,"acc")+arc3(n,b,"soft"); };
   var line=function(m,r1,r2,c,k,cap){ p=pol(m,r1); q=pol(m,r2); return '<path d="M'+p[0]+' '+p[1]+'L'+q[0]+' '+q[1]+'" stroke="var(--'+c+')" stroke-width="'+k+'"'+(cap?' stroke-linecap="round"':'')+'/>'; };
@@ -1422,7 +1427,7 @@ function cadranHTML(x,w){
   [0,1].forEach(function(k){ var m=brk(x,k); if(m!=null) L.push(["p"+k,m,126]); });
   L.push(["a",A,126]); if(x.lun) L.push(["s",x.l1,126+g],["e",x.l2,126-g]); L.push(["d",D,126]);
   L.forEach(function(o){ p=pol(o[1],o[2]); s+=handle(x,o[0],"left:"+p[0]/3+"%;top:"+p[1]/3+"%",p[0],p[1],false,w); });
-  return s;
+  return s+(pick&&ptVal(x,pick)!=null?dialLabel(x,pick):"");
 }
 function agendaHTML(x,f,w){
   var A=x.A, D=x.D, s="", h, c=x.c; if(!(drag&&drag.go)) agLo=Math.max(0,Math.floor((A-90)/30)*30);
@@ -1503,6 +1508,7 @@ function faceGestures(f,day,ag,draw){
     if(q>34) return; // le point le plus proche du doigt, et rien si c'est à côté
     var k=h.dataset.h; try{ f.setPointerCapture(e.pointerId); }catch(_){}
     dragging=true; drag={id:e.pointerId,k:k,near:q<=27,m:ptVal(dv(day),k),x:e.clientX,y:e.clientY,a:ag?0:ang(e),t:0,go:false,was:pick,last:null};
+    if(!ag){ pick=k; h.classList.add("on"); var old=$(".dlab",f); if(old) old.remove(); f.insertAdjacentHTML("beforeend",dialLabel(dv(day),k)); }
   });
   f.addEventListener("pointermove",function(e){
     var g=drag; if(!g||e.pointerId!==g.id) return; if(!e.buttons){ end(e); return; }
@@ -1514,12 +1520,12 @@ function faceGestures(f,day,ag,draw){
     ptPut(day,g.k,m); buzz(6); draw();
   });
   function end(e){
-    var g=drag; if(!g||(e&&e.pointerId!==g.id)) return; drag=null; dragging=false; lift=Date.now();
+    var g=drag; if(!g||(e&&e.pointerId!==g.id)) return; drag=null; dragging=false; lift=Date.now(); if(!ag) pick=null;
     if(g.go){ commit(); return; }
     if(g.k[0]==="p"){ if(e.type==="pointerup"&&g.near) toggle(g.k); else draw(); }
-    else { pick=g.was===g.k?null:g.k; draw(); }
+    else { if(ag) pick=g.was===g.k?null:g.k; draw(); }
   }
-  function toggle(k){ baseKeep(day); var d=dayObj(day), s=skipK(k); d[s]=!d[s]; pick=k; buzz(12); commit(); }
+  function toggle(k){ baseKeep(day); var d=dayObj(day), s=skipK(k); d[s]=!d[s]; pick=ag?k:null; buzz(12); commit(); }
   ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){ f.addEventListener(t,end); });
   // le téléphone ne fait rien d'autre avec ce doigt (ni défilement, ni élan qui avale le toucher suivant)
   f.addEventListener("touchstart",function(e){ if(e.target.closest(".h")&&e.cancelable) e.preventDefault(); },{passive:false});
@@ -2211,7 +2217,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
