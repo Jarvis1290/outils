@@ -52,9 +52,9 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   await A.p.waitForTimeout(400); await A.p.screenshot({path:D+'share.png',fullPage:true}); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.6);save()}); await until('nettoyage',B.p,s=>s.temps.length==2);
   await A.p.evaluate(()=>addTemp(37.2,Date.now())); ok('chacun sa langue',!!await txt(B.p,/บันทึก 37\.2 °C เวลา/)&&!!await txt(A.p,/A noté 37,2 °C de/)); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.2);save()}); await until('retrait',B.p,s=>s.temps.length==2);
   const nb=await A.p.textContent('#shareMine'); await A.p.click('#shareMine'); await until('lignes sans nom → papa, chez maman aussi',B.p,s=>[...s.takes,...s.temps].every(x=>x.by)&&s.takes.filter(x=>x.by=='Papa').length==2&&s.takes.filter(x=>x.by=='Maman').length==1);
-  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^23\.6 /.test(await A.p.textContent('#ver')),nb);
+  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^24 /.test(await A.p.textContent('#ver')),nb);
   await A.p.waitForTimeout(300); await A.p.screenshot({path:D+'mine.png',fullPage:true});
-  await A.p.click('#fMeds summary'); await A.p.click('.edit >> nth=0'); 
+  await A.p.evaluate(()=>{fMeds.open=true}); await A.p.click('.edit >> nth=0'); 
   await B.p.evaluate(()=>addTemp(39,Date.now())); await until('réception pendant une fenêtre ouverte',A.p,s=>s.temps.length==3);
   await A.p.fill('.pDose >> nth=0','500 mg'); await A.p.click('#medOk');await A.p.click('#medOk'); await until('dose modifiée reçue',B.p,s=>s.meds[0].products[0].dose=='500 mg');
   // hors ligne : ajout + suppression, app fermée, pendant que maman ajoute
@@ -100,9 +100,9 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   // arrêt d'un groupe
   const lab=p=>p.textContent('.med[data-m=m] .stop');
   ok('papa : Arrêt, papy : Stand-by',/Arrêt/.test(await lab(A.p))&&/Stand-by/.test(await lab(G.p)));
-  await G.p.click('.med[data-m=m] .stop'); ok('stand-by de papy vu par papa, avec son nom',await col(A.p,'.med.off[data-m=m]:has-text("Stand-by"):has-text("Papy")')&&await col(B.p,'.med.off[data-m=m]')); await A.p.click('.med[data-m=m] .stop'); ok('papa enlève le stand-by, les calculs reprennent',await col(G.p,'.med[data-m=m]:not(.off) .now')&&await col(B.p,'.med[data-m=m]:not(.off) .now'));
+  await G.p.click('.med[data-m=m] .stop'); ok('stand-by de papy vu par papa, avec son nom',await col(A.p,'.med.off[data-m=m]:has-text("Stand-by"):has-text("Papy")')&&await col(B.p,'.med.off[data-m=m]')); await A.p.click('.med[data-m=m] .peek'); await A.p.click('.med[data-m=m] .stop'); ok('papa enlève le stand-by, les calculs reprennent',await col(G.p,'.med[data-m=m]:not(.off) .now')&&await col(B.p,'.med[data-m=m]:not(.off) .now'));
   await A.p.click('.med[data-m=m] .stop'); ok('arrêt vu par tous',await col(G.p,'.med.off[data-m=m]')&&await col(B.p,'.med.off[data-m=m]')); ok('papy ne peut pas enlever un arrêt',await G.p.locator('.med[data-m=m] .stop').count()==0&&await G.p.locator('.med[data-m=d] .stop').count()==1);
-  await A.c.setOffline(true); await A.p.click('.med[data-m=m] .stop'); await A.p.waitForTimeout(300); await A.p.close(); await A.c.setOffline(false); A.p=await A.open(); ok('reprise faite hors ligne, reçue ensuite',await col(G.p,'.med[data-m=m]:not(.off)')); await A.p.evaluate(()=>{for(const d of document.querySelectorAll('details'))d.open=true});
+  await A.c.setOffline(true); await A.p.click('.med[data-m=m] .peek'); await A.p.click('.med[data-m=m] .stop'); await A.p.waitForTimeout(300); await A.p.close(); await A.c.setOffline(false); A.p=await A.open(); ok('reprise faite hors ligne, reçue ensuite',await col(G.p,'.med[data-m=m]:not(.off)')); await A.p.evaluate(()=>{for(const d of document.querySelectorAll('details'))d.open=true});
   ok('effacer : papa seulement',await A.p.isVisible('#wipe')&&!await G.p.isVisible('#wipe')&&!await B.p.isVisible('#wipe')); const nG=(await st(G.p)).temps.length; await G.p.evaluate(()=>$('wipe').onclick()); await G.p.waitForTimeout(300); ok('papy ne peut pas effacer',(await st(G.p)).temps.length===nG);
   ok('papy ne liste pas les sauvegardes',await G.p.evaluate(()=>firebase.firestore().collection('foyer/principal/sauvegardes').get({source:'server'}).then(()=>false,e=>e.code==='permission-denied')));
   ok('une sauvegarde du jour',await col(A.p,'.saveRow button')&&await A.p.locator('.saveRow').count()==1,await A.p.textContent('#autoSaves')); ok('papy sans bouton Remettre',await G.p.locator('.saveRow').count()==0&&/Dernière/.test(await G.p.textContent('#autoSaves')));

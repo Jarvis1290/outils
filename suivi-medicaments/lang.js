@@ -40,6 +40,7 @@ const TH = {
   "300 mg, suppositoire": "300 mg ยาเหน็บก้น",
   "125 mg, suppositoire": "125 mg ยาเหน็บก้น",
   "7,5 ml": "7.5 ml",
+  "Dernière température": "อุณหภูมิล่าสุด", "Ouvrir {m}": "เปิด{m}", "Fermer {m}": "ปิด{m}", "Table des matières": "สารบัญ", "Chapitre suivant": "บทถัดไป", "Chapitre {n}": "บทที่ {n}", "Fermer sans enregistrer ?\nTes changements seront perdus.": "ปิดโดยไม่บันทึก?\nสิ่งที่แก้ไขจะหายไป", "Hourra !": "ไชโย!", "Historique des versions": "ประวัติเวอร์ชัน", "Voir tout": "ดูทั้งหมด",
   "Dose possible": "ให้ยาได้",
   "depuis {d}": "ถึงเวลามาแล้ว {d}",
   "dans {d}": "อีก {d}",
@@ -172,6 +173,7 @@ const TH = {
   "Le téléphone est plein : ce qui arrive du partage n'est pas gardé. Libère de la place.": "พื้นที่โทรศัพท์เต็ม ข้อมูลที่แชร์มาไม่ถูกเก็บไว้ กรุณาลบข้อมูลบางอย่าง",
   "Voir la photo : {m}": "ดูรูป: {m}",
   "Arrêt": "หยุด",
+  "Police des titres": "แบบอักษรของหัวข้อ",
   "Taille de l'app": "ขนาดของแอป",
   "Auto": "อัตโนมัติ",
   "75 %": "75%", "100 %": "100%", "125 %": "125%",
@@ -264,26 +266,6 @@ const TH = {
   "C'est à ton nom": "ใส่ชื่อคุณแล้ว",
 };
 // Mode d'emploi : [titre, lignes]
-const GUIDE = {
-  fr: [
-    ["💊 Noter une dose", ["Juste après avoir donné le médicament, touche « Donné » à côté de son nom.", "<b>Vert, « Maintenant »</b> : une dose est possible.", "<b>Orange</b> : il faut attendre. L'heure écrite en grand est la dernière dose + 6 h ou + 8 h.", "<b>« Trop tôt »</b> : l'heure n'est pas arrivée. L'app te demande de confirmer avant de noter.", "<b>« Prochaines prises »</b> montre les 4 doses suivantes. Avec un ⚠️, cette heure fait une dose de plus que le maximum en 24 h : touche-le pour voir l'heure conseillée.", "<b>« 5e dose / 24 h »</b> de paracétamol ou <b>« 4e dose / 24 h »</b> d'anti-inflammatoire : le médecin tolère une dose de plus en 24 h, jamais plus. Il faut alors espacer beaucoup plus les suivantes. À chaque dose en trop, un ⚠️ s'ajoute. À 30 minutes près, rien n'est affiché.", "Touche un ⚠️ pour comprendre pourquoi, avec les doses de l'historique. <b>⚠️ Attention surdose</b>, en rouge : il y a trop de doses notées.", "Ponstan et Algifor comptent ensemble : après l'un, il faut aussi attendre pour l'autre.", "La <b>prochaine dose</b> est toujours en haut.", "Médicament arrêté ? Coche la petite case dans le coin : sa partie se ferme. L'administrateur a <b>« Arrêt »</b>, les autres ont <b>« Stand-by »</b>. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt. La petite flèche permet de consulter. Décoche-la pour reprendre.", "Touché « Donné » par erreur ? « Annuler » reste 10 secondes en bas de l'écran.", "Dose donnée plus tôt ? Touche « Noter une dose à une autre heure »."]],
-    ["🌡️ Noter une température", ["Touche le degré, puis le dixième : c'est noté tout de suite.", "Erreur ? La flèche à côté de la dernière mesure l'annule.", "Moins de 37 °C, 41 °C et plus, ou mesurée plus tôt : touche « Autre heure »."]],
-    ["📈 Graphique", ["Fais tourner la roulette pour choisir la durée, de 30 minutes à tout l'historique.", "💊 et 🧯 montrent les doses données. « ×3 » veut dire trois doses rapprochées. Touche-les pour voir le nom du médicament.", "« Traits » ajoute la moyenne (barre pâle) et la tendance (points ronds). « Texte » affiche ou cache les chiffres."]],
-    ["📖 Historique", ["Fais tourner la roulette pour choisir : tout, les médicaments ou les températures.", "Sur « Température », la petite roulette montre les températures déjà notées. L'interrupteur à droite garde ce qui est au-dessus ▲ ou en dessous ▼.", "Le crayon corrige une ligne, la poubelle la supprime.", "Le cœur sert à réagir, par exemple pour dire « vu ». Ça ne change rien aux doses."]],
-    ["👨‍👩‍👧 Partage", ["Il est dans « Paramètres ». Touche ta fiche pour changer ton nom, ta couleur et ton émoticône.", "Ce que tu notes ou effaces change sur tous les téléphones.", "Trop petit ou trop grand ? Choisis la <b>taille de l'app</b> tout en bas. « Auto » suit le réglage du téléphone.", "Message rouge <b>« Hors ligne »</b> à l'ouverture : il disparaît après 10 secondes et laisse une petite ligne. Les doses des autres peuvent manquer. Demande avant de donner.", "L'app n'envoie pas de notification : ouvre-la et regarde « Dernier ajout », tout en haut."]],
-    ["⚙️ Fiches et sauvegarde", ["Les fiches, dans « Paramètres », contiennent les noms, les doses et les heures à respecter. Seule la personne qui gère l'app peut les modifier.", "Avec le partage, une sauvegarde se fait toute seule chaque heure, si quelque chose a changé. Après 3 jours, il en reste une par jour, pendant 3 mois. Seul l'administrateur peut les remettre ou effacer l'historique.", "« Sauvegarder » crée un fichier à garder. « Restaurer » le remet dans l'app.", "« Exporter en CSV » crée un tableau pour le médecin."]],
-    ["⚠️ Important", ["L'app aide à se souvenir. Elle ne remplace ni la notice, ni un médecin.", "Fais vérifier les doses et les heures des fiches par le pédiatre ou le pharmacien."]],
-  ],
-  th: [
-    ["💊 บันทึกการให้ยา", ["หลังให้ยาแล้ว แตะ “ให้ยาแล้ว” ข้างชื่อยาทันที", "<b>สีเขียว “ตอนนี้”</b>: ให้ยาได้", "<b>สีส้ม</b>: ต้องรอก่อน เวลาให้ยาครั้งต่อไปแสดงเป็นตัวใหญ่", "<b>“ยังไม่ถึงเวลา”</b>: ยังให้ยาไม่ได้ แอปจะถามให้ยืนยันก่อนบันทึก", "<b>“ครั้งถัดไป”</b> แสดงยา 4 ครั้งถัดไป ถ้ามี ⚠️ แปลว่าเวลานั้นจะเกินจำนวนสูงสุดใน 24 ชั่วโมง แตะเพื่อดูเวลาที่แนะนำ", "<b>“ครั้งที่ 5 / 24 ชม.”</b> ของพาราเซตามอล หรือ<b>“ครั้งที่ 4 / 24 ชม.”</b> ของยาต้านการอักเสบ: หมออนุโลมให้เพิ่มได้ 1 ครั้งใน 24 ชั่วโมง ห้ามเกินนี้ และต้องเว้นระยะครั้งต่อไปให้นานขึ้นมาก ทุกครั้งที่เกิน จะมี ⚠️ เพิ่มขึ้น ถ้าต่างกันไม่เกิน 30 นาที จะไม่แสดง", "แตะ ⚠️ เพื่อดูเหตุผลจากประวัติ <b>⚠️ ระวัง ยาเกินขนาด</b> (สีแดง): บันทึกยาไว้มากเกินไป", "Ponstan และ Algifor นับรวมกัน: ให้อย่างใดอย่างหนึ่งแล้ว ต้องรอก่อนให้อีกอย่างด้วย", "<b>ยาครั้งถัดไป</b>อยู่ด้านบนเสมอ", "หยุดยาแล้ว? แตะช่องเล็กที่มุม ส่วนนั้นจะปิด ผู้ดูแลมีช่อง <b>“หยุด”</b> คนอื่นมีช่อง <b>“พักยา”</b> ทุกคนยกเลิกการพักยาได้ แต่เฉพาะผู้ดูแลยกเลิกการหยุดได้ แตะลูกศรเพื่อดูข้อมูล แตะช่องอีกครั้งเพื่อเริ่มใหม่", "กด “ให้ยาแล้ว” ผิด? ปุ่ม “ยกเลิก” อยู่ด้านล่างหน้าจอ 10 วินาที", "ให้ยาไปก่อนหน้านี้แล้ว? แตะ “บันทึกยาที่ให้เวลาอื่น”"]],
-    ["🌡️ บันทึกอุณหภูมิ", ["แตะองศา แล้วแตะทศนิยม แอปจะบันทึกทันที", "กดผิด? แตะลูกศรข้างค่าล่าสุดเพื่อยกเลิก", "ต่ำกว่า 37 °C ตั้งแต่ 41 °C ขึ้นไป หรือวัดไว้ก่อนหน้านี้: แตะ “เวลาอื่น”"]],
-    ["📈 กราฟ", ["หมุนวงล้อเพื่อเลือกช่วงเวลา ตั้งแต่ 30 นาทีจนถึงทั้งหมด", "💊 และ 🧯 แสดงยาที่ให้ไป “×3” หมายถึงให้ยา 3 ครั้งในเวลาใกล้กัน แตะไอคอนเพื่อดูชื่อยา", "“เส้น” เพิ่มค่าเฉลี่ย (แถบสีจาง) และแนวโน้ม (จุดกลม) “ข้อความ” ใช้แสดงหรือซ่อนตัวเลข"]],
-    ["📖 ประวัติ", ["หมุนวงล้อเพื่อเลือก: ทั้งหมด ยา หรืออุณหภูมิ", "ที่ “อุณหภูมิ” วงล้อเล็กแสดงค่าที่เคยบันทึกไว้ ปุ่มด้านขวาเลือกค่าที่สูงกว่า ▲ หรือต่ำกว่า ▼", "แตะดินสอเพื่อแก้ไข แตะถังขยะเพื่อลบ", "แตะหัวใจเพื่อกดรีแอ็กชัน เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]],
-    ["👨‍👩‍👧 แชร์ข้อมูล", ["อยู่ใน “ตั้งค่า” แตะการ์ดของคุณเพื่อเปลี่ยนชื่อ สี และอีโมจิ", "สิ่งที่คุณบันทึกหรือลบ จะเปลี่ยนในโทรศัพท์ทุกเครื่อง", "เล็กหรือใหญ่เกินไป? เลือก<b>ขนาดของแอป</b>ด้านล่างสุด “อัตโนมัติ” ใช้ตามการตั้งค่าของโทรศัพท์", "ข้อความสีแดง <b>“ออฟไลน์”</b> ตอนเปิดแอป หายไปใน 10 วินาที เหลือบรรทัดเล็ก ๆ: อาจไม่เห็นยาที่คนอื่นให้ไปแล้ว ถามก่อนให้ยา", "แอปไม่ส่งการแจ้งเตือน: เปิดแอปแล้วดู “บันทึกล่าสุด” ด้านบน"]],
-    ["⚙️ ข้อมูลยาและการสำรองข้อมูล", ["ข้อมูลยาอยู่ใน “ตั้งค่า” มีชื่อยา ขนาดยา และระยะเวลาที่ต้องเว้น แก้ไขได้เฉพาะผู้ดูแลแอป", "เมื่อเชื่อมต่อการแชร์ แอปจะสำรองข้อมูลเองทุกชั่วโมงเมื่อมีการเปลี่ยนแปลง หลังจาก 3 วันจะเหลือวันละครั้ง เก็บไว้ 3 เดือน เฉพาะผู้ดูแลเท่านั้นที่นำกลับมาหรือลบประวัติทั้งหมดได้", "“สำรองข้อมูล” จะสร้างไฟล์เก็บไว้ “กู้คืนข้อมูล” จะนำไฟล์กลับเข้าแอป", "“ส่งออกเป็น CSV” จะสร้างตารางสำหรับให้หมอดู"]],
-    ["⚠️ สำคัญ", ["แอปนี้ช่วยเตือนความจำเท่านั้น ใช้แทนเอกสารกำกับยาหรือหมอไม่ได้", "ให้กุมารแพทย์หรือเภสัชกรตรวจสอบขนาดยาและเวลาในข้อมูลยา"]],
-  ],
-};
 const LANG_KEY = "suivi-medicaments-langue";
 let LANG = localStorage.getItem(LANG_KEY) || (/^th/i.test(navigator.language) ? "th" : "fr");
 const t = (fr, v = {}) => (LANG === "th" ? TH[fr] ?? fr : fr).replace(/\{(\w+)\}/g, (all, k) => k in v ? v[k] : all);

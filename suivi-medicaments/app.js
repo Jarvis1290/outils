@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "23.6", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "24", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -32,6 +32,24 @@ const ICON = {
   heart: svgIcon('<path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/>'),
   gear: svgIcon('<path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/>'),
 };
+// Dessins à deux tons, identiques sur tous les téléphones. Taille en « em » si elle n'est pas donnée.
+const DUO = {
+  pill: '<path d="m160 160l-50.75 50.75a45.26 45.26 0 0 1-64 0a45.26 45.26 0 0 1 0-64L96 96Z" opacity=".2"/><path d="M216.43 39.6a53.27 53.27 0 0 0-75.33 0L39.6 141.09a53.26 53.26 0 0 0 75.32 75.31l101.51-101.49a53.32 53.32 0 0 0 0-75.31M103.61 205.09a37.26 37.26 0 0 1-52.7-52.69L96 107.31L148.7 160Zm101.5-101.49L160 148.69L107.32 96l45.1-45.09a37.26 37.26 0 0 1 52.69 52.69m-15.43-21.26a8 8 0 0 1 0 11.32l-24 24a8 8 0 1 1-11.31-11.32l24-24a8 8 0 0 1 11.31 0"/>',
+  ext: '<path d="M176 168v64a8 8 0 0 1-8 8h-64a8 8 0 0 1-8-8v-64Z" opacity=".2"/><path d="m218.3 48.34l-60.68-18.2l30-15a8 8 0 0 0-7.2-14.29L134 24.05a80.08 80.08 0 0 0-78 80V208a8 8 0 0 0 16 0v-32h16v56a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16V104a48.07 48.07 0 0 0-40-47.32V42.75l69.7 20.91a8 8 0 1 0 4.6-15.32M88 104v56H72v-56a64.07 64.07 0 0 1 56-63.48v16.16A48.07 48.07 0 0 0 88 104m80 128h-64v-56h64Zm0-128v56h-64v-56a32 32 0 0 1 64 0"/>',
+  thermo: '<path d="M152 138V48a32 32 0 0 0-64 0v90a56 56 0 1 0 64 0m-32 70a24 24 0 1 1 24-24a24 24 0 0 1-24 24" opacity=".2"/><path d="M212 56a28 28 0 1 0 28 28a28 28 0 0 0-28-28m0 40a12 12 0 1 1 12-12a12 12 0 0 1-12 12m-84 57V88a8 8 0 0 0-16 0v65a32 32 0 1 0 16 0m-8 47a16 16 0 1 1 16-16a16 16 0 0 1-16 16m40-66V48a40 40 0 0 0-80 0v86a64 64 0 1 0 80 0m-40 98a48 48 0 0 1-27.42-87.4A8 8 0 0 0 96 138V48a24 24 0 0 1 48 0v90a8 8 0 0 0 3.42 6.56A48 48 0 0 1 120 232"/>',
+  chart: '<path d="M224 64v144H32V48h176a16 16 0 0 1 16 16" opacity=".2"/><path d="M232 208a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V48a8 8 0 0 1 16 0v108.69l50.34-50.35a8 8 0 0 1 11.32 0L128 132.69L180.69 80H160a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8v40a8 8 0 0 1-16 0V91.31l-58.34 58.35a8 8 0 0 1-11.32 0L96 123.31l-56 56V200h184a8 8 0 0 1 8 8"/>',
+  clock: '<path d="M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88" opacity=".2"/><path d="M136 80v43.47l36.12 21.67a8 8 0 0 1-8.24 13.72l-40-24A8 8 0 0 1 120 128V80a8 8 0 0 1 16 0m-8-48a95.44 95.44 0 0 0-67.92 28.15C52.81 67.51 46.35 74.59 40 82V64a8 8 0 0 0-16 0v40a8 8 0 0 0 8 8h40a8 8 0 0 0 0-16H49c7.15-8.42 14.27-16.35 22.39-24.57a80 80 0 1 1 1.66 114.75a8 8 0 1 0-11 11.64A96 96 0 1 0 128 32"/>',
+  gear: '<path d="m230.1 108.76l-31.85-18.14c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.6 104.6 0 0 0 162 32l-32 17.89h-4L94 32a104.6 104.6 0 0 0-34.11 19.25l-.16 36c-.7 1.12-1.37 2.26-2 3.41l-31.84 18.1a99.2 99.2 0 0 0 0 38.46l31.85 18.14c.64 1.16 1.31 2.29 2 3.41l.12 36A104.6 104.6 0 0 0 94 224l32-17.87h4L162 224a104.6 104.6 0 0 0 34.08-19.25l.16-36c.7-1.12 1.37-2.26 2-3.41l31.84-18.1a99.2 99.2 0 0 0 .02-38.48M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m109.94-52.79a8 8 0 0 0-3.89-5.4l-29.83-17l-.12-33.62a8 8 0 0 0-2.83-6.08a111.9 111.9 0 0 0-36.72-20.67a8 8 0 0 0-6.46.59L128 41.85L97.88 25a8 8 0 0 0-6.47-.6a111.9 111.9 0 0 0-36.68 20.75a8 8 0 0 0-2.83 6.07l-.15 33.65l-29.83 17a8 8 0 0 0-3.89 5.4a106.5 106.5 0 0 0 0 41.56a8 8 0 0 0 3.89 5.4l29.83 17l.12 33.63a8 8 0 0 0 2.83 6.08a111.9 111.9 0 0 0 36.72 20.67a8 8 0 0 0 6.46-.59L128 214.15L158.12 231a7.9 7.9 0 0 0 3.9 1a8.1 8.1 0 0 0 2.57-.42a112.1 112.1 0 0 0 36.68-20.73a8 8 0 0 0 2.83-6.07l.15-33.65l29.83-17a8 8 0 0 0 3.89-5.4a106.5 106.5 0 0 0-.03-41.52m-15 34.91l-28.57 16.25a8 8 0 0 0-3 3c-.58 1-1.19 2.06-1.81 3.06a7.94 7.94 0 0 0-1.22 4.21l-.15 32.25a95.9 95.9 0 0 1-25.37 14.3L134 199.13a8 8 0 0 0-3.91-1h-3.83a8.1 8.1 0 0 0-4.1 1l-28.84 16.1A96 96 0 0 1 67.88 201l-.11-32.2a8 8 0 0 0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.1 8.1 0 0 0-3-3.06l-28.6-16.29a90.5 90.5 0 0 1 0-28.26l28.52-16.28a8 8 0 0 0 3-3c.58-1 1.19-2.06 1.81-3.06a7.94 7.94 0 0 0 1.22-4.21l.15-32.25a95.9 95.9 0 0 1 25.37-14.3L122 56.87a8 8 0 0 0 4.1 1h3.64a8 8 0 0 0 4.1-1l28.84-16.1A96 96 0 0 1 188.12 55l.11 32.2a8 8 0 0 0 1.22 4.22c.62 1 1.23 2 1.8 3.06a8.1 8.1 0 0 0 3 3.06l28.6 16.29a90.5 90.5 0 0 1 .05 28.29Z"/>',
+  people: '<path d="M168 144a40 40 0 1 1-40-40a40 40 0 0 1 40 40M64 56a32 32 0 1 0 32 32a32 32 0 0 0-32-32m128 0a32 32 0 1 0 32 32a32 32 0 0 0-32-32" opacity=".2"/><path d="M244.8 150.4a8 8 0 0 1-11.2-1.6A51.6 51.6 0 0 0 192 128a8 8 0 0 1 0-16a24 24 0 1 0-23.24-30a8 8 0 1 1-15.5-4A40 40 0 1 1 219 117.51a67.94 67.94 0 0 1 27.43 21.68a8 8 0 0 1-1.63 11.21M190.92 212a8 8 0 1 1-13.85 8a57 57 0 0 0-98.15 0a8 8 0 1 1-13.84-8a72.06 72.06 0 0 1 33.74-29.92a48 48 0 1 1 58.36 0A72.06 72.06 0 0 1 190.92 212M128 176a32 32 0 1 0-32-32a32 32 0 0 0 32 32m-56-56a8 8 0 0 0-8-8a24 24 0 1 1 23.24-30a8 8 0 1 0 15.5-4A40 40 0 1 0 37 117.51a67.94 67.94 0 0 0-27.4 21.68a8 8 0 1 0 12.8 9.61A51.6 51.6 0 0 1 64 128a8 8 0 0 0 8-8"/>',
+  branch: '<path d="M224 64a24 24 0 1 1-24-24a24 24 0 0 1 24 24" opacity=".2"/><path d="M232 64a32 32 0 1 0-40 31v17a8 8 0 0 1-8 8H96a23.8 23.8 0 0 0-8 1.38V95a32 32 0 1 0-16 0v66a32 32 0 1 0 16 0v-17a8 8 0 0 1 8-8h88a24 24 0 0 0 24-24V95a32.06 32.06 0 0 0 24-31M64 64a16 16 0 1 1 16 16a16 16 0 0 1-16-16m32 128a16 16 0 1 1-16-16a16 16 0 0 1 16 16M200 80a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/>',
+  warn: '<path d="M215.46 216H40.54c-12.62 0-20.54-13.21-14.41-23.91l87.46-151.87c6.3-11 22.52-11 28.82 0l87.46 151.87c6.13 10.7-1.79 23.91-14.41 23.91" opacity=".2"/><path d="M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12"/>',
+  book: '<path d="M232 56v144h-72a32 32 0 0 0-32 32V88a32 32 0 0 1 32-32Z" opacity=".2"/><path d="M232 48h-72a40 40 0 0 0-32 16a40 40 0 0 0-32-16H24a8 8 0 0 0-8 8v144a8 8 0 0 0 8 8h72a24 24 0 0 1 24 24a8 8 0 0 0 16 0a24 24 0 0 1 24-24h72a8 8 0 0 0 8-8V56a8 8 0 0 0-8-8M96 192H32V64h64a24 24 0 0 1 24 24v112a39.8 39.8 0 0 0-24-8m128 0h-64a39.8 39.8 0 0 0-24 8V88a24 24 0 0 1 24-24h64ZM160 88h40a8 8 0 0 1 0 16h-40a8 8 0 0 1 0-16m48 40a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8m0 32a8 8 0 0 1-8 8h-40a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8"/>',
+  pause: '<path d="M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96" opacity=".2"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88M112 96v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0V96a8 8 0 0 1 16 0"/>',
+  party: '<path d="m58.89 154.89l42.22 42.22l-50.63 18.4a7.79 7.79 0 0 1-10-10Zm138.82-4.72l-91.88-91.88A7.79 7.79 0 0 0 93 61.14l-14.9 41l75.82 75.82l41-14.9a7.79 7.79 0 0 0 2.79-12.89" opacity=".2"/><path d="M111.49 52.63a15.8 15.8 0 0 0-26 5.77L33 202.78A15.83 15.83 0 0 0 47.76 224a16 16 0 0 0 5.46-1l144.37-52.5a15.8 15.8 0 0 0 5.78-26Zm-8.33 135.21l-35-35l13.16-36.21l58.05 58.05Zm-55 20l14-38.41l24.45 24.45ZM156 168.64L87.36 100l13-35.87l91.43 91.43ZM160 72a37.8 37.8 0 0 1 3.84-15.58C169.14 45.83 179.14 40 192 40c6.7 0 11-2.29 13.65-7.21a22 22 0 0 0 2.35-8.85a8 8 0 0 1 16 .06c0 12.86-8.52 32-32 32c-6.7 0-11 2.29-13.65 7.21a22 22 0 0 0-2.35 8.85a8 8 0 0 1-16-.06m-24-32V16a8 8 0 0 1 16 0v24a8 8 0 0 1-16 0m101.66 82.34a8 8 0 1 1-11.32 11.31l-16-16a8 8 0 0 1 11.32-11.32Zm4.87-42.75l-24 8a8 8 0 0 1-5.06-15.18l24-8a8 8 0 0 1 5.06 15.18"/>',
+};
+const duo = (k, s = "1.15em", c = "") => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"${c && ` style="color:${c}"`}>${DUO[k]}</svg>`;
+const CARET = svgIcon('<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>', 20);
+const colon = s => s + (LANG === "th" ? ":" : "\u00a0:");
 const $ = id => document.getElementById(id);
 const keep = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };   // faux si le téléphone est plein
 // Taille de l'app : « Auto » suit les gros caractères du téléphone, sinon 75, 100 ou 125 %. Jamais sous 288 px de large (rien n'est coupé).
@@ -102,7 +120,7 @@ const lum = h => rgb(h).map(c => c / 255).map(c => c <= .04045 ? c / 12.92 : ((c
 const inkOn = h => lum(h) > .19 ? "#141413" : "#fff";
 // Fond en dégradé assez clair pour le texte noir, et couleur du nom assez foncée pour rester lisible.
 { const css = Object.entries(PALETTE).map(([k, p]) => { let a = .3, l, n = 0, d; do l = mix(p, "#F5F3EE", a += .02); while (lum(l) < .38); do d = mix(p, "#000000", n += .02); while ((lum(l) + .05) / (lum(d) + .05) < 4.6);
-    return `.${k}{--p:${p};--pt:${d};--l:${l};--m2:${mix(p, "#F5F3EE", Math.max(a, .74))}}`; }).join("");
+    return `.${k}{--p:${p};--pt:${d};--l:${mix(l, "#F5F3EE", .45)};--m2:${mix(p, "#F5F3EE", Math.max(a, .86))}}`; }).join("");
   const s = document.createElement("style"); s.textContent = css; document.head.append(s); }
 const paint = (b, v, step) => { b.style.background = `linear-gradient(90deg, ${heat(v)}, ${heat(v + step)})`; b.style.color = inkOn(heat(v + step / 2)); };
 
@@ -166,7 +184,8 @@ function offerUndo(msg, undo) {
 function toast(msg) { if (Date.now() - failedAt < 500) return; const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
 
 const medOf = x => S.meds.find(o => o.id === x.med) ?? { name: "?", color: "var(--soft)", products: [] };
-const EMOJI = { d: "💊", m: "🧯" }, emo = m => EMOJI[m.id] ?? "💊";   // une émoticône par groupe
+const openItems = new Set();   // lignes de l'historique ouvertes : dose, personne, réactions, corriger, supprimer
+const PIC = { m: "ext" }, emo = (m, s) => duo(PIC[m.id] ?? "pill", s, m.color);   // un dessin par groupe, à sa couleur
 // Photo de la boîte, seulement si le nom ET le dosage de la fiche sont les siens. Pour en ajouter une : un fichier dans img/, une ligne ici et une dans sw.js.
 const PHOTOS = [[/^ponstan\b/i, /\b125 ?mg\b/i, "img/ponstan.webp"], [/^dafalgan\b/i, /\b300 ?mg\b/i, "img/dafalgan.webp"], [/^algifor\b/i, /\d ?ml\b/i, "img/algifor.webp"]], photoOf = p => PHOTOS.find(([n, d]) => n.test(p.name) && d.test(p.dose ?? ""))?.[2];
 const photoBox = p => photoOf(p) ? `<button class="box" data-photo aria-label="${esc(t("Voir la photo : {m}", { m: p.name }))}"><img src="${photoOf(p)}" alt=""></button>` : "";
@@ -231,26 +250,46 @@ function ask(title, init, o = {}) {
 function addTemp(v, at) {
   if (S.temps.some(x => x.v === v && Math.abs(x.at - at) < 60000)) return toast(t("Déjà noté"));
   deg = null; S.latest = newId(); S.temps.push({ id: S.latest, at, v, by: S.me }); const id = S.latest; if (!save()) return;
-  offerUndo(t(Math.abs(Date.now() - at) > 120000 ? "{v} °C noté ({h})" : "{v} °C noté", { v: fmt(v), h: clock(at) }), () => { S.temps = S.temps.filter(x => x.id !== id); if (save()) toast(t("Annulé")); });
+  offerUndo(t(Math.abs(Date.now() - at) > 120000 ? "{v} °C noté ({h})" : "{v} °C noté", { v: fmt(v), h: clock(at) }), () => { document.querySelector(".party")?.remove(); S.temps = S.temps.filter(x => x.id !== id); if (save()) toast(t("Annulé")); });
+  if (v >= 36.5 && v <= 37.5 && Math.abs(Date.now() - at) < 120000) hurray();
+}
+// Bonne température notée maintenant : paillettes et « Hourra ! », 2 secondes, seulement sur ce téléphone. On peut toucher à travers.
+const GLITTER = ["#F4AE45", "#2F6B46", "#3D5A80", "#D64545", "#8A4A9B", "#E8C547"];
+function hurray() {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !document.body.animate) return;
+  document.querySelector(".party")?.remove();
+  const box = document.createElement("div"), r = $("lastTemp").getBoundingClientRect(), x = innerWidth / 2, y = Math.min(Math.max(r.top, 150), innerHeight - 120), b = document.createElement("b"); box.className = "party"; box.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement("i"), a = Math.PI * (1.08 + .84 * Math.random()), far = 70 + 130 * Math.random(), dx = Math.cos(a) * far * Math.min(1, innerWidth / 380), up = Math.sin(a) * far, w = 5 + 5 * Math.random();
+    p.style.cssText = `left:${x}px; top:${y}px; width:${w}px; height:${w * (.5 + Math.random())}px; background:${GLITTER[i % GLITTER.length]}`; box.append(p);
+    p.animate([{ transform: "translate(0,0) scale(.3)", opacity: 1 }, { transform: `translate(${dx * .8}px,${up}px) rotate(${360 * Math.random()}deg)`, opacity: 1, offset: .35, easing: "ease-in" }, { transform: `translate(${dx * 1.15}px,${up + 260}px) rotate(${900 * Math.random()}deg)`, opacity: 0 }], { duration: 1500 + 600 * Math.random(), easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards" });
+  }
+  b.innerHTML = duo("party", 28, "#B4690E") + t("Hourra !"); b.style.left = x + "px"; b.style.top = y + "px"; box.append(b); document.body.append(box);
+  const at = s => `translate(-50%,-50%) scale(${s})`;
+  b.animate([{ transform: at(.2), opacity: 0 }, { transform: at(1.15), opacity: 1, offset: .14 }, { transform: at(1), opacity: 1, offset: .24 }, { transform: at(1), opacity: 1, offset: .82 }, { transform: at(.95), opacity: 0 }], { duration: 2000, fill: "forwards" }).onfinish = () => box.remove();
 }
 
 // ---- Affichage ----
 const nameOf = by => S.names?.[by] || by;   // nom choisi, sinon celui du compte
 const who = by => (S.icons?.[by] ? esc(S.icons[by]) + " " : "") + esc(nameOf(by));
 const by = x => (x.by ? ` <span class="sub who">${t("par {p}", { p: who(x.by) })}</span>` : "") + (window.Sync?.isNew(x.id) ? ` <span class="new">${t("Nouveau")}</span>` : "");
-// Tout en haut : la dernière chose notée, sur ce téléphone ou un autre.
+// Tout en haut, un petit récapitulatif : la dernière dose notée (sur ce téléphone ou un autre), puis la dernière température.
 function drawLatest(now) {
-  const all = [...S.takes, ...S.temps], x = all.find(o => o.id === S.latest) ?? all.filter(o => o.at <= now + SOON).sort((a, b) => b.at - a.at)[0], p = $("latest");
-  p.hidden = !x; if (!x) return;
-  const fresh = !!window.Sync?.isNew(x.id), day = dayName(x.at) === dayName(now) ? "" : dayName(x.at) === dayName(now - DAY) ? t("hier") + " " : shortDay(x.at) + " ";
-  p.className = "num" + (fresh ? " isNew" : "");
-  p.innerHTML = `${x.med ? `<span>${emo(medOf(x))}</span>` : `<span class="dot" style="background:${heat(x.v)}"></span>`}<span class="grow"><span class="sub">${t("Dernier ajout")}</span> <b>${x.med ? esc(drug(x)) : fmt(x.v) + " °C"}</b> · ${day}${clock(x.at)}${by(x)}</span>`;
+  const last = l => l.filter(o => o.at <= now + SOON).sort((a, b) => b.at - a.at)[0], added = S.takes.find(o => o.id === S.latest), p = $("latest");
+  const newest = last([...S.takes, ...S.temps]), take = added ?? last(S.takes), temp = last(S.temps), isAdd = take && (added || newest === take);
+  const day = x => dayName(x.at) === dayName(now) ? "" : dayName(x.at) === dayName(now - DAY) ? t("hier") + " " : shortDay(x.at) + " ";
+  const line = (x, pic, label, what) => x ? `<div>${pic}<span class="grow"><span class="sub">${t(label)}</span> <b>${what}</b> · ${day(x)}${clock(x.at)}${by(x)}</span></div>` : "";
+  p.hidden = !take && !temp; p.className = "num" + ([take, temp].some(x => x && window.Sync?.isNew(x.id)) ? " isNew" : "");
+  p.innerHTML = line(take, take && emo(medOf(take)), isAdd ? "Dernier ajout" : "Dernière dose", take && esc(drug(take))) + line(temp, temp && duo("thermo", 20, mix(heat(temp.v), "#000000", .25)), "Dernière température", temp && fmt(temp.v) + " °C");
 }
 let pinOpen = null, deg = null, win = 1, filter = "all", likeOpen = null, tCut = null, tUp = true;   // tCut : température choisie sur la roulette fine
 const REACTIONS = ["👍", "👎", "❤️", "✅", "😢", "💪"];
 // Groupe arrêté : coché dans le coin de sa partie, qui se ferme. S.stop : { groupe: { v: arrêté, at: quand, k: "s" si stand-by, by: qui } }, le plus récent gagne.
 // L'administrateur arrête ; les autres mettent en stand-by. Tout le monde peut enlever un stand-by, seul l'administrateur enlève un arrêt.
 const peek = new Set();   // groupes arrêtés, ouverts pour consulter
+// Groupes ouverts. Fermé, il ne reste que le nom et la prochaine dose. Tout se referme après 5 minutes sans y toucher.
+const openMeds = new Set(), IDLE = 5 * 60000, touched = {};
+const flip = (set, id) => { set.has(id) ? set.delete(id) : set.add(id); touched[id] = Date.now(); render(); document.querySelector(`.med[data-m="${CSS.escape(id)}"] :is(.lid,.peek)`)?.focus({ preventScroll: true }); };
 const stopped = m => !!S.stop?.[m.id]?.v, onHold = m => stopped(m) && S.stop[m.id].k === "s", admin = () => !window.Sync?.medLock();
 async function setStop(m) {
   const v = !stopped(m), hold = v ? !admin() : onHold(m), n = t(m.name), shared = window.Sync?.on();
@@ -272,7 +311,7 @@ function render() {
   const now = Date.now();
   $("todayTxt").textContent = new Date(now).toLocaleDateString(locale(), { weekday: "short" }) + " " + new Date(now).toLocaleDateString(locale(), { day: "numeric", month: "short" }).replace(/ /g, "\u00a0");
   drawLatest(now);
-  $("meds").innerHTML = "";
+  $("meds").innerHTML = ""; $("medsNote").hidden = !S.meds.some(m => openMeds.has(m.id) && !stopped(m));
   const dayTag = at => dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now + DAY) ? t("demain") : new Date(at).toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
   const linked = window.Sync ? window.Sync.canStop() : true;
   for (const m of sortMeds(now)) {
@@ -282,23 +321,28 @@ function render() {
     if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
       // La flèche ouvre pour consulter seulement : rien à noter, et le groupe reste arrêté.
       const last = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((x, y) => y.at - x.at)[0], open = peek.has(m.id), when = at => `<b>${t("{j} à {h}", { j: dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now - DAY) ? t("hier") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at).toLowerCase(), h: clock(at) })}</b>`;
-      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${box}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + (hold ? ", " + clock(S.stop[m.id].at) : "") })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${svgIcon('<path d="M6 9l6 6 6-6"/>', 16)}</button>
+      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${open ? box : ""}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + (hold ? ", " + clock(S.stop[m.id].at) : "") })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${CARET}</button>
         ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « {b} ».", { b: word })}</div>`}</div>` : ""}`;
-      c.querySelector(".peek").onclick = () => { open ? peek.delete(m.id) : peek.add(m.id); render(); document.querySelector(`.med[data-m="${CSS.escape(m.id)}"] .peek`)?.focus({ preventScroll: true }); };
-      if (box) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
+      c.querySelector(".peek").onclick = () => flip(peek, m.id);
+      if (box && open) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
     }
-    const today = dayName(p.due) === dayName(now), full = p.n >= m.max;
-    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${box}
-      ${p.ready ? `<div class="now ok"><div><div class="lbl">${t("Dose possible")}</div><div class="big">${t("Maintenant")}</div></div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}${nth}</div></div>`
-        : `<div class="now wait"><div><div class="lbl">${t("Prochaine dose")}</div><div class="big num">${clock(p.due)}</div></div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}${nth}</div></div>`}
+    const today = dayName(p.due) === dayName(now), full = p.n >= m.max, open = openMeds.has(m.id);
+    if (!open) c.classList.add("shut");
+    const soon = S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : "";
+    const lid = `<button class="lid" aria-expanded="${open}" aria-label="${esc(t(open ? "Fermer {m}" : "Ouvrir {m}", { m: t(m.name) }))}">${CARET}</button>`;
+    c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}${p.n > m.max ? `<button class="over">${tri(p.n - m.max)} ${t("Attention surdose")}</button>` : ""}</h2>${open ? box : ""}
+      ${p.ready ? `<div class="now ok"><div class="lbl">${colon(t("Dose possible"))}</div><div class="side">${p.last ? t("depuis {d}", { d: dur(now - p.due) }) : ""}</div><div class="big">${t("Maintenant")}</div>${lid}${nth}</div>`
+        : `<div class="now wait"><div class="lbl">${colon(t("Prochaine dose"))}</div><div class="side">${today ? "" : dayTag(p.due) + ", "}${t("dans {d}", { d: dur(p.due - now) })}</div><div class="big num">${clock(p.due)}</div>${lid}${nth}</div>`}` + (!open ? soon : `
       <p class="medInfo num">${p.last ? t("Dernière dose : {p} à {h}", { p: photoName(given(p.last)), h: "<b>" + clock(p.last.at) + "</b>" }) : t("Aucune dose depuis 24 h")}<br><span class="sub">${full ? t(p.n > m.max ? "Maximum dépassé : {n} sur {max} en 24 h" : "Maximum atteint : {n} sur {max} en 24 h", { n: p.n, max: m.max }) + ` <button class="why" aria-label="${t("Comprendre pourquoi")}">${tri(p.n - m.max)}</button>` : t("{n} sur {max} en 24 h", { n: p.n, max: m.max })}</span></p>
-      <div class="nextT">${t(p.ready ? "Prochaines prises, si donné maintenant" : "Prochaines prises")}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })} <span class="per">${t("/ 24 h")}</span>${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
-      ${S.takes.some(x => x.med === m.id && x.at > now + SOON) ? `<p class="soon">⚠️ ${t("Une dose est notée à une heure pas encore passée. Elle ne compte pas : corrige-la dans l'historique.")}</p>` : ""}
-      <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`;
-    if (box) c.querySelector(".stop").onclick = () => setStop(m);
+      <div class="nextT">${colon(t(p.ready ? "Prochaines prises, si donné maintenant" : "Prochaines prises"))}</div><div class="next">${after.map((f, i) => { const show = f.ok && !minor(f), tag = show ? "button" : "div"; return `<${tag} class="${dayName(f.at) === dayName(now) ? "" : "tom"}"${show ? ` data-f="${i}"` : ""}><b class="num">${clock(f.at)}</b>${dayTag(f.at)}${show ? `<span class="late num">⚠️ ${t("{n}e dose", { n: f.before.length + 1 })} <span class="per">${t("/ 24 h")}</span>${f.tol ? "" : "<br>" + t("plutôt {h}", { h: clock(f.ok) })}</span>` : ""}</${tag}>`; }).join("")}</div>
+      ${soon}
+      <div class="give"></div><button class="text center later">${t("Noter une dose à une autre heure")}</button>`);
+    c.querySelector(".lid").onclick = () => flip(openMeds, m.id);
+    if (box && open) c.querySelector(".stop").onclick = () => setStop(m);
     c.querySelectorAll(".over,.why").forEach(b => { b.onclick = () => explain(m, p.n > m.max ? null : p.next); });
-    if (p.last) bindPhotos(c.querySelector(".medInfo"), given(p.last));
     if (nth) c.querySelector(".nth").onclick = () => explain(m, p.next);
+    if (!open) { $("meds").append(c); continue; }
+    if (p.last) bindPhotos(c.querySelector(".medInfo"), given(p.last));
     c.querySelectorAll("[data-f]").forEach(b => { b.onclick = () => explain(m, after[b.dataset.f]); });
     for (const prod of m.products) {
       const r = document.createElement("div"); r.className = "prod";
@@ -330,11 +374,9 @@ function render() {
   $("tundo").hidden = !lastT; $("tundo").innerHTML = ICON.undo;
   // Deux touches : le degré, puis le dixième. Le degré de la dernière mesure est déjà ouvert.
   const recent = lastT && now - lastT.at < 6 * HOUR ? lastT : null, d0 = deg ?? Math.min(40, Math.max(37, Math.floor(recent ? recent.v : 37)));
-  $("degs").innerHTML = ""; $("chips").innerHTML = "";
-  for (let d = 37; d <= 40; d++) {
-    const b = document.createElement("button"); b.className = d === d0 ? "on" : ""; b.setAttribute("aria-pressed", d === d0); b.textContent = d + "°"; paint(b, d, 1);
-    b.onclick = () => { deg = d; render(); }; $("degs").append(b);
-  }
+  $("chips").innerHTML = "";
+  if (!$("degs").children.length) for (let d = 37; d <= 40; d++) { const b = document.createElement("button"); b.textContent = d + "°"; paint(b, d, 1); b.onclick = () => { deg = d; render(); }; $("degs").append(b); }
+  [...$("degs").children].forEach((b, i) => { b.className = 37 + i === d0 ? "on" : ""; b.setAttribute("aria-pressed", 37 + i === d0); });
   for (let i = 0; i < 10; i++) {
     const v = (d0 * 10 + i) / 10, b = document.createElement("button"); b.className = "chip" + (recent && recent.v === v ? " on" : ""); b.textContent = fmt(v); paint(b, v, .1);
     b.onclick = () => { addTemp(v, Date.now()); }; $("chips").append(b);
@@ -374,11 +416,13 @@ function render() {
     const m = medOf(x), it = document.createElement("div"), c = S.colors?.[x.by], likes = S.likes?.[x.id] ?? [], mine = window.Sync?.myLike(x.id), can = window.Sync?.canLike();
     it.className = "item " + (x.kind === "take" ? "isMed " : "") + (c in PALETTE ? "own " + c : ""); it.dataset.id = x.id;
     const loved = likes.length ? `<div class="likes">${likes.map(([n, r]) => esc(r) + " " + esc(nameOf(n))).join(" · ")}</div>` : "";
-    it.innerHTML = (can ? `<button class="like" aria-expanded="${likeOpen === x.id}" aria-label="${t("Réagir")}">${mine || ICON.heart}</button>` : "") + (x.kind === "take"
-      ? `<span class="mTile" style="--m:${m.color}" aria-hidden="true">${emo(m)}</span><div class="grow"><span class="t">${clock(x.at)}</span> <b>${esc(drug(x))}</b>${x.dose ? `<div class="sub">${esc(t(doseOf(x)))}</div>` : ""}<div>${by(x)}</div>${loved}</div>`
-      : `<span class="pill num" style="background:${heat(x.v)}; color:${inkOn(heat(x.v))}">${fmt(x.v)} °C</span><div class="grow"><span class="t">${clock(x.at)}</span>${by(x)}${loved}</div>`);
+    const open = openItems.has(x.id), take = x.kind === "take";
+    it.innerHTML = `<button class="row" aria-expanded="${open}">${take ? `<span class="mTile" style="--m:${m.color}" aria-hidden="true">${emo(m, 22)}</span><b class="grow">${esc(drug(x))}</b>`
+      : `<span class="heat" style="background:linear-gradient(${heat(x.v + .3)},${heat(x.v)} 45%,${heat(x.v - .4)})"></span><b class="grow num">${fmt(x.v)} °C</b>`}<span class="end"><span class="t num">${clock(x.at)}</span>${CARET}</span></button>
+      <div class="more"${open ? "" : " hidden"}>${take && x.dose ? `<div class="sub">${esc(t(doseOf(x)))}</div>` : ""}<div>${by(x)}</div>${loved}<div class="acts">${can ? `<button class="like" aria-expanded="${likeOpen === x.id}">${mine ? mine + " " : ICON.heart}${t("Réagir")}</button>` : ""}</div></div>`;
+    it.querySelector(".row").onclick = ev => { const o = !openItems.has(x.id); o ? openItems.add(x.id) : openItems.delete(x.id); ev.currentTarget.setAttribute("aria-expanded", o); it.querySelector(".more").hidden = !o; };
     if (can) it.querySelector(".like").onclick = () => { likeOpen = likeOpen === x.id ? null : x.id; render(); };
-    const e = document.createElement("button"); e.className = "icon"; e.innerHTML = ICON.edit; e.setAttribute("aria-label", t("Modifier"));
+    const e = document.createElement("button"); e.innerHTML = ICON.edit + t("Modifier"); e.setAttribute("aria-label", t("Modifier"));
     e.onclick = async () => {
       if (x.kind === "take") {
         const g = medOf(x), now = { name: drug(x), dose: doseOf(x) ?? "" }, list = g.products.some(p => p.name === now.name) ? g.products.map(p => p.name === now.name ? now : p) : [now, ...g.products];
@@ -388,13 +432,13 @@ function render() {
       }
       const r = await ask(t("Modifier la mesure"), x.at, { v: x.v }); if (!r) return; const o = S.temps.find(o => o.id === x.id); if (!o) return; o.at = r.at; o.v = r.v; save();
     };
-    const del = document.createElement("button"); del.className = "icon"; del.innerHTML = ICON.del; del.setAttribute("aria-label", t("Supprimer"));
+    const del = document.createElement("button"); del.innerHTML = ICON.del + t("Supprimer"); del.setAttribute("aria-label", t("Supprimer"));
     del.onclick = async () => { if (!await say(t("Supprimer cette ligne ({h}) ?", { h: clock(x.at) }), { yes: t("Supprimer") })) return; if (x.kind === "take") S.takes = S.takes.filter(o => o.id !== x.id); else S.temps = S.temps.filter(o => o.id !== x.id); save(); };
-    it.append(e, del); det.append(it);
+    it.querySelector(".acts").append(e, del); det.append(it);
     if (can && likeOpen === x.id) {
       const row = document.createElement("div"); row.className = "likeRow"; row.setAttribute("role", "group"); row.setAttribute("aria-label", t("Réagir"));
       for (const r of REACTIONS) { const b = document.createElement("button"); b.textContent = r; b.className = r === mine ? "on" : ""; b.setAttribute("aria-pressed", r === mine); b.onclick = () => { likeOpen = null; window.Sync.like(x.id, r === mine ? "" : r); render(); }; row.append(b); }
-      det.append(row);
+      it.querySelector(".more").append(row);
     }
     }
   }
@@ -452,6 +496,8 @@ function drawBadge(takes) {
   $("curve").append(d);
   const w = d.offsetWidth / 2, x = +pin.dataset.x; d.style.left = Math.min(Math.max(x, w), $("curve").clientWidth - w) + "px"; d.style.top = svg.getBoundingClientRect().top - $("curve").getBoundingClientRect().top + +pin.dataset.y + "px";
 }
+// Le choix des réactions se ferme aussi en touchant ailleurs.
+document.addEventListener("click", e => { if (likeOpen && e.target.isConnected && !e.target.closest(".likeRow,.like")) { likeOpen = null; render(); } });
 const touchPin = e => { const k = e.target.closest?.(".pin")?.dataset.k ?? null, next = k === pinOpen ? null : k; if (next !== pinOpen) { pinOpen = next; render(); } };
 document.addEventListener("click", touchPin);
 $("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchPin(e); } });
@@ -482,15 +528,15 @@ function curveSvg(pts, takes, from, to, tr) {
     bins.forEach((b, i) => {
       const n = b.list.length, next = bins[i + 1]?.x ?? 1e9, lab = n > 1 ? "×" + n : long ? "" : clock(b.list[0].at), w = n > 1 ? 9 + 7 * String(n).length : 36;
       const right = b.x + 9 + w <= W && b.x + 9 + w < next - 10, left = !right && b.x - 9 - w > end;
-      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : 0}" width="44" height="${row === lanes.length - 1 ? T + 18 - (row ? cy - 11 : 0) : cy + 11}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><text x="${b.x}" y="${cy + 5}" font-size="14" text-anchor="middle">${emo(m)}</text>`;
+      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : 0}" width="44" height="${row === lanes.length - 1 ? T + 18 - (row ? cy - 11 : 0) : cy + 11}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><svg x="${b.x - 8.5}" y="${cy - 8.5}" width="17" height="17" viewBox="0 0 256 256" fill="currentColor" style="color:${m.color}">${DUO[PIC[m.id] ?? "pill"]}</svg>`;
       if (lab && (right || left)) s += `<text x="${right ? b.x + 10 : b.x - 10}" y="${cy + 4}" font-size="10" font-weight="700" text-anchor="${right ? "start" : "end"}" style="fill:${m.color}">${lab}</text>`;
       s += `</g>`; end = b.x + 9 + (right && lab ? w : 0);
     });
   });
-  // Moyennes entre prises : trait gris pointillé à la hauteur de la moyenne, avec la variation en %.
+  // Moyennes entre prises : trait fin (trait, point) à la hauteur de la moyenne, avec la variation en %.
   for (const g of tr.segs) if (g.avg != null) {
     const xa = x(g.a) + 6, xb = x(g.b) - 6, Y = y(g.avg); if (xb - xa < 14) continue;
-    s += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="8" stroke-linecap="round" opacity=".16"><title>${t("Moyenne {v} °C", { v: fmt(g.avg) })}</title></line>`;
+    s += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="9 3.500 2 3.500" opacity=".75"><title>${t("Moyenne {v} °C", { v: fmt(g.avg) })}</title></line>`;
     if (!long && g.prev != null && xb - xa > 50) { const a = arrow(g.prev, g.avg); s += `<text x="${(xa + xb) / 2}" y="${A - 3}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${a.c}; paint-order:stroke; stroke:var(--box); stroke-width:4px">${a.s} ${pc(pct(g.prev, g.avg))}</text>`; }
   }
   if (tr.fit) s += `<line x1="${x(tr.fit.t0)}" x2="${x(tr.fit.t1)}" y1="${y(tr.fit.v0)}" y2="${y(tr.fit.v1)}" stroke="var(--ink)" stroke-width="3.5" stroke-dasharray="0 8" stroke-linecap="round" opacity=".85"><title>${t("Tendance")}</title></line>`;
@@ -597,9 +643,12 @@ function makeDrum(el, o) {
   const ring = el.querySelector(".rg"), norm = i => { const count = o.last + 1; return o.loop ? ((i % count) + count) % count : i; }, hold = v => o.loop ? v : Math.min(o.last, Math.max(0, v));
   let pos = o.start ?? 0, picked = pos, notch = pos, speed = 0, drag = null, spin = 0, goal = null, angle = 16, radius = 200, width = 0;
   el.style.setProperty("--w", o.step + "px"); el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", o.last);
-  // Effet de loupe : grand au milieu, petit sur les côtés, et ça grossit en passant dans la case.
-  const wide = s => { pen.font = "700 20px " + getComputedStyle(document.body).fontFamily; return Math.max(1, pen.measureText(s).width / 20); };
-  const lens = (b, d) => { const small = Math.min(12, Math.max(9.5, b.max * .55)), z = Math.max(0, 1 - d), s = small + (b.max - small) * z * z * (3 - 2 * z); b.style.fontSize = s.toFixed(1) + "px"; };
+  // Effet de loupe : la valeur du milieu, dessinée par-dessus, grossit d'un coup en arrivant ; les voisines restent petites et s'écartent.
+  const lens = el.querySelector(".lens"), plain = s => s.replace(/<svg.*?<\/svg>/g, ""), wide = s => { pen.font = "800 20px " + getComputedStyle(lens).fontFamily; return Math.max(1, pen.measureText(plain(s)).width / 20 + 1.15 * (s.split("<svg").length - 1)); };
+  // Noms longs (o.side) : les deux voisins, en tout petit et à plat, gardent toujours leur place ; le grand texte prend le reste.
+  const near2 = o.side ? [-1, 1].map(d => { const e = document.createElement("span"); e.className = "side"; el.append(e); return { d, e, w: 0 }; }) : []; if (o.side) el.classList.add("flat");
+  const label = i => o.loop || (i >= 0 && i <= o.last) ? o.text(norm(i)) : "";
+  const room = n => { const key = n + LANG; for (const s of near2) if (s.key !== key) { s.key = key; s.e.innerHTML = o.side(norm(n + s.d)); s.w = s.e.offsetWidth; } return Math.max(...near2.map(s => s.w)) + 18; };
   // Le tambour a toujours la largeur de la fenêtre. Avant le premier cran et après le dernier, le métal continue sans gravure.
   function turn() {
     const W = el.clientWidth; if (!W) return;
@@ -614,12 +663,16 @@ function makeDrum(el, o) {
       const i = n + k - half, a = (i - pos) * angle, far = Math.abs(a) > 90; b.style.display = far ? "none" : ""; if (far) return;
       b.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`; b.classList.toggle("cur", i === n);
       if (b.i !== i || b.lang !== LANG) {
-        b.i = i; b.lang = LANG; const on = o.loop || (i >= 0 && i <= o.last), c = on && o.color?.(norm(i)); b.textContent = on ? o.text(norm(i)) : ""; b.max = Math.min(o.big ?? 24, (o.step - 8) / wide(b.textContent));
-        b.classList.toggle("hot", !!c); b.style.background = c ? `linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.28)),linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
+        b.i = i; b.lang = LANG; const s = label(i), c = s && o.color?.(norm(i)); b.innerHTML = `<span>${s}</span>`; b.w = wide(s); b.small = Math.min(12.5, (o.step - 10) / b.w); b.style.fontSize = b.small.toFixed(1) + "px";
+        b.style.background = c ? `linear-gradient(90deg,${c[0]},${c[1]})` : ""; b.style.color = c ? c[2] : "";
       }
-      lens(b, Math.abs(i - pos));
     });
-    el.setAttribute("aria-valuenow", norm(n)); el.setAttribute("aria-valuetext", o.text(norm(n)));
+    const c = ring.children[half], off = pos - n, near = Math.max(0, 1 - Math.abs(off) * 2), z = near * near * (3 - 2 * near), big = Math.min(38, (o.side ? W - 2 * room(n) : o.step * 1.3) / c.w), size = c.small + (big - c.small) * z;
+    if (lens.i !== n || lens.lang !== LANG || lens.html !== c.innerHTML) { lens.i = n; lens.lang = LANG; lens.innerHTML = lens.html = c.innerHTML; lens.style.color = c.style.color; }
+    lens.style.fontSize = size.toFixed(1) + "px"; lens.style.transform = `translateX(${(-off * o.step).toFixed(1)}px)`;
+    [...ring.children].forEach((b, k) => { if (k !== half && b.firstChild) b.firstChild.style.transform = `translateX(${(Math.sign(k - half) * Math.max(0, c.w * size / 2 + 9 + b.w * b.small / 2 - o.step)).toFixed(1)}px)`; });
+    for (const s of near2) { const go = Math.min(1, Math.abs(off) * 2), rest = (c.w * big / 2 + W / 2) / 2, to = off * s.d > 0 ? o.step / 2 : o.step * 1.5; s.e.style.transform = `translate(-50%,-50%) translateX(${(s.d * (rest + (to - rest) * go)).toFixed(1)}px)`; }
+    el.setAttribute("aria-valuenow", norm(n)); el.setAttribute("aria-valuetext", plain(o.text(norm(n))).trim());
   }
   function roll() {   // élan, puis arrêt pile sur un cran ; la page ne se redessine qu'à l'arrêt
     if (drag) { spin = 0; return; }
@@ -652,8 +705,8 @@ const periodDays = i => i === 0 ? 1 / 48 : i <= 24 ? i / 24 : i <= 30 ? i - 23 :
 const periodName = (i = period.picked) => i === 0 ? t("30 min") : i <= 24 ? t("{h} h", { h: i }) : i <= 30 ? t("{n} j", { n: i - 23 }) : t("Tout");
 const period = makeDrum($("drum"), { last: 31, step: 58, start: 24, text: periodName, pick: i => { win = periodDays(i); render(); } });
 // Filtre de l'historique : tourne à l'infini.
-const FILTERS = [["all", () => t("Tout")], ["meds", () => "💊🧯 " + t("Médicaments")], ...S.meds.map(m => [m.id, () => emo(m) + " " + t(S.meds.find(o => o.id === m.id)?.name ?? m.name)]), ["t", () => "🌡️ " + t("Température")]];
-const fWheel = makeDrum($("fDrum"), { last: FILTERS.length - 1, step: 176, loop: true, text: i => FILTERS[i][1](), pick: i => { filter = FILTERS[i][0]; render(); } });
+const FILTERS = [["all", () => t("Tout")], ["meds", () => t("Médicaments")], ...S.meds.map(m => [m.id, () => emo(m) + " " + esc(t(S.meds.find(o => o.id === m.id)?.name ?? m.name))]), ["t", () => duo("thermo") + " " + t("Température")]];
+const fWheel = makeDrum($("fDrum"), { last: FILTERS.length - 1, step: 176, loop: true, text: i => FILTERS[i][1](), side: i => ({ all: () => t("Tout"), meds: () => S.meds.map(m => emo(m, 20)).join(""), t: () => duo("thermo", 20) }[FILTERS[i][0]] ?? (() => emo(medOf({ med: FILTERS[i][0] }), 20)))(), pick: i => { filter = FILTERS[i][0]; render(); } });
 // Filtre fin des températures : « Toutes », puis seulement celles notées dans l'historique, jusqu'à 40,9.
 let tVals = [];
 const tWheel = makeDrum($("tDrum"), { last: 0, step: 52, text: i => i ? fmt(tVals[i - 1]) : t("Toutes"),
@@ -667,15 +720,61 @@ function syncTemps() {
 $("tDir").onclick = () => { tUp = !tUp; navigator.vibrate?.(8); cutClosed.clear(); render(); };
 const drawWheels = () => { period.draw(); fWheel.draw(); tWheel.draw(); };
 // Mode d'emploi, dans la langue choisie
-$("guideBtn").onclick = () => { $("guideBody").innerHTML = GUIDE[LANG].map(([title, lines]) => `<h3>${title}</h3><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul>`).join(""); $("guide").showModal(); $("guide").scrollTop = 0; };
+// Mode d'emploi : la table des matières, puis un chapitre à la fois. n : numéro du chapitre, -1 pour la table.
+function drawGuide(n) {
+  const G = GUIDE[LANG], box = $("guideBody"), pic = (s, c) => `<span class="gBtn ${c}">${s}</span>`;
+  const txt = s => s.replace(/\{vert:(.*?)\}/g, (a, x) => pic(x, "ok")).replace(/\{orange:(.*?)\}/g, (a, x) => pic(x, "wait")).replace(/\[\[(.*?)\]\]/g, (a, x) => pic(x, "dark")).replace(/\[_(.*?)_\]/g, (a, x) => pic(x, ""));
+  const block = b => typeof b === "string" ? `<p>${txt(b)}</p>` : b.pas ? `<ol>${b.pas.map(l => `<li><span>${txt(l)}</span></li>`).join("")}</ol>` : `<dl>${b.mots.map(l => { const [w, x] = l.split(" | "); return `<div><dt>${txt(w)}</dt><dd>${txt(x)}</dd></div>`; }).join("")}</dl>`;
+  const line = ([p, title, sum], i) => `<button data-g="${i}"><span class="gNum">${i + 1}</span><span class="grow"><b>${title}</b><span class="sub">${sum}</span></span>${duo(p, 24)}</button>`;
+  $("guideHead").innerHTML = n < 0 ? "" : `<button class="text" data-g="-1">${CARET}${t("Table des matières")}</button>`; $("guideTitle").hidden = n >= 0;
+  box.innerHTML = n < 0 ? `<p class="gNote">${duo("warn", 22)}<span>${GUIDE.note[LANG]}</span></p><h3 class="gToc">${t("Table des matières")}</h3><nav class="gList">${G.map(line).join("")}</nav>`
+    : `<div class="gTop"><span class="sub">${t("Chapitre {n}", { n: n + 1 })}</span><h2>${duo(G[n][0], 28)}${G[n][1]}</h2></div>` + G[n][3].map(([h, ...blocks]) => `<section><h3>${h}</h3>${blocks.map(block).join("")}</section>`).join("") + (G[n + 1] ? `<div class="sub gNext">${t("Chapitre suivant")}</div><nav class="gList">${line(G[n + 1], n + 1)}</nav>` : "");
+  $("guide").scrollTop = 0;
+}
+$("guide").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) { drawGuide(+b.dataset.g); $("guide").focus({ preventScroll: true }); } });
+$("guideBtn").onclick = () => { touched.guide = Date.now(); $("guide").showModal(); drawGuide(-1); };
+// Toutes les fenêtres se ferment en touchant à côté, ou avec la croix en haut à droite. Pour une question, cela veut dire « non ».
+async function shutBox(d) {
+  if (d.dirty && !await say(t("Fermer sans enregistrer ?\nTes changements seront perdus."), { yes: t("Fermer") })) return;
+  d.returnValue = ""; d.close("");
+}
+for (const d of document.querySelectorAll("dialog")) {
+  const beside = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }, x = document.createElement("button"); let out = false;
+  d.addEventListener("pointerdown", e => { out = beside(e); }); d.addEventListener("click", e => { if (out && beside(e)) shutBox(d); out = false; });
+  x.type = "button"; x.className = "x"; x.innerHTML = svgIcon('<path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/>', 20); x.setAttribute("aria-label", t("Fermer")); x.onclick = () => shutBox(d); d.prepend(x);
+  d.tabIndex = -1; d.autofocus = true;   // le lecteur d'écran commence par la fenêtre, pas par la croix
+}
+// Fiche d'un médicament : on ne perd pas des changements par erreur.
+for (const e of ["input", "click"]) $("medForm").addEventListener(e, ev => { if (e === "input" || (ev.target.closest("button[type=button]"))) $("medDlg").dirty = true; });
+$("medDlg").addEventListener("close", () => { $("medDlg").dirty = false; });
+// Historique des versions : une branche par version, qui rejoint la ligne principale à la mise en ligne.
+let allVers = false;
+function drawVersions() {
+  $("versions").innerHTML = VERSIONS.slice(0, allVers ? undefined : 5).map(([v, at, fr, th]) => { const d = new Date(at);
+    return `<div class="vers num"><div class="top">${v ? `<b>${v}</b> · ` : ""}<span class="sub">${d.toLocaleDateString(locale(), { day: "numeric", month: "short" })} · ${clock(d)}</span></div><ul>${(LANG === "th" ? th : fr).map(l => `<li>${l}</li>`).join("")}</ul></div>`; }).join("");
+  $("versAll").hidden = allVers || VERSIONS.length <= 5;
+}
+$("versAll").onclick = () => { allVers = true; drawVersions(); };
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
 const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];
 let foldState = {}; try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) ?? {}; } catch {}
+const AUTO = ["fSet", "fMeds", "shareCard", "fSave", "fVers"];   // sections du bas : fermées à l'ouverture, et refermées après 5 minutes sans y toucher
 const foldText = () => { $("foldAll").textContent = t(folds.some(f => f.open) ? "Tout replier" : "Tout ouvrir"); };
 folds.forEach(f => {
-  if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
-  f.addEventListener("toggle", () => { foldState[f.id] = f.open; keep(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fSave" && f.open) window.Sync?.listSaves(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
+  if (AUTO.includes(f.id)) { if (f.id !== "shareCard" || S.linked) f.open = false; } else if (f.id in foldState && f.id !== "fTemp") f.open = foldState[f.id];
+  f.addEventListener("toggle", () => { touched[f.id] = Date.now(); if (f.id === "fVers" && f.open) drawVersions(); foldState[f.id] = f.open; keep(FOLD_KEY, JSON.stringify(foldState)); foldText(); if (f.id === "fSave" && f.open) window.Sync?.listSaves(); if (f.open) { drawWheels(); if (f.id === "fCurve") render(); } });
 });
+for (const e of ["pointerdown", "keydown", "input"]) addEventListener(e, ev => { for (let n = ev.target; n?.closest; n = n.parentElement) { const id = n.dataset?.m ?? n.id; if (id in touched) touched[id] = Date.now(); } }, true);
+// Rien ne se ferme pendant qu'un message est ouvert ou qu'on écrit. La page ne bouge pas sous les yeux.
+function closeIdle() {
+  if ($("guide").open && Date.now() - (touched.guide ?? 0) > IDLE) $("guide").close();
+  if (document.querySelector("dialog[open]")) return;
+  const now = Date.now(), old = id => now - (touched[id] ?? 0) > IDLE, writing = el => el.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  const shut = folds.filter(f => AUTO.includes(f.id) && f.open && old(f.id) && !writing(f) && (f.id !== "shareCard" || S.linked)), meds = [openMeds, peek].flatMap(s => [...s].filter(old).map(id => [s, id])); if (!shut.length && !meds.length) return;
+  const mark = [...document.querySelectorAll("main > *")].find(e => { const r = e.getBoundingClientRect(); return r.height && r.top >= 0; }), y = mark?.getBoundingClientRect().top;
+  shut.forEach(f => { f.open = false; if (f.id === "fVers") allVers = false; }); meds.forEach(([s, id]) => s.delete(id)); if (meds.length) render();
+  if (mark && scrollY > 0) requestAnimationFrame(() => { const d = mark.getBoundingClientRect().top - y; if (Math.abs(d) > 1) scrollBy(0, d); });
+}
 // La température est toujours ouverte quand on ouvre l'app ou qu'on y revient.
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") $("fTemp").open = true; });
 // Un ordinateur ignore ce réglage (il a déjà son zoom) : le choix n'y est pas montré.
@@ -689,12 +788,21 @@ $("textBtn").onclick = () => { S.hideText = !S.hideText; save(); };
 $("tback").onclick = async () => { const r = await ask(t("Température à une autre heure"), Date.now(), { v: 0 }); if (r) addTemp(r.v, r.at); };
 $("tundo").onclick = async () => { const last = [...S.temps].sort((a, b) => a.at - b.at).pop(); if (last && await say(t("Annuler la mesure {v} °C de {h} ?", { v: fmt(last.v), h: clock(last.at) }), { yes: t("Oui"), no: t("Non") })) { S.temps = S.temps.filter(x => x.id !== last.id); $("undoBar").hidden = true; save(); } };
 
-function drawLang() { applyLang(); foldText(); drawWheels(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
+// Police des titres et des grands chiffres, au choix sur chaque téléphone. Les largeurs des roulettes en dépendent : recalculées quand elle est chargée.
+const FONT = "suivi-medicaments-police";
+function setFont() {
+  const f = localStorage.getItem(FONT) === "Literata" ? "Literata" : "Bitter"; document.documentElement.style.setProperty("--titres", f);
+  for (const b of $("fontTabs").children) { const on = b.dataset.font === f; b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on); }
+  document.fonts?.load(`800 20px ${f}`).then(() => { document.querySelectorAll(".drum .lb").forEach(b => { b.lang = ""; }); drawWheels(); }, () => {});
+}
+$("fontTabs").onclick = e => { const b = e.target.closest("button"); if (b) { keep(FONT, b.dataset.font); setFont(); } };
+setFont();
+function drawLang() { applyLang(); document.querySelectorAll("dialog > .x").forEach(x => x.setAttribute("aria-label", t("Fermer"))); foldText(); drawWheels(); drawVersions(); $("ver").textContent = VERSION + " · " + new Date(VERSION_DATE).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }); render(); window.Sync?.draw(); }
 $("langBtn").onclick = () => { LANG = LANG === "th" ? "fr" : "th"; keep(LANG_KEY, LANG); drawLang(); };
 drawLang();
-setInterval(() => { ticking = true; render(); ticking = false; }, 30000);
+setInterval(() => { ticking = true; closeIdle(); render(); ticking = false; }, 30000);
 let lastW = innerWidth; window.addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; drawWheels(); render(); } });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { fitText(); render(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { fitText(); closeIdle(); render(); } });
 matchMedia("(orientation:portrait)").addEventListener("change", fitText);
 window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); good = JSON.stringify(S); render(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

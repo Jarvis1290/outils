@@ -355,7 +355,7 @@
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;
   // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
-  if (!("fSet" in foldState) && !S.linked) $("fSet").open = true; draw();
+  if (foldState.fSet !== false && !S.linked) $("fSet").open = true; draw();
 
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   (async () => {
