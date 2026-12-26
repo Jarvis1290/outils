@@ -13,6 +13,12 @@ module.exports = { chromium: { launch: async o => {
         console.log('SAY|' + this.querySelector('h2').textContent + '\n' + this.querySelector('#sayBody').innerText);
         if (!window.__hold) document.getElementById('sayYes').click();
       };
+      // Médicaments et sections du bas ouverts d'office, sans fermeture automatique, sauf si le test met « sessionStorage.__shut ».
+      addEventListener('DOMContentLoaded', () => { try {
+        if (sessionStorage.__shut || typeof openMeds === 'undefined') return;
+        for (const id of [...S.meds.map(m => m.id), ...AUTO]) Object.defineProperty(touched, id, { get: () => 9e15, set() {}, enumerable: true });
+        S.meds.forEach(m => openMeds.add(m.id)); openItems.has = () => true; for (const id of ['fSet', 'fMeds', 'shareCard', 'fSave']) $(id).open = true; render();
+      } catch {} });
     });
     c.on('console', m => { if (m.text().startsWith('SAY|')) m.page().emit('dialog', { message: () => m.text().slice(4), accept() {}, dismiss() {} }); });
     return c;
