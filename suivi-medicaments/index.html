@@ -27,11 +27,16 @@ main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:16
 html[lang=th] body{line-height:1.55;} html[lang=th] h1{line-height:1.45;} html[lang=th] .now .big{font-size:32px; line-height:1.3;}
 header{display:flex; align-items:center; gap:8px; margin:0 0 10px;}
 header svg{flex:none;}
-header h1{flex:1; min-width:0; text-align:center; font-size:18px; line-height:1.2; margin:0; font-weight:600; font-family:Fraunces,Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
-#todayTxt{flex:none; max-width:50px; font-size:12px; line-height:1.3; text-align:right;}
+.brand{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.8vw,9px);}
+.pill2{flex:none; width:clamp(24px,7.8vw,32px); height:auto;}
+.pill2.flip{transform:scaleX(-1);}
+header h1{min-width:0; text-align:center; font-size:clamp(18px,calc(9.4vw - 11.8px),27px); line-height:1.02; margin:0; font-weight:800; font-family:Fraunces,Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.02em; text-wrap:balance;}
+h1:lang(th){font-size:clamp(17px,5.4vw,23px); line-height:1.3; letter-spacing:0;}
+#todayTxt{flex:none; max-width:50px; font-size:12px; line-height:1.3;}
 #langBtn{flex:none; min-height:44px; min-width:48px; padding:0 8px; display:grid; place-items:center;}
 #langBtn svg{display:block; width:30px; height:20px; border-radius:2px; box-shadow:0 0 0 1px var(--rule);}
-@media (max-width:360px){ header{gap:6px;} header h1{font-size:17px;} }
+@media (max-width:360px){ header{gap:6px;} }
+@media (max-width:312px){ #todayTxt{display:none;} }
 #online{display:flex; flex-wrap:wrap; justify-content:center; gap:4px 14px; margin:0 0 8px; font-size:13px; font-weight:600;}
 #online[hidden]{display:none;}
 #online span{display:inline-flex; align-items:center; gap:6px; overflow-wrap:anywhere;}
@@ -299,9 +304,8 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <body>
 <main>
   <header>
-    <svg width="28" height="28" viewBox="2 2 30 30" aria-hidden="true"><g transform="rotate(-35 17 17)" stroke="#1B1B1A" stroke-width="1.8"><path d="M17 10H9a7 7 0 000 14h8z" fill="#3D5A80"/><path d="M17 10h8a7 7 0 010 14h-8z" fill="#F4AE45"/></g></svg>
-    <h1>Suivi des médicaments</h1>
     <span class="sub" id="todayTxt"></span>
+    <div class="brand"><svg class="pill2" viewBox="2 2 30 30" aria-hidden="true"><g transform="rotate(-35 17 17)" stroke="#1B1B1A" stroke-width="1.8"><path d="M17 10H9a7 7 0 000 14h8z" fill="#3D5A80"/><path d="M17 10h8a7 7 0 010 14h-8z" fill="#F4AE45"/><path d="M8.500 13.500h5" stroke="#fff" stroke-opacity=".7" stroke-linecap="round" fill="none"/></g></svg><h1>Suivi des médicaments</h1><svg class="pill2 flip" viewBox="2 2 30 30" aria-hidden="true"><g transform="rotate(-35 17 17)" stroke="#1B1B1A" stroke-width="1.8"><path d="M17 10H9a7 7 0 000 14h8z" fill="#3D5A80"/><path d="M17 10h8a7 7 0 010 14h-8z" fill="#F4AE45"/><path d="M8.500 13.500h5" stroke="#fff" stroke-opacity=".7" stroke-linecap="round" fill="none"/></g></svg></div>
     <button class="btn" id="langBtn"></button>
   </header>
   <button class="alertBar" id="offBar" aria-live="polite" hidden></button>
