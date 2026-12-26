@@ -2,9 +2,9 @@
 // Tout est gardé dans le téléphone dès la première ouverture : page, icônes, polices.
 // La page : réseau d'abord (nouvelle version au lancement suivant), mais si le réseau ne répond pas
 // en 4 s, la copie du téléphone s'ouvre tout de suite (mode avion, réseau faible).
-const CACHE = "planning-horaire-v3.2.1";
+const CACHE = "planning-horaire-v3.3";
 const PREFIX = "planning-horaire-";
-const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/bitter.woff2"];
+const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/bitter.woff2", "./fonts/literata.woff2"];
 const TIMEOUT = 4000;
 
 self.addEventListener("install", e => {
@@ -46,8 +46,15 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {   // icônes, polices… : téléphone d'abord
-    if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
-    return r;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then(h => h || Response.error()))));
+  // icônes, polices… : réseau d'abord aussi (jamais un vieux fichier avec une page neuve), la copie du téléphone si ça traîne
+  e.respondWith(new Promise(ok => {
+    let t;
+    const copy = () => caches.match(req, { ignoreSearch: true });
+    fetch(req, { cache: "no-cache" }).then(r => {
+      clearTimeout(t);
+      if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); ok(r); }
+      else copy().then(h => ok(h || r));
+    }).catch(() => { clearTimeout(t); copy().then(h => ok(h || Response.error())); });
+    t = setTimeout(() => copy().then(h => h && ok(h)), 2500);
+  }));
 });

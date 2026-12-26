@@ -11,6 +11,7 @@
 <link rel="preload" href="fonts/bitter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{var D=document.documentElement.dataset,G=function(k,d){return localStorage.getItem(k)||d};var o=G("ph-v3","");if(!o)localStorage.setItem("ph-rail","b");if(o!=="2"){localStorage.setItem("ph-v3","2");localStorage.setItem("ph-theme","kindle")}D.phTheme=G("ph-theme","kindle");D.rail=G("ph-rail","b");D.ricons=G("ph-ricons","b");var z=D.phTheme,k=z==="bleu"||z==="fonce"||(z==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.querySelector("meta[name=theme-color]").content=z==="bleu"?"#0B0A20":k?"#191A17":"#E9E6DF";document.querySelector("meta[name=color-scheme]").content=k?"dark":"only light";}catch(e){}</script>
 <style>
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:Bitter;src:url(fonts/bitter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 /* Planning Horaire v2.0 — thème pistache mat V18 : barre d'icônes, tuiles arrondies, clair ou foncé */
 :root{
@@ -603,11 +604,11 @@ body.remind .app{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .ico{color:var(--ic,currentColor)}
 button:focus,[tabindex]:focus{outline:none}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--foc);outline-offset:2px}
-html,body{background:var(--bg)}body{font-size:15px;line-height:1.4}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{background:var(--bg)}body{font-size:15px;line-height:1.4}
 
 /* en-tête : icône de la page, titre au milieu, Reset à droite */
 header.top{position:relative;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:0;min-height:52px;margin:0 0 8px;padding:0 54px;text-align:center}
-header.top h1{font:800 26px/1.15 var(--t);letter-spacing:-.01em}
+header.top h1{font:800 27px/1.05 var(--t);letter-spacing:-.02em}
 header.top small{font-size:14px}header.top small:empty{display:none}
 #hico{position:absolute;left:4px;top:12px;display:flex}#hico .ico{width:27px;height:27px}
 #rst{position:absolute;right:0;top:2px;width:52px;height:48px;border:0;background:none;color:inherit;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;font-weight:600;line-height:1;cursor:pointer}#rst .ico{width:22px;height:22px}
@@ -616,11 +617,11 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 
 /* cartes, boutons, choix : plats, un trait, petits coins */
 .card{background:var(--surf);border:1.5px solid var(--edge);border-radius:6px;box-shadow:none}
-.btn{min-height:52px;border:1.5px solid var(--edge);border-radius:4px;background:var(--acc);color:var(--on-acc);font-size:16px;font-weight:700;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn{min-height:52px;border:1.5px solid var(--edge);border-radius:4px;background:var(--acc);color:var(--on-acc);font-size:15px;font-weight:600;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost,.btn.sec,.rord .btn{background:var(--surf);color:var(--fg);border:1.5px solid var(--edge);min-height:48px;font-size:15px;font-weight:600}
 .btn.sec{margin:0;padding:6px 8px;font-family:var(--f)}
 .btn.danger{background:none;color:var(--bad);border:1.5px solid var(--bad)}
-.btn.fin{min-height:54px;margin-top:12px;font-size:17px}.btn.fin .ico{color:inherit}
+.btn.fin{min-height:54px;margin-top:12px;font-size:16px}.btn.fin .ico{color:inherit}
 .btn:active,.chip:active,.seg2 button:active,.stepper button:active,.xbtn:active,.mini button:active{filter:brightness(.93)}
 .lnk{min-height:48px;padding:6px 8px;border-radius:4px;color:var(--fg);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .lnk .ico{text-decoration:none}
@@ -645,7 +646,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .grid .c{border:1.5px solid var(--edge);border-radius:4px}.grid .c.on{background:var(--acc);border-color:var(--edge)}
 .rord .it{background:none;border:1px solid var(--line);border-radius:4px}.rord .it .ico{color:var(--fg)}
 .rord .it button{border:1.5px solid var(--edge);border-radius:4px;background:var(--surf)}
-.secb{border:1.5px solid var(--edge);border-radius:6px;box-shadow:none;font:800 17px var(--t)}.secb .ico{color:var(--fg)}
+.secb{border:1.5px solid var(--edge);border-radius:6px;box-shadow:none;font:800 21px var(--t);letter-spacing:-.01em;display:grid;grid-template-columns:28px 1fr 28px;text-align:center;padding:8px 14px}.secb span{grid-column:2;grid-row:1}.secb .ico{grid-column:3;grid-row:1;justify-self:end}.secb .ico{color:var(--fg)}
 .sec{font-size:17px}
 .hint{border:1.5px solid var(--line);border-radius:6px;background:none;font-size:14px}.hint .ico{color:var(--fg)}
 .swr{font-size:15px}button.swr{font-size:15px;min-height:48px}
@@ -684,7 +685,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 
 /* rappel de sauvegarde, messages */
 #remind{padding:0;gap:0;border:1.5px solid var(--edge);border-radius:4px;background:var(--surf);color:var(--fg);box-shadow:none;overflow:hidden;left:14px;right:14px;max-width:460px}
-#remind .go{border-radius:0;background:var(--acc);color:var(--on-acc);min-height:54px;font-size:16px}
+#remind .go{border-radius:0;background:var(--acc);color:var(--on-acc);min-height:54px;font-size:15px}
 #remind .later{border-radius:0;color:var(--fg);font-size:15px;min-height:54px;padding:6px 14px;border-left:1.5px solid var(--edge)}
 :root[data-rail="b"] #remind{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{background:var(--fg);color:var(--surf);border-radius:6px;font-size:15px}
@@ -773,7 +774,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 /* sauvegarde */
 .sv-btn.sv-imp{color:var(--fg)!important}
 .sv-carte{border:1.5px solid var(--edge)!important;border-radius:6px!important;background:var(--surf)!important}
-.sv-btn{border:1.5px solid var(--edge)!important;border-radius:4px!important;min-height:48px}.sv-btn.sv-save{background:var(--acc)!important;color:var(--on-acc)!important}
+.sv-titre{font:800 20px var(--t)!important}.sv-btn{font-size:15px!important;font-weight:600!important;border:1.5px solid var(--edge)!important;border-radius:4px!important;min-height:48px}.sv-btn.sv-save{background:var(--acc)!important;color:var(--on-acc)!important}
 .sv-msg{border-radius:6px!important}
 /* petits effets gardés */
 @keyframes fxKnobOn{0%{left:3px;width:20px}40%{left:12px;width:28px}100%{left:24px;width:20px}}
@@ -1015,7 +1016,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "3.2.1", APP_DATE = "26.12.2026";
+var APP_VERSION = "3.3", APP_DATE = "26.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -1062,7 +1063,7 @@ function weekNum(d){ var x=dayStart(d); x.setDate(x.getDate()+3-((x.getDay()+6)%
 function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function ls(k,def){ try{ var v=localStorage.getItem(k); return v==null?def:v; }catch(e){ return def; } }
-var HIST_PREFS={"ph-theme":1,"ph-rail":1,"ph-ricons":1,"ph-order":1,"ph-betn":1,"ph-betd":1,"ph-idle":1,"ph-show":1,"ph-day":1};
+var HIST_PREFS={"ph-theme":1,"ph-rail":1,"ph-ricons":1,"ph-order":1,"ph-betn":1,"ph-betd":1,"ph-idle":1,"ph-show":1,"ph-day":1,"ph-font":1};
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} if(HIST_PREFS[k]&&typeof Hist!=="undefined") Hist.ping(); }
 var toastT;
 function toast(t){ var m=$(".toast"); if(!m){ m=el("div","toast"); document.body.appendChild(m); } m.textContent=t; m.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){ m.classList.remove("on"); },2600); }
@@ -1671,6 +1672,21 @@ function barShow(){ document.body.classList.add("bar"); clearTimeout(barT); barT
   // toucher ailleurs la range tout de suite
   document.addEventListener("pointerdown",function(e){ if(e.target.closest("#rail,#tongue,#sheetBack")||sheets.length) return; clearTimeout(barT); barT=setTimeout(function(){ document.body.classList.remove("bar"); },250); });
 })();
+// Taille de l'app : « Auto » suit les gros caractères du téléphone, sinon 75, 100 ou 125 % (même code que Suivi des médicaments)
+function zoomV(){ var z=+ls("ph-size","0"); return [75,100,125].indexOf(z)<0?0:z; }
+function textScale(){
+  var d=document.createElement("div"); d.style.cssText="position:absolute;visibility:hidden;font-size:medium;width:calc(100px * env(preferred-text-scale, 1))"; document.body.append(d);
+  var k=Math.max(d.offsetWidth/100,parseFloat(getComputedStyle(d).fontSize)/16);
+  if(CSS.supports("font","-apple-system-body")){ d.style.font="-apple-system-body"; k=Math.max(k,parseFloat(getComputedStyle(d).fontSize)/17); }
+  d.remove(); return k;
+}
+function fitText(){
+  var z=zoomV(), k=z?z/100:textScale(), across=matchMedia("(orientation:landscape)").matches, w=(across?Math.max:Math.min)(screen.width,screen.height), big=z?z!==100:k>1.05&&!across&&w>320&&w<700;
+  var c=(big?"width="+Math.max(Math.min(w,z?288:320),Math.round(w/k)):"width=device-width, initial-scale=1")+", viewport-fit=cover, maximum-scale=2", m=$('meta[name="viewport"]'); if(m.content!==c) m.content=c;
+}
+function setFont(x){ if(x) lsSet("ph-font",x); document.documentElement.style.setProperty("--t",ls("ph-font","Bitter")==="Literata"?"Literata,Georgia,serif":"Bitter,Georgia,serif"); }
+fitText(); setFont();
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) fitText(); });
 function themeBar(){ var cs=getComputedStyle(document.documentElement), m=$('meta[name="theme-color"]'), n=$('meta[name="color-scheme"]'); if(m) m.content=cs.getPropertyValue("--bg").trim()||"#E9E6DF"; if(n) n.content=/dark/.test(cs.colorScheme)?"dark":"only light"; }
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",function(){ themeBar(); });
 function renderPop(sh){
@@ -2203,6 +2219,8 @@ function renderSettings(v){
   var a=el("div","card stack");
   a.appendChild(segRow("Ma page du jour",[["cadran","Cadran"],["agenda","Agenda"]],dayMode(),function(x){ lsSet("ph-day",x); render(); }));
   a.appendChild(segRow("Thème",THEMES,H.phTheme,function(x){ setTheme(x); render(); }));
+  if(!matchMedia("(pointer:fine)").matches) a.appendChild(segRow("Taille de l'app",[["0","Auto"],["75","75 %"],["100","100 %"],["125","125 %"]],String(zoomV()),function(x){ lsSet("ph-size",x); fitText(); render(); }));
+  a.appendChild(segRow("Police des titres",[["Bitter","Bitter"],["Literata","Literata"]],ls("ph-font","Bitter")==="Literata"?"Literata":"Bitter",function(x){ setFont(x); render(); }));
   a.appendChild(segRow("Barre d'icônes",[["g","À gauche"],["d","À droite"],["b","En bas"]],H.rail,function(x){ H.rail=x; lsSet("ph-rail",x); buildRail(); render(); }));
   if(H.rail!=="b") a.appendChild(segRow("Icônes de la barre",[["h","En haut"],["b","En bas"]],H.ricons,function(x){ H.ricons=x; lsSet("ph-ricons",x); buildRail(); render(); }));
   var od=el("div"); od.appendChild(el("div","lbl","Ordre de la barre d'icônes"));
@@ -2275,7 +2293,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2447,10 +2465,11 @@ function renderRemind(){
 })();
 
 // réglages d'affichage (dans la sauvegarde et dans l'historique ; sans la vue liste/barres pour l'historique)
-function prefsNow(noView){ var p={k32:1,day:dayMode(),theme:H.phTheme,rail:H.rail,ricons:H.ricons,order:tabOrder().join(","),betn:ls("ph-betn","3"),betd:ls("ph-betd","0"),idle:ls("ph-idle","5"),show:ls("ph-show","20")}; if(!noView) p.wview=weekView; return p; }
+function prefsNow(noView){ var p={k32:1,font:ls("ph-font","Bitter"),day:dayMode(),theme:H.phTheme,rail:H.rail,ricons:H.ricons,order:tabOrder().join(","),betn:ls("ph-betn","3"),betd:ls("ph-betd","0"),idle:ls("ph-idle","5"),show:ls("ph-show","20")}; if(!noView) p.wview=weekView; return p; }
 function applyPrefs(pf){ if(pf.day==null){ pf=clone(pf); delete pf.theme; delete pf.rail; delete pf.ricons; } else lsSet("ph-day",pf.day==="agenda"?"agenda":"cadran"); // sauvegarde d'avant la 3.0 : on garde le style actuel
   if(!pf.k32){ pf=clone(pf); delete pf.theme; } // avant la 3.2, « clair » était le pistache mis d'office
   [["phTheme","theme","ph-theme"],["rail","rail","ph-rail"],["ricons","ricons","ph-ricons"]].forEach(function(x){ if(pf[x[1]]){ H[x[0]]=pf[x[1]]; lsSet(x[2],pf[x[1]]); } });
+  if(pf.font) setFont(pf.font==="Literata"?"Literata":"Bitter");
   if(pf.order) lsSet("ph-order",pf.order); if(pf.betn!=null) lsSet("ph-betn",pf.betn); if(pf.betd!=null) lsSet("ph-betd",pf.betd); if(pf.idle!=null) lsSet("ph-idle",pf.idle); if(pf.show!=null) lsSet("ph-show",pf.show); if(pf.wview){ weekView=pf.wview; lsSet("ph-wview",pf.wview); } themeBar(); buildRail(); }
 
 // ---------- v2.4 : historique des changements (timeline dans la barre, retour à un état) ----------
@@ -2479,7 +2498,7 @@ var Hist=(function(){
       if(x!==y){ out.push(pre+FD[f]+" "+fv(f,x)+" → "+fv(f,y)); n++; } });
     if(!n && !!a.touched!==!!b.touched) out.push(pre+(b.touched?"journée comptée":"journée remise à vide"));
   }
-  var PN={day:["Page du jour",{cadran:"cadran",agenda:"agenda"}],theme:["Thème",{auto:"auto",clair:"clair",fonce:"foncé",bleu:"bleu"}],rail:["Barre d'icônes",{g:"à gauche",d:"à droite",b:"en bas"}],ricons:["Icônes de la barre",{h:"en haut",b:"en bas"}],order:["Ordre des onglets"],betn:["Bêtises par jour"],betd:["Bêtises discrètes",{"0":"non","1":"oui"}],idle:["Page vivante"],show:["La page fait sa vie"]};
+  var PN={day:["Page du jour",{cadran:"cadran",agenda:"agenda"}],font:["Police des titres",{Bitter:"Bitter",Literata:"Literata"}],theme:["Thème",{auto:"auto",kindle:"Kindle",clair:"pistache",fonce:"foncé",bleu:"bleu"}],rail:["Barre d'icônes",{g:"à gauche",d:"à droite",b:"en bas"}],ricons:["Icônes de la barre",{h:"en haut",b:"en bas"}],order:["Ordre des onglets"],betn:["Bêtises par jour"],betd:["Bêtises discrètes",{"0":"non","1":"oui"}],idle:["Page vivante"],show:["La page fait sa vie"]};
   function describe(A,B){
     var L=[], k=null, a=A.d, b=B.d;
     function add(kind,t){ if(!k) k=kind; L.push(t); }
