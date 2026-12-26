@@ -1,5 +1,6 @@
 // Historique des versions, la plus récente en haut : [numéro, mise en ligne, changements en français, en thaï]. À compléter à chaque publication.
 const VERSIONS = [
+  ["24.4", "2026-12-26T18:42:00Z", ["Graphique : le jour de la semaine à la place du mois"], ["กราฟ: แสดงวันในสัปดาห์แทนเดือน"]],
   ["24.3", "2026-12-26T18:34:00Z", ["Médicament arrêté : l'heure est affichée", "Graphique : les deux prochaines prises"], ["ยาที่หยุดแล้ว: แสดงเวลาด้วย", "กราฟ: แสดงยา 2 ครั้งถัดไป"]],
   ["24.2", "2026-12-26T10:46:00Z", ["Paramètres et versions en petite bulle, collée au bouton", "Barre simple tout en bas"], ["ตั้งค่าและเวอร์ชันเปิดเป็นฟองเล็กติดกับปุ่ม", "แถบปุ่มเรียบง่ายด้านล่างสุด"]],
   ["24.1", "2026-12-26T10:15:00Z", ["« Paramètres » et « Versions » en petits liens tout en bas", "Taille de l'app dans les paramètres", "Créateurs de l'app, avec les versions", "Drapeau plus petit et plus discret", "Graphique : les doses sous la courbe", "Historique : la roulette des températures tourne sans fin"], ["“ตั้งค่า” และ “เวอร์ชัน” เป็นลิงก์เล็กด้านล่างสุด", "ขนาดของแอปย้ายไปอยู่ในตั้งค่า", "ผู้สร้างแอป อยู่กับเวอร์ชัน", "ธงเล็กลงและดูเรียบขึ้น", "กราฟ: ยาอยู่ใต้เส้นอุณหภูมิ", "ประวัติ: วงล้ออุณหภูมิหมุนวนได้ไม่สิ้นสุด"]],
