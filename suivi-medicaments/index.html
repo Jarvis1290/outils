@@ -11,7 +11,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Fraunces; src:url(fonts/fraunces.woff2) format("woff2"); font-weight:100 900; font-display:swap;}
 :root{
   /* Ambiance liseuse : papier gris crème, encre noir mat, coins presque carrés. */
   --ground:#E9E6DF; --ink:#1B1B1A; --soft:#5F5C56; --box:#F5F3EE; --rule:#D3CFC5; --accent:#1B1B1A; --onAccent:#F5F3EE;
@@ -25,7 +27,7 @@ main{max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:16
 html[lang=th] body{line-height:1.55;} html[lang=th] h1{line-height:1.45;} html[lang=th] .now .big{font-size:32px; line-height:1.3;}
 header{display:flex; align-items:center; gap:8px; margin:0 0 10px;}
 header svg{flex:none;}
-header h1{flex:1; min-width:0; text-align:center; font-size:19px; line-height:1.2; margin:0; font-weight:700; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
+header h1{flex:1; min-width:0; text-align:center; font-size:18px; line-height:1.2; margin:0; font-weight:600; font-family:Fraunces,Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif; letter-spacing:-.01em; text-wrap:balance;}
 #todayTxt{flex:none; max-width:50px; font-size:12px; line-height:1.3; text-align:right;}
 #langBtn{flex:none; min-height:44px; min-width:48px; padding:0 8px; display:grid; place-items:center;}
 #langBtn svg{display:block; width:30px; height:20px; border-radius:2px; box-shadow:0 0 0 1px var(--rule);}
@@ -62,7 +64,7 @@ svg{display:block;}
 #fTemp[open] > summary{margin-bottom:0; min-height:44px;}
 .fold > summary{list-style:none; display:grid; grid-template-columns:24px 1fr 24px; align-items:center; min-height:52px; cursor:pointer;}
 .fold > summary::-webkit-details-marker{display:none;}
-.fold > summary h2{grid-column:2; text-align:center; font-size:17px; font-family:Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif;}
+.fold > summary h2{grid-column:2; text-align:center; font-size:19px; font-weight:600; font-family:Fraunces,Georgia,"Noto Serif","Noto Serif Thai","Times New Roman",serif;}
 .fold > summary svg:last-child{justify-self:end; transition:transform .15s;}
 .fold[open] > summary svg:last-child{transform:rotate(180deg);}
 .fold[open] > summary{margin-bottom:8px; border-bottom:1px solid var(--rule);}
@@ -72,7 +74,8 @@ svg{display:block;}
 #fSave{--k:#2F6B46; --kb:#D9E8DD;}
 .fold.sub-fold > summary{margin:0 -12px; padding:0 12px; background:var(--kb); color:var(--k);}
 .fold.sub-fold[open] > summary{margin-bottom:12px; border-bottom:1.5px solid var(--k);}
-.sub-fold > summary h2{font-size:16px;}
+.sub-fold > summary h2{font-size:17px;}
+.med h2,dialog h2{font-family:Fraunces,Georgia,"Noto Serif Thai",serif; font-weight:600;}
 .eff .grow{min-width:0; line-height:1.3;} .eff .t{white-space:nowrap;}
 @media (max-width:360px){ .eff{flex-wrap:wrap; gap:2px 8px;} .eff .grow{flex:1 0 calc(100% - 40px);} .eff .t{margin-left:30px; margin-right:auto;} }
 .bottom{display:flex; justify-content:center; gap:28px; margin:-6px 0;}
@@ -312,14 +315,14 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   </section>
 
   <details class="card fold" id="fTemp" open>
-    <summary><h2>Température</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <summary><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M212,56a28,28,0,1,0,28,28A28,28,0,0,0,212,56Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,212,96Zm-84,57V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232Z"/></svg><h2>Température</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
     <div class="bar"><span id="lastTemp" class="num" style="font-weight:700; font-size:17px"></span><button class="icon" id="tundo" aria-label="Annuler la dernière mesure"></button><button class="text" id="tback" style="margin-left:auto" aria-label="Noter à une autre heure">Autre heure</button></div>
     <div class="degs" id="degs" role="group" aria-label="Degrés"></div>
     <div class="chips" id="chips"></div>
   </details>
 
   <details class="card fold" id="fCurve" open>
-    <summary><h2>Graphique</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <summary><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/></svg><h2>Graphique</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
     <div class="drum" id="drum" role="slider" tabindex="0" aria-label="Période affichée"><div class="rg"></div><div class="shade"></div><div class="idx"></div></div>
     <div id="curve"></div>
     <div class="toggles"><button class="toggle" id="lineBtn"><i></i>Traits</button><button class="toggle" id="textBtn"><i></i>Texte</button></div>
@@ -327,7 +330,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   </details>
 
   <details class="card fold" id="fHist" open>
-    <summary><h2>Historique</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <summary><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></svg><h2>Historique</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
     <div class="drum" id="fDrum" role="slider" tabindex="0" aria-label="Filtre de l'historique"><div class="rg"></div><div class="shade"></div><div class="idx"></div></div>
     <div class="tFilter" id="tFilter" hidden><div class="drum" id="tDrum" role="slider" tabindex="0" aria-label="Filtrer les températures"><div class="rg"></div><div class="shade"></div><div class="idx"></div></div><button id="tDir"><i></i><i></i></button></div>
     <p class="note num" id="tInfo" aria-live="polite" hidden></p>
@@ -335,14 +338,14 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
   </details>
 
   <details class="card fold" id="fSet">
-    <summary><h2>Paramètres</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+    <summary><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></svg><h2>Paramètres</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
     <details class="fold sub-fold" id="fMeds">
-      <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><h2>Fiches des médicaments</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <summary><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.42,39.6a53.26,53.26,0,0,0-75.32,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31h0L216.43,114.91A53.31,53.31,0,0,0,216.42,39.6ZM103.61,205.09h0a37.26,37.26,0,0,1-52.7-52.69L96,107.31,148.7,160ZM205.11,103.6,160,148.69,107.32,96l45.1-45.09a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z"/></svg><h2>Fiches des médicaments</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
       <div id="medList"></div>
       <p class="note" id="medLock" hidden></p>
     </details>
     <details class="fold sub-fold" id="shareCard" open hidden>
-      <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6"/><path d="M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.800 3.500 5.500"/></svg><h2>Partage</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <summary><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1-7.37-4.89,8,8,0,0,1,0-6.22A8,8,0,0,1,192,112a24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.84,8,57,57,0,0,0-98.16,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></svg><h2>Partage</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
       <p id="shareState" style="margin:0; text-align:center" aria-live="polite"></p>
       <div id="sharePeople"></div>
       <p class="sub" id="shareWho" style="margin:2px 0 0; overflow-wrap:anywhere"></p>
@@ -353,7 +356,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
       </div>
     </details>
     <details class="fold sub-fold" id="fSave">
-      <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.500 9.500L12 14l4.500-4.500"/><path d="M4 15v5h16v-5"/></svg><h2>Sauvegarde</h2><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></summary>
+      <summary><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M178.34,165.66,160,147.31V208a8,8,0,0,1-16,0V147.31l-18.34,18.35a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,0l32,32a8,8,0,0,1-11.32,11.32ZM160,40A88.08,88.08,0,0,0,81.29,88.68,64,64,0,1,0,72,216h40a8,8,0,0,0,0-16H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.12A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,100.8,66,8,8,0,0,0,3.2,15.34,7.9,7.9,0,0,0,3.2-.68A88,88,0,0,0,160,40Z"/></svg><h2>Sauvegarde</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
       <div class="pair">
         <button class="btn main" id="export">Sauvegarder</button>
         <button class="btn" id="import">Restaurer</button>
