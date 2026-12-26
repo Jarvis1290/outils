@@ -90,9 +90,28 @@ svg{display:block;}
 .ic{flex:none; display:inline-block; vertical-align:-.16em;}
 .eff .grow{min-width:0; line-height:1.3;} .eff .t{white-space:nowrap;}
 @media (max-width:360px){ .eff{flex-wrap:wrap; gap:2px 8px;} .eff .grow{flex:1 0 calc(100% - 40px);} .eff .t{margin-left:30px; margin-right:auto;} }
-/* Petits liens du bas, deux par ligne. « Paramètres » s'ouvre juste au-dessus ; fermé, il ne prend pas de place. */
-.bottom{display:grid; grid-template-columns:auto auto; justify-content:center; gap:0 32px; margin:-6px 0;}
-#fSet:not([open]){display:none;}
+/* Barre du bas, et ses bulles collées au bouton touché. --ax : place de la pointe ; --mh : hauteur libre au-dessus. */
+.dock{position:relative;}
+.bottom{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:var(--line); border-radius:var(--rs); background:var(--box); overflow:hidden;}
+.bottom button{min-height:52px; padding:4px 3px; border:0; border-left:1px solid var(--rule); border-radius:0; background:none; color:inherit; font-size:12.5px; font-weight:600; line-height:1.3;}
+.bottom button:first-child{border-left:0;} .bottom button[aria-expanded=true]{background:var(--ink); color:var(--box);}
+.bottom button:focus-visible{outline-offset:-3px;}
+.pop:not([open]){display:none;}
+.dock > .pop{position:absolute; z-index:6; inset:auto 0 calc(100% + 13px); width:auto; max-width:none; max-height:none; margin:0; padding:0; overflow:visible; border:var(--line); border-radius:10px; background:var(--box); color:inherit; box-shadow:0 8px 26px rgba(0,0,0,.22);}
+.pop::after{content:""; position:absolute; left:var(--ax,50%); bottom:-9.5px; width:16px; height:16px; margin-left:-8px; border:solid var(--ink); border-width:0 1.5px 1.5px 0; background:var(--box); transform:rotate(45deg);}
+.pop > summary,.pop .sub-fold > summary{display:none!important;}
+.popIn{max-height:var(--mh,60vh); overflow:auto; overscroll-behavior:contain; border-radius:10px;}
+#vers .popIn{padding:18px 16px;}
+.pop .sub-fold{margin:0; padding:16px 14px; border:0; border-bottom:1px solid var(--rule); border-radius:0;} .pop .sub-fold:not([open]){display:none;}
+.cap{margin-bottom:8px; text-align:center;}
+.dial{display:flex; justify-content:space-between; padding:12px 12px 10px;}
+.dial button{display:grid; justify-items:center; gap:5px; min-width:48px; padding:0; border:0; background:none; color:inherit; font-size:12.5px; font-weight:600;}
+.dial span{--c:#1B1B1A; --cb:#E6E3DA; display:grid; place-items:center; width:46px; height:46px; border:1.5px solid var(--c); border-radius:50%; background:var(--cb); color:var(--c);}
+.dial b{font:800 17px var(--titres),Georgia,serif;}
+.dial [data-p=fMeds] span{--c:#3D5A80; --cb:#DDE4EC;} .dial [data-p=shareCard] span{--c:#8A4A9B; --cb:#EBDDEE;} .dial [data-p=fSave] span{--c:#2F6B46; --cb:#D9E8DD;}
+.dial [aria-expanded=true] span{background:var(--c); color:#fff;}
+#fSet:has(#shareCard[hidden]) [data-p=shareCard],#fSet:has(#sizes[hidden]) [data-p=sizes]{display:none;}
+@media (max-width:350px){.dial{padding:12px 8px 10px;} .dial button{font-size:11px;} .bottom button{font-size:11.5px;}}
 .pair{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 /* Prochaines doses */
 [hidden]{display:none !important;}
@@ -306,7 +325,7 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
 /* Mode d'emploi */
 .gNote{display:flex; gap:10px; margin:0 0 14px; padding:10px 12px; border:1px solid var(--rule); border-radius:var(--rs); font-size:14px; line-height:1.45;}
 .gNote .ic{color:#B4690E;}
-#guide > h2,#vers > h2{font-size:26px; margin:0 0 12px;}
+#guide > h2,#vers h2{font-size:26px; margin:0 0 12px;}
 #guideHead{position:sticky; top:-20px; z-index:1; margin:-8px 0 0; background:var(--box);}
 #guideHead button{display:flex; align-items:center; gap:4px; min-height:44px; padding:0; text-decoration:none; font-weight:700;}
 #guideHead svg{transform:rotate(90deg);}
@@ -405,8 +424,10 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     <div id="hist" class="days"></div>
   </details>
 
-  <details class="card fold" id="fSet">
-    <summary><svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m230.1 108.76l-31.85-18.14c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.6 104.6 0 0 0 162 32l-32 17.89h-4L94 32a104.6 104.6 0 0 0-34.11 19.25l-.16 36c-.7 1.12-1.37 2.26-2 3.41l-31.84 18.1a99.2 99.2 0 0 0 0 38.46l31.85 18.14c.64 1.16 1.31 2.29 2 3.41l.12 36A104.6 104.6 0 0 0 94 224l32-17.87h4L162 224a104.6 104.6 0 0 0 34.08-19.25l.16-36c.7-1.12 1.37-2.26 2-3.41l31.84-18.1a99.2 99.2 0 0 0 .02-38.48M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m109.94-52.79a8 8 0 0 0-3.89-5.4l-29.83-17l-.12-33.62a8 8 0 0 0-2.83-6.08a111.9 111.9 0 0 0-36.72-20.67a8 8 0 0 0-6.46.59L128 41.85L97.88 25a8 8 0 0 0-6.47-.6a111.9 111.9 0 0 0-36.68 20.75a8 8 0 0 0-2.83 6.07l-.15 33.65l-29.83 17a8 8 0 0 0-3.89 5.4a106.5 106.5 0 0 0 0 41.56a8 8 0 0 0 3.89 5.4l29.83 17l.12 33.63a8 8 0 0 0 2.83 6.08a111.9 111.9 0 0 0 36.72 20.67a8 8 0 0 0 6.46-.59L128 214.15L158.12 231a7.9 7.9 0 0 0 3.9 1a8.1 8.1 0 0 0 2.57-.42a112.1 112.1 0 0 0 36.68-20.73a8 8 0 0 0 2.83-6.07l.15-33.65l29.83-17a8 8 0 0 0 3.89-5.4a106.5 106.5 0 0 0-.03-41.52m-15 34.91l-28.57 16.25a8 8 0 0 0-3 3c-.58 1-1.19 2.06-1.81 3.06a7.94 7.94 0 0 0-1.22 4.21l-.15 32.25a95.9 95.9 0 0 1-25.37 14.3L134 199.13a8 8 0 0 0-3.91-1h-3.83a8.1 8.1 0 0 0-4.1 1l-28.84 16.1A96 96 0 0 1 67.88 201l-.11-32.2a8 8 0 0 0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.1 8.1 0 0 0-3-3.06l-28.6-16.29a90.5 90.5 0 0 1 0-28.26l28.52-16.28a8 8 0 0 0 3-3c.58-1 1.19-2.06 1.81-3.06a7.94 7.94 0 0 0 1.22-4.21l.15-32.25a95.9 95.9 0 0 1 25.37-14.3L122 56.87a8 8 0 0 0 4.1 1h3.64a8 8 0 0 0 4.1-1l28.84-16.1A96 96 0 0 1 188.12 55l.11 32.2a8 8 0 0 0 1.22 4.22c.62 1 1.23 2 1.8 3.06a8.1 8.1 0 0 0 3 3.06l28.6 16.29a90.5 90.5 0 0 1 .05 28.29Z"/></svg><h2>Paramètres</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
+  <!-- Barre du bas. Paramètres et Versions s'ouvrent en bulle, collée au bouton touché. -->
+  <div class="dock">
+    <details class="fold pop" id="fSet"><summary>Paramètres</summary>
+      <div class="popIn">
     <details class="fold sub-fold" id="fMeds">
       <summary><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m160 160l-50.75 50.75a45.26 45.26 0 0 1-64 0a45.26 45.26 0 0 1 0-64L96 96Z" opacity=".2"/><path d="M216.43 39.6a53.27 53.27 0 0 0-75.33 0L39.6 141.09a53.26 53.26 0 0 0 75.32 75.31l101.51-101.49a53.32 53.32 0 0 0 0-75.31M103.61 205.09a37.26 37.26 0 0 1-52.7-52.69L96 107.31L148.7 160Zm101.5-101.49L160 148.69L107.32 96l45.1-45.09a37.26 37.26 0 0 1 52.69 52.69m-15.43-21.26a8 8 0 0 1 0 11.32l-24 24a8 8 0 1 1-11.31-11.32l24-24a8 8 0 0 1 11.31 0"/></svg><h2>Fiches des médicaments</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
       <div id="medList"></div>
@@ -435,11 +456,20 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
       <div id="autoSaves"></div>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </details>
-    <div style="margin:16px 0 4px"><div class="sub" style="text-align:center; margin-bottom:6px">Police des titres</div><div class="tabs" id="fontTabs"><button data-font="Literata" style="font:800 17px Literata,Georgia,serif">Literata</button><button data-font="Bitter" style="font:800 17px Bitter,Georgia,serif">Bitter</button></div></div>
-    <div id="sizes" style="margin:16px 0 4px"><div class="sub" style="text-align:center; margin-bottom:6px">Taille de l'app</div><div class="tabs num" id="sizeTabs"><button data-z="0">Auto</button><button data-z="75">75 %</button><button data-z="100">100 %</button><button data-z="125">125 %</button></div></div>
-  </details>
-
-  <div class="bottom"><button class="text" id="foldAll"></button><button class="text" id="setBtn" aria-controls="fSet">Paramètres</button><button class="text" id="guideBtn">Mode d'emploi</button><button class="text" id="versBtn">Versions</button></div>
+    <details class="fold sub-fold" id="fFont"><summary>Police des titres</summary><div class="sub cap">Police des titres</div><div class="tabs" id="fontTabs"><button data-font="Literata" style="font:800 17px Literata,Georgia,serif">Literata</button><button data-font="Bitter" style="font:800 17px Bitter,Georgia,serif">Bitter</button></div></details>
+    <details class="fold sub-fold" id="sizes"><summary>Taille de l'app</summary><div class="sub cap">Taille de l'app</div><div class="tabs num" id="sizeTabs"><button data-z="0">Auto</button><button data-z="75">75 %</button><button data-z="100">100 %</button><button data-z="125">125 %</button></div></details>
+      </div>
+      <div class="dial">
+        <button type="button" data-p="fMeds" aria-controls="fMeds"><span><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m160 160l-50.75 50.75a45.26 45.26 0 0 1-64 0a45.26 45.26 0 0 1 0-64L96 96Z" opacity=".2"/><path d="M216.43 39.6a53.27 53.27 0 0 0-75.33 0L39.6 141.09a53.26 53.26 0 0 0 75.32 75.31l101.51-101.49a53.32 53.32 0 0 0 0-75.31M103.61 205.09a37.26 37.26 0 0 1-52.7-52.69L96 107.31L148.7 160Zm101.5-101.49L160 148.69L107.32 96l45.1-45.09a37.26 37.26 0 0 1 52.69 52.69m-15.43-21.26a8 8 0 0 1 0 11.32l-24 24a8 8 0 1 1-11.31-11.32l24-24a8 8 0 0 1 11.31 0"/></svg></span>Fiches</button>
+        <button type="button" data-p="shareCard" aria-controls="shareCard"><span><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168 144a40 40 0 1 1-40-40a40 40 0 0 1 40 40M64 56a32 32 0 1 0 32 32a32 32 0 0 0-32-32m128 0a32 32 0 1 0 32 32a32 32 0 0 0-32-32" opacity=".2"/><path d="M244.8 150.4a8 8 0 0 1-11.2-1.6A51.6 51.6 0 0 0 192 128a8 8 0 0 1 0-16a24 24 0 1 0-23.24-30a8 8 0 1 1-15.5-4A40 40 0 1 1 219 117.51a67.94 67.94 0 0 1 27.43 21.68a8 8 0 0 1-1.63 11.21M190.92 212a8 8 0 1 1-13.85 8a57 57 0 0 0-98.15 0a8 8 0 1 1-13.84-8a72.06 72.06 0 0 1 33.74-29.92a48 48 0 1 1 58.36 0A72.06 72.06 0 0 1 190.92 212M128 176a32 32 0 1 0-32-32a32 32 0 0 0 32 32m-56-56a8 8 0 0 0-8-8a24 24 0 1 1 23.24-30a8 8 0 1 0 15.5-4A40 40 0 1 0 37 117.51a67.94 67.94 0 0 0-27.4 21.68a8 8 0 1 0 12.8 9.61A51.6 51.6 0 0 1 64 128a8 8 0 0 0 8-8"/></svg></span>Partage</button>
+        <button type="button" data-p="fSave" aria-controls="fSave"><span><svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240 128a80 80 0 0 1-80 80H72A56 56 0 1 1 85.92 97.74v.1A80 80 0 0 1 240 128" opacity=".2"/><path d="M178.34 165.66L160 147.31V208a8 8 0 0 1-16 0v-60.69l-18.34 18.35a8 8 0 0 1-11.32-11.32l32-32a8 8 0 0 1 11.32 0l32 32a8 8 0 0 1-11.32 11.32M160 40a88.08 88.08 0 0 0-78.71 48.68A64 64 0 1 0 72 216h40a8 8 0 0 0 0-16H72a48 48 0 0 1 0-96c1.1 0 2.2 0 3.29.12A88 88 0 0 0 72 128a8 8 0 0 0 16 0a72 72 0 1 1 100.8 66a8 8 0 0 0 3.2 15.34a7.9 7.9 0 0 0 3.2-.68A88 88 0 0 0 160 40"/></svg></span>Sauvegarde</button>
+        <button type="button" data-p="fFont" aria-controls="fFont"><span><b>Aa</b></span>Police</button>
+        <button type="button" data-p="sizes" aria-controls="sizes"><span><b>A+</b></span>Taille</button>
+      </div>
+    </details>
+    <dialog class="pop" id="vers" aria-labelledby="versTitle"><div class="popIn"><h2 id="versTitle">À propos</h2><div class="made"><h3>Créateurs</h3><dl><div><dt>Jarvis1290</dt><dd>Les idées, les choix et les essais</dd></div><div><dt>Claude, l'IA d'Anthropic</dt><dd>Le code, les dessins et les textes</dd></div></dl></div><h3 class="gToc">Versions</h3><div id="versions"></div><button class="text center" id="versAll">Voir tout</button></div></dialog>
+    <div class="bottom"><button id="foldAll"></button><button id="setBtn" aria-controls="fSet" aria-expanded="false">Paramètres</button><button id="guideBtn">Mode d'emploi</button><button id="versBtn" aria-controls="vers" aria-expanded="false">Versions</button></div>
+  </div>
   <footer class="sub" style="text-align:center">Version <span id="ver"></span></footer>
 </main>
 
@@ -478,7 +508,6 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 <dialog id="say" aria-labelledby="sayTitle"><h2 id="sayTitle"></h2><div id="sayBody"></div><div class="pair" id="sayBtns"><button class="btn" id="sayNo"></button><button class="btn" id="sayYes"></button></div></dialog>
 <dialog id="photo"><h2 id="photoTitle"></h2><img id="photoImg" alt=""><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <dialog id="why"><h2 id="whyTitle"></h2><div id="whyBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
-<dialog id="vers" aria-labelledby="versTitle"><h2 id="versTitle">À propos</h2><div class="made"><h3>Créateurs</h3><dl><div><dt>Jarvis1290</dt><dd>Les idées, les choix et les essais</dd></div><div><dt>Claude, l'IA d'Anthropic</dt><dd>Le code, les dessins et les textes</dd></div></dl></div><h3 class="gToc">Versions</h3><div id="versions"></div><button class="text center" id="versAll">Voir tout</button></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><div id="guideHead"></div><h2 id="guideTitle">Mode d'emploi</h2><div id="guideBody"></div><form method="dialog"><button class="btn main">Fermer</button></form></dialog>
 <div id="undoBar" role="status" hidden><span></span><button></button></div>
 <div id="toast"></div>

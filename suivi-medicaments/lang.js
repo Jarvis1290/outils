@@ -40,7 +40,7 @@ const TH = {
   "300 mg, suppositoire": "300 mg ยาเหน็บก้น",
   "125 mg, suppositoire": "125 mg ยาเหน็บก้น",
   "7,5 ml": "7.5 ml",
-  "Dernière température": "อุณหภูมิล่าสุด", "Ouvrir {m}": "เปิด{m}", "Fermer {m}": "ปิด{m}", "Versions": "เวอร์ชัน", "À propos": "เกี่ยวกับแอป", "Créateurs": "ผู้สร้าง", "Les idées, les choix et les essais": "ไอเดีย การตัดสินใจ และการทดลองใช้", "Claude, l'IA d'Anthropic": "Claude, AI ของ Anthropic", "Le code, les dessins et les textes": "โค้ด ภาพ และข้อความ", "Table des matières": "สารบัญ", "Chapitre suivant": "บทถัดไป", "Chapitre {n}": "บทที่ {n}", "Fermer sans enregistrer ?\nTes changements seront perdus.": "ปิดโดยไม่บันทึก?\nสิ่งที่แก้ไขจะหายไป", "Hourra !": "ไชโย!", "Voir tout": "ดูทั้งหมด",
+  "Dernière température": "อุณหภูมิล่าสุด", "Ouvrir {m}": "เปิด{m}", "Fermer {m}": "ปิด{m}", "Versions": "เวอร์ชัน", "Fiches": "ข้อมูลยา", "Police": "แบบอักษร", "Taille": "ขนาด", "À propos": "เกี่ยวกับแอป", "Créateurs": "ผู้สร้าง", "Les idées, les choix et les essais": "ไอเดีย การตัดสินใจ และการทดลองใช้", "Claude, l'IA d'Anthropic": "Claude, AI ของ Anthropic", "Le code, les dessins et les textes": "โค้ด ภาพ และข้อความ", "Table des matières": "สารบัญ", "Chapitre suivant": "บทถัดไป", "Chapitre {n}": "บทที่ {n}", "Fermer sans enregistrer ?\nTes changements seront perdus.": "ปิดโดยไม่บันทึก?\nสิ่งที่แก้ไขจะหายไป", "Hourra !": "ไชโย!", "Voir tout": "ดูทั้งหมด",
   "Dose possible": "ให้ยาได้",
   "depuis {d}": "ถึงเวลามาแล้ว {d}",
   "dans {d}": "อีก {d}",

@@ -182,7 +182,7 @@
     const d = at && age(Math.max(0, Date.now() - at)), state = d ? t(out ? "Pas connecté au partage depuis {d}." : "Hors ligne depuis {d}.", { d }) : t(out ? "Pas connecté au partage." : "Hors ligne.");
     bar.classList.toggle("mini", !big()); bar.textContent = big() ? "⚠️ " + state + " " + t("Les doses données par les autres peuvent manquer : demande avant de donner.") : state;
   }
-  $("offBar").onclick = () => { $("fSet").open = card.open = true; card.scrollIntoView({ behavior: "smooth" }); };
+  $("offBar").onclick = () => { openPop("fSet", "shareCard"); $("ver").scrollIntoView({ block: "end" }); placePop("fSet"); };
 
   // ---- Sauvegarde automatique : une copie par heure dans Firebase, si quelque chose a changé, faite par un téléphone ouvert ----
   // Après 3 jours, il en reste une par jour (la dernière), pendant 92 jours. Les 30 derniers jours sauvegardés restent toujours.
@@ -354,8 +354,7 @@
   if (document.visibilityState === "visible") noteOpen();
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;
-  // Pas encore connecté : les paramètres sont ouverts, pour trouver tout de suite le bouton.
-  if (foldState.fSet !== false && !S.linked) $("fSet").open = true; draw();
+  draw();
 
   const script = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   (async () => {
