@@ -2,9 +2,9 @@
 // Tout est gardé dans le téléphone dès la première ouverture : page, icônes, polices.
 // La page : réseau d'abord (nouvelle version au lancement suivant), mais si le réseau ne répond pas
 // en 4 s, la copie du téléphone s'ouvre tout de suite (mode avion, réseau faible).
-const CACHE = "planning-horaire-v3.1";
+const CACHE = "planning-horaire-v3.2";
 const PREFIX = "planning-horaire-";
-const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/fonts.css", "./fonts/bitter.woff2"];
+const CORE = ["./index.html", "./planning-horaire.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/bitter.woff2"];
 const TIMEOUT = 4000;
 
 self.addEventListener("install", e => {
