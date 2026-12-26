@@ -746,8 +746,12 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .dial svg{display:block}.dial>svg{width:100%;height:100%;overflow:visible}.dial text{font:800 23px var(--t);fill:var(--fg)}
 .dial .sec{transform-origin:150px 150px;margin:0}
 /* l'heure du point tenu, au milieu sous le 12 */
-.dlab{position:absolute;box-shadow:0 0 0 2px var(--face);left:50%;top:38.8%;transform:translate(-50%,-50%);z-index:2;min-width:33%;padding:4px 9px 6px;border-radius:8px;background:var(--fg);color:var(--surf);text-align:center;white-space:nowrap;pointer-events:none;line-height:1.1}
-.dlab span{display:block;font-size:14px;font-weight:600}.dlab b{display:block;font:800 30px/1.05 var(--t)}
+.frise.dial{container-type:inline-size}
+.dlab{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2;color:var(--fg);text-align:center;white-space:nowrap;pointer-events:none;line-height:1.1}
+.dlab span{display:block;font-size:max(13px,4.3cqw);font-weight:600}.dlab b{display:block;font:800 11.4cqw/1.05 var(--t);letter-spacing:-.01em}
+/* juste du texte : il apparaît, les aiguilles s'effacent derrière ; au lâcher, l'inverse */
+.dlab.in{animation:dlab .18s ease-out}.dlab.out{animation:dlab .25s ease-in reverse forwards}@keyframes dlab{from{opacity:0}}
+.dial .hands{transition:opacity .2s}.dial.hold .hands{opacity:.1}
 .rest{text-align:center;padding:2px 14px 12px}.rest b{display:block;font:800 26px/1.2 var(--t)}.rest span{font-size:14px;color:var(--mut)}
 /* agenda */
 .agw{margin-top:12px}
@@ -787,7 +791,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .fx-p{position:fixed;z-index:300;pointer-events:none;width:8px;height:8px;border-radius:2px}
 .fx-bub{position:fixed;z-index:300;pointer-events:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--acc)}
 @media (max-width:365px){:root:not([data-rail="b"]) .bars{gap:2px}:root:not([data-rail="b"]) .bcol .bv,:root:not([data-rail="b"]) .bcol .bl small{font-size:12.5px}.seg2 button{padding:6px 4px}}
-@media (max-width:345px){.dlab{padding:3px 7px 4px}.dlab span{font-size:13px}.dlab b{font-size:25px}header.top h1{font-size:23px}.wd small{display:block;margin:0}.btn.fin{font-size:16px}.btn.sec{font-size:14px}.app{padding-left:14px;padding-right:14px}#rail .nl{font-size:11.5px}}
+@media (max-width:345px){header.top h1{font-size:23px}.wd small{display:block;margin:0}.btn.fin{font-size:16px}.btn.sec{font-size:14px}.app{padding-left:14px;padding-right:14px}#rail .nl{font-size:11.5px}}
 .more{position:absolute;left:4px;bottom:4px;width:50px;height:48px;border:0;background:none;color:var(--fg);display:grid;place-content:center;justify-items:center;font-size:13px;font-weight:600;line-height:1;cursor:pointer;z-index:2}.more .ico{width:26px;height:20px}
 .dep{position:relative}.cad .cen{min-height:48px}.agw .more{left:auto;right:4px;bottom:auto;top:30px;color:var(--on-work)}.cad{padding-bottom:10px}.cad .cen{padding-bottom:8px}
 #view.fix{overflow:hidden}:root[data-rail="b"] #view.lng{padding-bottom:58px}.bk.lo{padding:0 12px;display:flex;align-items:center}.bk.lo b{font-size:14px;line-height:1}.pair .btn.sec{padding:4px 5px}@media (max-width:375px){.pair .btn.sec{font-size:14px}}@media (max-height:600px){.wsolde,.wsolde.card{min-height:40px;margin-top:2px}.cen .big{font-size:32px}.cad .cen{padding-bottom:4px}header.top{min-height:44px;margin-bottom:4px}.btn.fin{min-height:50px;margin-top:8px}.pair{margin-top:6px}}.dfoot:empty{display:none}.dfoot{padding:4px 58px 0}.agw .dfoot{padding:0}.agw{margin-top:10px}.frise.ag{margin:12px 0 4px}
@@ -803,7 +807,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 :root[data-rail="b"] #remind{bottom:calc(40px + env(safe-area-inset-bottom,0px));transition:bottom .25s ease-out}
 :root[data-rail="b"] body.bar #remind{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-rail="b"] body.remind .app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-@media (prefers-reduced-motion:reduce){.fx-jelly,.sw.fx-on::after,.sw.fx-off::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.fx-jelly,.sw.fx-on::after,.sw.fx-off::after,.dlab.in{animation:none}.dlab.out{display:none}}
 </style>
 </head>
 <body>
@@ -1016,7 +1020,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "3.3", APP_DATE = "26.12.2026";
+var APP_VERSION = "3.3.1", APP_DATE = "26.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -1455,10 +1459,10 @@ function clockSVG(under,marks){
     '<circle cx="150" cy="150" r="138.5" stroke="var(--edge)" stroke-width="3"/><circle cx="150" cy="150" r="114" stroke="var(--edge)" stroke-width="1.5"/>'+marks;
   for(i=0;i<60;i++) s+=line3(i*12,i%5?103:98,108,i%5?"mut":"fg",i%5?1.2:3.5);
   for(i=1;i<13;i++){ p=pol(i*60,82); s+='<text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle">'+i+'</text>'; }
-  return s+line3(T,-16,50,"fg",8,1)+line3(T%60*12,-16,78,"fg",5,1)+'<g class="sec" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" style="transform:rotate('+new Date().getSeconds()*6+'deg)"><path d="M150 172V66"/></g><circle cx="150" cy="150" r="6" fill="var(--bad)" stroke="var(--face)" stroke-width="2"/></svg>';
+  return s+'<g class="hands">'+line3(T,-16,50,"fg",8,1)+line3(T%60*12,-16,78,"fg",5,1)+'<g class="sec" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" style="transform:rotate('+new Date().getSeconds()*6+'deg)"><path d="M150 172V66"/></g><circle cx="150" cy="150" r="6" fill="var(--bad)" stroke="var(--face)" stroke-width="2"/></g></svg>';
 }
 // cadran : l'heure du point tenu s'affiche au milieu, sous le 12, le temps de l'appui
-function dialLabel(x,k){ return '<div class="dlab" aria-hidden="true"><span>'+PN3[k][0]+(k[0]==="p"&&x.d[skipK(k)]?" sautée":"")+'</span><b>'+fh(ptVal(x,k))+'</b></div>'; }
+function dialLabel(x,k,c){ return '<div class="dlab '+(c||"")+'" aria-hidden="true"><span>'+PN3[k][0]+(k[0]==="p"&&x.d[skipK(k)]?" sautée":"")+'</span><b>'+fh(ptVal(x,k))+'</b></div>'; }
 function cadranHTML(x,w){
   var A=x.A, D=x.D, T=nowMin(), i, p, q, s="", seg=function(a,b){ var n=Math.max(a,Math.min(b,x.n)); return arc3(a,n,"work")+arc3(n,b,"soft"); };
   var under='';
@@ -1552,7 +1556,7 @@ function faceGestures(f,day,ag,draw){
     if(q>34) return; // le point le plus proche du doigt, et rien si c'est à côté
     var k=h.dataset.h; try{ f.setPointerCapture(e.pointerId); }catch(_){}
     dragging=true; drag={id:e.pointerId,k:k,near:q<=27,m:ptVal(dv(day),k),x:e.clientX,y:e.clientY,a:ag?0:ang(e),t:0,go:false,was:pick,last:null};
-    if(!ag){ pick=k; h.classList.add("on"); var old=$(".dlab",f); if(old) old.remove(); f.insertAdjacentHTML("beforeend",dialLabel(dv(day),k)); }
+    if(!ag){ pick=k; h.classList.add("on"); var old=$(".dlab",f); if(old) old.remove(); f.classList.add("hold"); f.insertAdjacentHTML("beforeend",dialLabel(dv(day),k,"in")); }
   });
   f.addEventListener("pointermove",function(e){
     var g=drag; if(!g||e.pointerId!==g.id) return; if(!e.buttons){ end(e); return; }
@@ -1565,6 +1569,14 @@ function faceGestures(f,day,ag,draw){
   });
   function end(e){
     var g=drag; if(!g||(e&&e.pointerId!==g.id)) return; drag=null; dragging=false; lift=Date.now(); if(!ag) pick=null;
+    settle(g,e); if(!ag) fadeLabel(g.k);
+  }
+  // l'heure s'en va en douceur, sur le cadran (redessiné ou non)
+  function fadeLabel(k){
+    f.classList.remove("hold"); var n=$(".frise.dial"), x=dv(day); if(!n||ptVal(x,k)==null) return; var o=$(".dlab",n); if(o) o.remove();
+    n.insertAdjacentHTML("beforeend",dialLabel(x,k,"out")); var t=n.lastElementChild; setTimeout(function(){ t.remove(); },240);
+  }
+  function settle(g,e){
     if(g.go){ commit(); return; }
     if(g.k[0]==="p"){ if(e.type==="pointerup"&&g.near) toggle(g.k); else draw(); }
     else { if(ag) pick=g.was===g.k?null:g.k; draw(); }
@@ -2293,7 +2305,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
