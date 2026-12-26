@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "24.2", VERSION_DATE = "2026-12-26T12:00";
+const VERSION = "24.3", VERSION_DATE = "2026-12-26T12:00";
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -321,7 +321,7 @@ function render() {
     if (off) {   // partie fermée : le nom, la date d'arrêt, et la dernière dose si elle a moins de 24 h
       // La flèche ouvre pour consulter seulement : rien à noter, et le groupe reste arrêté.
       const last = S.takes.filter(x => x.med === m.id && x.at <= now + SOON).sort((x, y) => y.at - x.at)[0], open = peek.has(m.id), when = at => `<b>${t("{j} à {h}", { j: dayName(at) === dayName(now) ? t("aujourd'hui") : dayName(at) === dayName(now - DAY) ? t("hier") : dayName(at) === dayName(now + DAY) ? t("demain") : shortDay(at).toLowerCase(), h: clock(at) })}</b>`;
-      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${open ? box : ""}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + (hold ? ", " + clock(S.stop[m.id].at) : "") })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${CARET}</button>
+      c.innerHTML = `<h2><span aria-hidden="true">${emo(m)}</span>${esc(t(m.name))}</h2>${open ? box : ""}<button class="peek num" aria-expanded="${open}">${t(hold ? "Stand-by : {d}" : "Arrêté : {d}", { d: shortDay(S.stop[m.id].at).toLowerCase() + ", " + clock(S.stop[m.id].at) })}${S.stop[m.id].by && hold ? "<br>" + t("par {p}", { p: who(S.stop[m.id].by) }) : ""}${CARET}</button>
         ${open ? `<div class="past num">${last ? `<div>${t("Dernière dose")}<br><b>${esc(drug(last))}</b>, ${when(last.at)}</div><div>${t("Dose suivante possible dès")}<br>${when(plan(m, last.at).due)}</div>` : `<div>${t("Aucune dose notée")}</div>`}${locked ? "" : `<div class="sub">${t("Pour donner à nouveau, décoche « {b} ».", { b: word })}</div>`}</div>` : ""}`;
       c.querySelector(".peek").onclick = () => flip(peek, m.id);
       if (box && open) c.querySelector(".stop").onclick = () => setStop(m); $("meds").append(c); continue;
@@ -390,7 +390,7 @@ function render() {
   const shown = temps.filter(x => x.at >= from && x.at <= end), shownT = takes.filter(x => x.at >= from);
   const showAvg = !!S.lines, tr = trend(shown, shownT, from, end), some = shown.length || shownT.length;
   for (const [id, on] of [["lineBtn", showAvg], ["textBtn", !S.hideText]]) { $(id).setAttribute("aria-pressed", on); $(id).firstElementChild.innerHTML = ICON.check; }
-  $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : new Date(from).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, end, showAvg ? tr : { segs: [], fit: null }) +
+  $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : new Date(from).toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, end, showAvg ? tr : { segs: [], fit: null }, ahead(from, end, now)) +
     `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="width:22px; background:linear-gradient(90deg,${[37, 38, 39, 40, 40.9].map(heat).join()})"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne entre prises")}</span>` : ""}${showAvg && tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>`;
   $("curveText").innerHTML = some && !S.hideText ? trendText(tr) : "";
   drawBadge(shownT);
@@ -502,36 +502,50 @@ const touchPin = e => { const k = e.target.closest?.(".pin")?.dataset.k ?? null,
 document.addEventListener("click", touchPin);
 $("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchPin(e); } });
 
-function curveSvg(pts, takes, from, to, tr) {
-  const long = to - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id));
+// Les prochaines prises à montrer sur la courbe : deux au plus par médicament suivi en ce moment. Rien sur une longue période, ni si l'avenir prenait presque toute la place.
+function ahead(from, end, now) {
+  if (end - from > 50 * HOUR) return [];
+  return S.meds.filter(m => !stopped(m)).flatMap(m => {
+    const p = plan(m, now); if (!p.last) return [];
+    const f = future(m, now), list = p.ready ? f : [{ at: p.due, ok: p.next?.ok ?? 0, tol: p.next?.tol }, ...f];
+    return list.slice(0, 2).filter(o => (!o.ok || o.tol) && o.at > end && o.at - end <= 1.5 * (end - from)).map(o => ({ med: m.id, at: o.at, warn: !!o.ok && !minor(o) }));
+  });
+}
+function curveSvg(pts, takes, from, end, tr, soon) {   // end : maintenant ; to : bout du dessin, avec les prochaines prises
+  const to = Math.max(end, ...soon.map(o => o.at + (end - from) * .02)), long = end - from > 25 * HOUR, lanes = S.meds.filter(m => takes.some(k => k.med === m.id) || soon.some(o => o.med === m.id));
   const vs = pts.map(p => p.v), lo = Math.min(36.8, ...vs.map(v => v - 0.2)), hi = Math.max(40.2, ...vs.map(v => v + 0.2));
-  const W = Math.max($("curve").clientWidth, 260), T = 12, H = 172 + lanes.length * 22, L = 34, R = 34, A = H - 20 - lanes.length * 22;   // A : bas de la courbe ; dessous, les prises, puis les heures
+  const W = Math.max($("curve").clientWidth, 260), T = 12, H = 174 + lanes.length * 32, L = 34, R = 34, A = H - 22 - lanes.length * 32;   // A : bas de la courbe ; dessous, les prises, puis les heures
   const x = t => L + (t - from) / Math.max(to - from, 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (A - 14 - T);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${t("Courbe de température et prises de médicaments")}">`;
   for (let g = Math.ceil(lo); g <= Math.floor(hi); g++) s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity=".15"/><text x="4" y="${y(g) + 4}" font-size="11" fill="currentColor" opacity=".6">${g}°</text>`;
   // Heures, ou dates à chaque minuit si la période est longue, jamais plus que la place disponible.
   const tick = (at, lab) => { s += `<text x="${Math.min(Math.max(x(at), L + 14), W - 18)}" y="${H - 4}" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">${lab}</text>`; };
-  if (to - from > 36 * HOUR) {
+  if (end - from > 36 * HOUR) {
     const nights = []; const d = new Date(from); d.setHours(24, 0, 0, 0); while (d.getTime() <= to) { nights.push(d.getTime()); d.setDate(d.getDate() + 1); }
     const step = Math.ceil(nights.length / Math.max(1, Math.floor((W - L - R) / 42))); nights.filter((_, i) => i % step === 0).forEach(at => { const d = new Date(at); s += `<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${A}" stroke="currentColor" stroke-opacity=".1"/>`; tick(at, two(d.getDate()) + "." + two(d.getMonth() + 1)); });
   } else for (let i = 0; i <= 4; i++) { const at = from + (to - from) * i / 4; tick(at, clock(at)); }
+  if (to > end) {
+    const X = x(end), w = W - R - X; s += `<rect class="ahead" x="${X}" y="${T}" width="${w}" height="${A - T}" fill="currentColor" opacity=".06"/>`;
+    if (w > 62) s += `<text x="${X + w / 2}" y="${T + 13}" font-size="11" fill="currentColor" opacity=".7" text-anchor="middle">${t("à venir")}</text>`;
+  }
   // Prises, sous la courbe : une ligne par groupe. Trop serrées, elles se regroupent en une icône avec leur nombre.
   lanes.forEach((m, row) => {
-    const cy = A + 13 + row * 22, bins = [];
+    const cy = A + 12 + row * 32, bins = [], next2 = soon.filter(o => o.med === m.id);
     for (const k of takes.filter(k => k.med === m.id)) {
       const X = x(k.at), b = bins[bins.length - 1];
       const joined = b && X - b.x < 44; if (joined) b.list.push(k); else bins.push({ x: X, list: [k] });
       if (joined && long) continue;   // un seul trait par icône sur une longue période
       s += `<line x1="${X}" x2="${X}" y1="${T}" y2="${A}" style="stroke:${m.color}" stroke-width="${long ? 1 : 1.5}" opacity="${long ? .3 : .55}"/>`;
     }
-    let end = 2;
-    bins.forEach((b, i) => {
-      const n = b.list.length, next = bins[i + 1]?.x ?? 1e9, lab = n > 1 ? "×" + n : long ? "" : clock(b.list[0].at), w = n > 1 ? 9 + 7 * String(n).length : 36;
-      const right = b.x + 9 + w <= W && b.x + 9 + w < next - 10, left = !right && b.x - 9 - w > end;
-      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${row ? cy - 11 : A - 20}" width="44" height="${(row === lanes.length - 1 ? H : cy + 11) - (row ? cy - 11 : A - 20)}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title><svg x="${b.x - 8.5}" y="${cy - 8.5}" width="17" height="17" viewBox="0 0 256 256" fill="currentColor" style="color:${m.color}">${DUO[PIC[m.id] ?? "pill"]}</svg>`;
-      if (lab && (right || left)) s += `<text x="${right ? b.x + 10 : b.x - 10}" y="${cy + 4}" font-size="10" font-weight="700" text-anchor="${right ? "start" : "end"}" style="fill:${m.color}">${lab}</text>`;
-      s += `</g>`; end = b.x + 9 + (right && lab ? w : 0);
-    });
+    // L'heure est écrite sous le dessin, centrée ; trop près de la précédente, elle se décale un peu, sinon elle disparaît.
+    let busy = 0; const under = (X, lab, half) => { const c = Math.min(Math.max(X, half + 1, Math.min(busy + half, X + 8)), W - half - 1); if (!lab || c - half < busy) return ""; busy = c + half + 2; return `<text x="${c}" y="${cy + 19}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${m.color}">${lab}</text>`; };
+    const icon = (X, o) => `<svg x="${X - 8.5}" y="${cy - 8.5}" width="17" height="17" viewBox="0 0 256 256" fill="currentColor" style="color:${m.color}" opacity="${o}">${DUO[PIC[m.id] ?? "pill"]}</svg>`;
+    for (const b of bins) {
+      const n = b.list.length, top = row ? cy - 11 : A - 20;
+      s += `<g class="pin" role="button" tabindex="0" data-k="${esc(b.list[0].id)}" data-n="${n}" data-x="${b.x}" data-y="${cy - 9}"><rect x="${b.x - 22}" y="${top}" width="44" height="${(row === lanes.length - 1 ? H : cy + 21) - top}" fill="transparent"/><title>${b.list.map(k => t("{m} à {h}", { m: esc(drug(k)), h: clock(k.at) })).join("\n")}</title>${icon(b.x, 1)}${n > 1 ? under(b.x, "×" + n, 10) : long ? "" : under(b.x, clock(b.list[0].at), 16)}</g>`;
+    }
+    // Prochaines prises : trait en tirets et dessin plus pâle.
+    for (const o of next2) { const X = x(o.at); s += `<g class="soon"><line x1="${X}" x2="${X}" y1="${T}" y2="${A}" style="stroke:${m.color}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".6"/><title>${t("Prochaine dose : {q}", { q: clock(o.at) })}</title>${icon(X, .55)}${under(X, clock(o.at) + (o.warn ? "⚠️" : ""), o.warn ? 23 : 16)}</g>`; }
   });
   // Moyennes entre prises : trait fin (trait, point) à la hauteur de la moyenne, avec la variation en %.
   for (const g of tr.segs) if (g.avg != null) {
