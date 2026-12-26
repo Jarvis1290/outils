@@ -771,6 +771,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 /* fin de journée */
 .finrec .bigok .ico{color:var(--good)}
 /* sauvegarde */
+.sv-btn.sv-imp{color:var(--fg)!important}
 .sv-carte{border:1.5px solid var(--edge)!important;border-radius:6px!important;background:var(--surf)!important}
 .sv-btn{border:1.5px solid var(--edge)!important;border-radius:4px!important;min-height:48px}.sv-btn.sv-save{background:var(--acc)!important;color:var(--on-acc)!important}
 .sv-msg{border-radius:6px!important}
@@ -952,9 +953,11 @@ const Sauvegarde = (() => {
         <div>Actuellement : ${ech(C.resume(C.lire()))}</div>
         <div class="sv-aide">Tes données actuelles seront d'abord gardées dans « Copies avant import ».</div>
         <div class="sv-btns"><button type="button" class="sv-btn sv-ok" data-sv="ok">Remplacer mes données</button><button type="button" class="sv-btn" data-sv="no">Annuler</button></div>`;
+      ap.scrollIntoView({block:"center"});
       ap.querySelector('[data-sv="no"]').onclick = () => { inp.value = ""; ap.hidden = true; };
       ap.querySelector('[data-sv="ok"]').onclick = () => {
         const h = v[+ap.querySelector(".sv-choix").value] || v[0];
+        ap.hidden = true;
         if(remplacer(h.donnees, `import ${f.name} (version du ${dateFr(new Date(h.date))})`)){
           ecrireLS(kHist(), fusion(historique(), v));
           message("Données importées"); panneau(el);
@@ -1012,7 +1015,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "3.2", APP_DATE = "26.12.2026";
+var APP_VERSION = "3.2.1", APP_DATE = "26.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -2193,6 +2196,8 @@ function foldSecs(v){
     b.onclick=function(){ secOpen[k]=!secOpen[k]; put(); n.classList.toggle("open"); }; put(); h.replaceWith(b);
   });
 }
+var svBox=null, svPick=0;
+function svBusy(){ if(!svBox) return false; var a=svBox.querySelector(".sv-apercu"); return Date.now()-svPick<600000||!!(a&&!a.hidden); }
 function renderSettings(v){
   v.appendChild(el("div","sec","Affichage"));
   var a=el("div","card stack");
@@ -2248,7 +2253,9 @@ function renderSettings(v){
   v.appendChild(b);
 
   v.appendChild(el("div","sec","Sauvegarde"));
-  var sv=el("div"); Sauvegarde.panneau(sv); v.appendChild(sv);
+  // pendant un import, la même carte reste en place : redessiner la page (retour du choix du fichier) effaçait l'aperçu
+  var sv=svBox; if(!sv||!svBusy()){ sv=svBox=el("div"); Sauvegarde.panneau(sv); sv.addEventListener("click",function(e){ if(e.target.type==="file") svPick=Date.now(); }); sv.addEventListener("change",function(e){ if(e.target.type==="file") svPick=0; }); }
+  v.appendChild(sv);
 
   v.appendChild(el("div","sec","À propos"));
   var q=el("div","card");
@@ -2268,7 +2275,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2440,8 +2447,9 @@ function renderRemind(){
 })();
 
 // réglages d'affichage (dans la sauvegarde et dans l'historique ; sans la vue liste/barres pour l'historique)
-function prefsNow(noView){ var p={day:dayMode(),theme:H.phTheme,rail:H.rail,ricons:H.ricons,order:tabOrder().join(","),betn:ls("ph-betn","3"),betd:ls("ph-betd","0"),idle:ls("ph-idle","5"),show:ls("ph-show","20")}; if(!noView) p.wview=weekView; return p; }
+function prefsNow(noView){ var p={k32:1,day:dayMode(),theme:H.phTheme,rail:H.rail,ricons:H.ricons,order:tabOrder().join(","),betn:ls("ph-betn","3"),betd:ls("ph-betd","0"),idle:ls("ph-idle","5"),show:ls("ph-show","20")}; if(!noView) p.wview=weekView; return p; }
 function applyPrefs(pf){ if(pf.day==null){ pf=clone(pf); delete pf.theme; delete pf.rail; delete pf.ricons; } else lsSet("ph-day",pf.day==="agenda"?"agenda":"cadran"); // sauvegarde d'avant la 3.0 : on garde le style actuel
+  if(!pf.k32){ pf=clone(pf); delete pf.theme; } // avant la 3.2, « clair » était le pistache mis d'office
   [["phTheme","theme","ph-theme"],["rail","rail","ph-rail"],["ricons","ricons","ph-ricons"]].forEach(function(x){ if(pf[x[1]]){ H[x[0]]=pf[x[1]]; lsSet(x[2],pf[x[1]]); } });
   if(pf.order) lsSet("ph-order",pf.order); if(pf.betn!=null) lsSet("ph-betn",pf.betn); if(pf.betd!=null) lsSet("ph-betd",pf.betd); if(pf.idle!=null) lsSet("ph-idle",pf.idle); if(pf.show!=null) lsSet("ph-show",pf.show); if(pf.wview){ weekView=pf.wview; lsSet("ph-wview",pf.wview); } themeBar(); buildRail(); }
 
@@ -3078,18 +3086,18 @@ var Bet=(function(){
       setTimeout(function(){ if(!play(b)) toast("Pas possible maintenant (« "+b[1]+" » a besoin de son moment)"); },450); }};
 })();
 
-window.PH={bar:barShow,state:function(){ return S; }, compute:computeWeek, tick:tick, migrate:migrate, recalc:function(i){ recalcHistory(i); save(); }, sv:SV_CFG, bet:Bet, hist:Hist};
+window.PH={bar:barShow,busy:function(){ return svBusy(); },state:function(){ return S; }, compute:computeWeek, tick:tick, migrate:migrate, recalc:function(i){ recalcHistory(i); save(); }, sv:SV_CFG, bet:Bet, hist:Hist};
 })();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').then(function(g){
     // au retour dans l'app : cherche une nouvelle version
-    document.addEventListener('visibilitychange', function(){ if(!document.hidden) g.update().catch(function(){}); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden&&g) g.update().catch(function(){}); });
   }); });
   // nouvelle version prête : la page se recharge une fois (tout est déjà enregistré)
   var had=navigator.serviceWorker.controller, done=false;
-  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(had&&!done&&!document.querySelector('#sheetBack.on')){ done=true; location.reload(); } had=true; });
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(had&&!done&&!PH.busy()&&!document.querySelector('#sheetBack.on')){ done=true; location.reload(); } had=true; });
 }
 </script>
 <script>
