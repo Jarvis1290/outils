@@ -27,13 +27,13 @@ const GUIDE = {
       ["Je me suis trompé", "Touche la petite flèche qui revient en arrière, à côté de la dernière mesure. Elle est effacée."],
       ["Des paillettes ?", "Elles apparaissent quand tu notes une température entre 36,5 et 37,5 °C. C'est juste pour le plaisir."]]],
     ["pause", "Arrêter ou reprendre un médicament", "Quand on ne le donne plus", [
-      ["Arrêter", { pas: ["Touche la case de couleur pour ouvrir le médicament.", "Coche la petite case en haut à droite.", "Confirme. L'app ne calcule plus d'heure pour lui."] }],
+      ["Arrêter", { pas: ["Touche la case de couleur pour ouvrir le médicament.", "Coche la petite case en haut à droite.", "Confirme. L'app écrit le jour et l'heure de l'arrêt, et ne calcule plus d'heure pour lui."] }],
       ["« Arrêt » ou « Stand-by » ?", { mots: ["Arrêt | Pour l'administrateur, la personne qui gère l'app. Lui seul peut l'enlever.", "Stand-by | Pour les autres personnes. C'est une pause, et tout le monde peut l'enlever."] }],
       ["Reprendre", { pas: ["Touche la petite flèche du médicament arrêté.", "Décoche la case en haut à droite.", "Confirme. Les heures reviennent."] }]]],
     ["chart", "Lire le graphique", "La courbe, les doses, les traits", [
       ["La courbe", "Chaque point rond est une température. Plus le point est haut, plus elle est haute. Vert : basse. Rouge : haute."],
       ["Choisir la durée", "Fais glisser la roulette avec le doigt, vers la gauche ou la droite. La durée choisie est au milieu, en grand : de 30 minutes à tout l'historique."],
-      ["Les doses", { mots: ["Où ? | Juste sous la courbe, à l'heure où elles ont été données.", "Pilule | Une dose de paracétamol.", "Extincteur | Une dose d'anti-inflammatoire.", "×3 | Trois doses proches l'une de l'autre."] }, "Touche un de ces dessins pour voir le nom du médicament. Touche ailleurs pour le fermer."],
+      ["Les doses", { mots: ["Où ? | Juste sous la courbe, à l'heure où elles ont été données.", "Pilule | Une dose de paracétamol.", "Extincteur | Une dose d'anti-inflammatoire.", "×3 | Trois doses proches l'une de l'autre.", "Partie grise, « à venir » | Les deux prochaines prises de chaque médicament, en tirets. Elles s'affichent jusqu'à 2 jours."] }, "Touche un de ces dessins pour voir le nom du médicament. Touche ailleurs pour le fermer."],
       ["Les deux cases à cocher", { mots: ["Traits | Montre la moyenne (trait fin) et la tendance (points ronds). La tendance dit si la température monte ou descend.", "Texte | Montre ou cache les chiffres."] }]]],
     ["clock", "Retrouver ou corriger", "L'historique, ligne par ligne", [
       ["Trouver une ligne", { mots: ["Un autre jour | Touche la date pour ouvrir ou fermer ce jour.", "La roulette | Choisis tout, les médicaments, un seul groupe, ou les températures.", "La petite roulette | Avec « Température », choisis un chiffre. ▲ garde ce qui est au-dessus, ▼ ce qui est en dessous."] }],
@@ -87,13 +87,13 @@ const GUIDE = {
       ["กดผิด", "แตะลูกศรย้อนกลับเล็ก ๆ ข้างค่าล่าสุด ค่านั้นจะถูกลบ"],
       ["มีประกายขึ้นมา?", "จะขึ้นเมื่อบันทึกอุณหภูมิระหว่าง 36.5 ถึง 37.5 °C แค่เพื่อความสนุก"]]],
     ["pause", "หยุดยาหรือเริ่มใหม่", "เมื่อไม่ต้องให้ยานั้นแล้ว", [
-      ["หยุดยา", { pas: ["แตะช่องสีเพื่อเปิดดูยา", "แตะช่องเล็กด้านบนขวา", "ยืนยัน แอปจะไม่คำนวณเวลาของยานี้อีก"] }],
+      ["หยุดยา", { pas: ["แตะช่องสีเพื่อเปิดดูยา", "แตะช่องเล็กด้านบนขวา", "ยืนยัน แอปจะแสดงวันและเวลาที่หยุด และไม่คำนวณเวลาของยานี้อีก"] }],
       ["“หยุด” หรือ “พักยา”?", { mots: ["หยุด | สำหรับผู้ดูแล คือคนที่จัดการแอป เฉพาะผู้ดูแลเท่านั้นที่ยกเลิกได้", "พักยา | สำหรับคนอื่น เป็นการพักชั่วคราว ทุกคนยกเลิกได้"] }],
       ["เริ่มใหม่", { pas: ["แตะลูกศรเล็กของยาที่หยุดไว้", "แตะช่องเล็กด้านบนขวาอีกครั้ง", "ยืนยัน เวลาจะกลับมา"] }]]],
     ["chart", "อ่านกราฟ", "เส้นอุณหภูมิ ยา และเส้นช่วยอ่าน", [
       ["เส้นอุณหภูมิ", "จุดกลมแต่ละจุดคืออุณหภูมิหนึ่งค่า ยิ่งอยู่สูง อุณหภูมิยิ่งสูง สีเขียว: ต่ำ สีแดง: สูง"],
       ["เลือกช่วงเวลา", "ใช้นิ้วเลื่อนวงล้อไปทางซ้ายหรือขวา ช่วงเวลาที่เลือกอยู่ตรงกลาง ตัวใหญ่ ตั้งแต่ 30 นาทีจนถึงทั้งหมด"],
-      ["ยาที่ให้", { mots: ["อยู่ตรงไหน? | ใต้เส้นอุณหภูมิ ตรงกับเวลาที่ให้ยา", "เม็ดยา | พาราเซตามอล 1 ครั้ง", "ถังดับเพลิง | ยาต้านการอักเสบ 1 ครั้ง", "×3 | ให้ยา 3 ครั้งในเวลาใกล้กัน"] }, "แตะรูปเหล่านี้เพื่อดูชื่อยา แตะที่อื่นเพื่อปิด"],
+      ["ยาที่ให้", { mots: ["อยู่ตรงไหน? | ใต้เส้นอุณหภูมิ ตรงกับเวลาที่ให้ยา", "เม็ดยา | พาราเซตามอล 1 ครั้ง", "ถังดับเพลิง | ยาต้านการอักเสบ 1 ครั้ง", "×3 | ให้ยา 3 ครั้งในเวลาใกล้กัน", "ส่วนสีเทา “ต่อไป” | ยา 2 ครั้งถัดไปของแต่ละกลุ่ม เป็นเส้นประ แสดงเมื่อเลือกช่วงเวลาไม่เกิน 2 วัน"] }, "แตะรูปเหล่านี้เพื่อดูชื่อยา แตะที่อื่นเพื่อปิด"],
       ["ช่องสองช่องด้านล่าง", { mots: ["เส้น | แสดงค่าเฉลี่ย (เส้นบาง) และแนวโน้ม (จุดกลม) แนวโน้มบอกว่าอุณหภูมิกำลังขึ้นหรือลง", "ข้อความ | แสดงหรือซ่อนตัวเลข"] }]]],
     ["clock", "ค้นหาหรือแก้ไข", "ประวัติทีละรายการ", [
       ["หารายการ", { mots: ["วันอื่น | แตะวันที่เพื่อเปิดหรือปิดวันนั้น", "วงล้อ | เลือกทั้งหมด ยา ยากลุ่มเดียว หรืออุณหภูมิ", "วงล้อเล็ก | ที่ “อุณหภูมิ” เลือกตัวเลข ▲ เก็บค่าที่สูงกว่า ▼ เก็บค่าที่ต่ำกว่า"] }],
