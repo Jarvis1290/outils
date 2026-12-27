@@ -732,6 +732,7 @@ var ICO={"house":["<path d=\"M216,120v96H152V152H104v64H40V120a8,8,0,0,1,2.34-5.
 ICO.month=['<path d="M40 88h176v112a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8Z" opacity=".2"/><path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v152a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 152H48V96h160ZM64 116h128v14H64Zm0 26h128v14H64Zm0 26h84v14H64Z"/>'];
 function ic(n,c){var x=ICO[n];return '<span class="ico"'+(c?' style="--ic:'+c+'"':'')+'><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">'+x[0]+'</svg></span>';}
 </script>
+<script src="nuage.js"></script>
 <script>
 /* === SAUVEGARDE ATELIER v2 — début (copie identique dans chaque app, source : /mnt/project-files/sauvegarde-drive) === */
 /* Sauvegarde Drive commune aux apps d'atelier.
@@ -845,7 +846,7 @@ const Sauvegarde = (() => {
     const e = etat(), l = copies(), d = e.derniere ? new Date(e.derniere) : null;
     const change = d && e.empreinte !== empreinte(actuel());
     el.innerHTML = `<div class="sv-carte">
-      <div class="sv-titre">${ic("cloud-arrow-up")} Sauvegarde Drive</div>
+      <div class="sv-titre">${ic("folder-open")} Fichier dans Drive</div>
       <div class="sv-info">Dernière sauvegarde : <b>${d ? dateFr(d) : "jamais"}</b>${change ? " · modifié depuis" : ""}</div>
       <div class="sv-btns"><button type="button" class="sv-btn sv-save" data-sv="save">${ic("cloud-arrow-up")} Sauvegarder</button>
         <label class="sv-btn sv-imp">${ic("folder-open")} Importer<input type="file" accept=".txt,.json,text/plain,application/json" hidden></label></div>
@@ -917,7 +918,7 @@ const Sauvegarde = (() => {
     document.head.appendChild(s);
   }
 
-  return {init, historique, sauvegarder, panneau, bandeau, copieAvant, remplacer, lireFichier, nomFichier};
+  return {init, message, historique, sauvegarder, panneau, bandeau, copieAvant, remplacer, lireFichier, nomFichier};
 })();
 /* === SAUVEGARDE ATELIER v2 — fin === */
 </script>
@@ -932,7 +933,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "4.2.1", APP_DATE = "27.12.2026";
+var APP_VERSION = "4.3.0", APP_DATE = "27.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -2269,16 +2270,18 @@ function renderSettings(v){
   v.appendChild(b);
 
   v.appendChild(el("div","sec","Sauvegarde"));
+  var svs=el("div"); v.appendChild(svs); // les deux cartes se replient ensemble
+  if(window.Nuage){ var nu=el("div"); svs.appendChild(nu); Nuage.carte(nu); }
   // pendant un import, la même carte reste en place : redessiner la page (retour du choix du fichier) effaçait l'aperçu
   var sv=svBox; if(!sv||!svBusy()){ sv=svBox=el("div"); Sauvegarde.panneau(sv); sv.addEventListener("click",function(e){ if(e.target.type==="file") svPick=Date.now(); }); sv.addEventListener("change",function(e){ if(e.target.type==="file") svPick=0; }); }
-  v.appendChild(sv);
+  svs.appendChild(sv);
 
   v.appendChild(el("div","sec","À propos"));
   var q=el("div","card");
   q.innerHTML='<div class="kv"><span>Version</span><b>'+APP_VERSION+' · '+APP_DATE+'</b><span>Données</span><b>Dans ce téléphone</b><span>Semaines gardées</span><b>'+S.history.length+'</b><span>Pot</span><b class="'+cls(S.pot.totalMin)+'">'+fhm(S.pot.totalMin)+'</b></div>';
   var qb=el("button","btn",ic("sparkle")+" Quoi de neuf · comment ça marche"); qb.style.marginTop="12px"; qb.onclick=function(){ pushSheet({type:"about"}); };
   q.appendChild(qb); v.appendChild(q);
-  v.appendChild(el("div","foot","Planning Horaire v"+APP_VERSION+" · données sur ton téléphone, copie sur Drive"));
+  v.appendChild(el("div","foot","Planning Horaire v"+APP_VERSION+" · données sur ton téléphone, copies en ligne et sur Drive"));
   foldSecs(v);
 }
 function renderBets(sh){
@@ -2291,7 +2294,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v4.2.1 · 27.12.2026</h3><ul><li><b>Retour</b> : il faut toujours deux appuis pour quitter.</li></ul><h3>v4.2.0 · 27.12.2026</h3><ul><li><b>Congé</b> : « Plus » et « Clôturer la semaine » restent là les jours de congé.</li><li><b>Mois</b> : toucher un jour montre son résumé, en cadran ou en agenda ; « Modifier » pour corriger.</li><li><b>Petit vert</b> en haut quand une journée est validée, et numéro de semaine à côté du jour.</li><li><b>Réglages horaires</b> : dans Paramètres et dans « Plus », plus dans la barre.</li></ul><h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v4.3.0 · 27.12.2026</h3><ul><li><b>Sauvegarde en ligne</b> : connecte-toi une fois dans Paramètres, ensuite elle part toute seule. Le rappel Drive se tait quand elle est à jour.</li><li><b>Retour</b> : il faut toujours deux appuis pour quitter.</li></ul><h3>v4.2.0 · 27.12.2026</h3><ul><li><b>Congé</b> : « Plus » et « Clôturer la semaine » restent là les jours de congé.</li><li><b>Mois</b> : toucher un jour montre son résumé, en cadran ou en agenda ; « Modifier » pour corriger.</li><li><b>Petit vert</b> en haut quand une journée est validée, et numéro de semaine à côté du jour.</li><li><b>Réglages horaires</b> : dans Paramètres et dans « Plus », plus dans la barre.</li></ul><h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2394,7 +2397,7 @@ function lastSave(){ try{ var e=JSON.parse(localStorage.getItem(KEY+"-sauvegarde
 function atHour(d,h){ var x=dayStart(d), m=toMin(h); x.setMinutes(m); return x; }
 function isEmpty(){ return !S.history.length && !DAYS.some(function(x){ var d=S.currentWeek.days[x]; return d&&d.arrival; }); }
 function remindDue(now){
-  var R=S.remind; if(!R.on || isEmpty()) return false;
+  var R=S.remind; if(!R.on || isEmpty() || window.Nuage&&Nuage.recent()) return false;
   if(R.snooze && now<new Date(R.snooze)) return false;
   var last=lastSave();
   if(R.freq==="2j" && last) return now>=atHour(addDays(last,2),R.hour);
@@ -2654,6 +2657,8 @@ var SV_CFG={
   vide:function(d){ var cw=d.currentWeek||{}, days=cw.days||cw; return !(d.history&&d.history.length) && !DAYS.some(function(x){ return days[x]&&(days[x].touched||days[x].off||days[x].arrival&&cw.days); }); }
 };
 Sauvegarde.init(SV_CFG);
+// sauvegarde en ligne (nuage.js) : même contenu que le fichier Drive
+if(window.Nuage) Nuage.init(Object.assign({},SV_CFG,{app:"planning",remplacer:Sauvegarde.remplacer,message:Sauvegarde.message,icone:ic("cloud-arrow-up")}));
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
 
 function defaultTab(){ var o=tabOrder(), i=todayIdx(); return o.indexOf("today")>=0?"today":o[0]; }
