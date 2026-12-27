@@ -706,11 +706,24 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 .dial .rom text{font-size:19px;letter-spacing:-.5px}.popq>.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}#view{touch-action:pan-y pinch-zoom}.dmore>.btn.fin{margin-top:0}
 @media (max-width:365px){.mr:not(.mf){grid-template-columns:24px repeat(5,minmax(0,1fr)) 48px}.md i{font-size:12.5px;letter-spacing:-.4px}.ms,.mh{font-size:12.5px}.mh span:first-child{visibility:hidden}.mt{font-size:15px;letter-spacing:-.3px}}
 @container (max-width:299px){.pt{width:30px;height:30px}.pt.p{width:26px;height:26px}.pt .ico{width:17px;height:17px}.pt.p .ico{width:15px;height:15px}}
+/* v4.2 */
+.sem{font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;color:var(--mut);white-space:nowrap}
+header.top h1{white-space:nowrap}
+.wstrip,.wstrip.shut{overflow:visible;margin-top:9px}.wd{position:relative}
+.wd.done::after{content:"";position:absolute;left:50%;top:-8px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.3 7.8 2.2 2.2 4.2-4.6'/%3E%3C/svg%3E");box-shadow:0 0 0 1.5px var(--surf)}
+.recap{display:grid;gap:12px;margin-bottom:12px}.recap .frise{pointer-events:none}.recap .frise.dial{width:min(100%,290px,42vh);margin:0 auto}
+.recap :is(.hands,.nowl){display:none}
+.rval{text-align:center;line-height:1.1}.rval b{font:800 34px/1 var(--t)}.rval i{font:800 20px/1 var(--t);margin-left:10px}
+.dial .rval{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.dial .rval i{display:block;margin:5px 0 0}
+.rval .pos{color:var(--good)}.rval .neg{color:var(--bad)}
+.rl{display:flex;justify-content:space-around;gap:8px;text-align:center}.rl span{font-size:14px;color:var(--mut)}.rl b{display:block;font:800 19px/1.3 var(--t);color:var(--fg);white-space:nowrap}
+.rno{margin:0;padding:22px 0;text-align:center;font:800 21px/1.3 var(--t)}.rno small{display:block;font:400 15px/1.4 system-ui,sans-serif;color:var(--mut)}
+#sheet>.btn.sec{width:100%}
 </style>
 </head>
 <body>
 <nav id="rail" aria-label="Onglets"></nav>
-<main class="app"><header class="top"><span id="hico"></span><h1 id="title">Planning</h1><small id="subtitle"></small><button id="rst" hidden aria-label="Remettre la journée comme avant tes réglages"></button><button id="fab" aria-label="Réglages horaires" title="Réglages horaires"><span class="ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216 136a88 88 0 1 1-88-88a88 88 0 0 1 88 88" opacity=".2"/><path d="M128 40a96 96 0 1 0 96 96a96.11 96.11 0 0 0-96-96m0 176a80 80 0 1 1 80-80a80.09 80.09 0 0 1-80 80m45.66-125.66a8 8 0 0 1 0 11.32l-40 40a8 8 0 0 1-11.32-11.32l40-40a8 8 0 0 1 11.32 0M96 16a8 8 0 0 1 8-8h48a8 8 0 0 1 0 16h-48a8 8 0 0 1-8-8"/></svg></span><span class="nl">Horaires</span></button></header><div id="view"></div></main>
+<main class="app"><header class="top"><span id="hico"></span><h1 id="title">Planning</h1><small id="subtitle"></small><button id="rst" hidden aria-label="Remettre la journée comme avant tes réglages"></button><button id="fab" style="display:none" aria-label="Réglages horaires" title="Réglages horaires"><span class="ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216 136a88 88 0 1 1-88-88a88 88 0 0 1 88 88" opacity=".2"/><path d="M128 40a96 96 0 1 0 96 96a96.11 96.11 0 0 0-96-96m0 176a80 80 0 1 1 80-80a80.09 80.09 0 0 1-80 80m45.66-125.66a8 8 0 0 1 0 11.32l-40 40a8 8 0 0 1-11.32-11.32l40-40a8 8 0 0 1 11.32 0M96 16a8 8 0 0 1 8-8h48a8 8 0 0 1 0 16h-48a8 8 0 0 1-8-8"/></svg></span><span class="nl">Horaires</span></button></header><div id="view"></div></main>
 <div id="sheetBack"><div id="sheet" role="dialog"></div></div>
 <div id="remind" hidden></div>
 <script>
@@ -919,7 +932,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "4.1.0", APP_DATE = "27.12.2026";
+var APP_VERSION = "4.2.0", APP_DATE = "27.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -1198,20 +1211,17 @@ function tabHidden(t){ return (t==="week"||t==="pot") && ls("ph-hide","").split(
 function tabOrder(all){ var o=ls("ph-order","today,week,pot").split(",").filter(function(t){ return TABS[t]; }); ["today","week","pot"].forEach(function(t){ if(o.indexOf(t)<0) o.push(t); }); return all?o:o.filter(function(t){ return !tabHidden(t); }); }
 
 function buildRail(){
-  var r=$("#rail"), fab=$("#fab"); if(fab) fab.remove(); r.innerHTML="";
+  var r=$("#rail"); r.innerHTML="";
   var set=el("button","set",ic("gear-six")+'<span class="nl">Paramètres</span>'); set.dataset.t="settings"; set.setAttribute("aria-label","Paramètres"); r.appendChild(set);
-  // v2.3 : ⏱ Réglages horaires au milieu de la barre, à part des onglets (petits traits de chaque côté)
-  var sp1=el("div","sp"), sp2=el("div","sp"), tb=el("div","tbox");
-  tb.appendChild(el("i","rsep")); if(fab) tb.appendChild(fab); tb.appendChild(el("i","rsep"));
-  r.appendChild(sp1); r.appendChild(tb); r.appendChild(sp2);
+  var sp1=el("div","sp"), sp2=el("div","sp"); r.appendChild(sp1); r.appendChild(sp2);
   // v2.4 : bouton ↺ historique (entre ⚙ et ⏱) et mini semaine (entre ⏱ et les onglets)
   if(H.rail!=="b"){ Hist.mount(sp1); if(!tabHidden("week")){ var wm=el("button","wmini"); wm.setAttribute("aria-label","Ma semaine"); wm.onclick=function(){ go("week"); }; sp2.appendChild(wm); } }
   tabOrder().forEach(function(t){ var b=el("button",null,ic(TABS[t].i)+'<span class="nl">'+TABS[t].t+'</span>'); b.dataset.t=t; b.setAttribute("aria-label",TABS[t].t); r.appendChild(b); });
   r.querySelectorAll("button[data-t]").forEach(function(b){ b.onclick=function(){ go(b.dataset.t); }; });
   set.onclick=function(){ pushSheet({type:"pop"}); };
   var tabs=r.querySelectorAll("button[data-t]:not(.set)");
-  if(H.rail==="b"){ tabs.forEach(function(b,i){ b.style.order=i<2?1+i:4+i; }); tb.style.order=3; }
-  else if(H.ricons==="h"){ tabs.forEach(function(b,i){ b.style.order=1+i; }); sp1.style.order=9; tb.style.order=10; sp2.style.order=11; }
+  if(H.rail==="b"){ tabs.forEach(function(b,i){ b.style.order=1+i; }); }
+  else if(H.ricons==="h"){ tabs.forEach(function(b,i){ b.style.order=1+i; }); sp1.style.order=9; sp2.style.order=11; }
 }
 function go(t,back){
   pick=null;
@@ -1226,7 +1236,7 @@ function render(){
   document.querySelectorAll("#rail button").forEach(function(b){ if(b.dataset.t===tab) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   var title=$("#title"), sub=$("#subtitle");
   var dates=weekDates(S.currentWeek.start);
-  if(tab==="today"){ var ti=todayIdx(); var sd=selDay?DAYS.indexOf(selDay):ti; title.textContent = sd>=0&&sd<5 ? LB[DAYS[sd]]+" "+dates[sd].getDate() : "Week-end"; sub.textContent=""; renderToday(v); }
+  if(tab==="today"){ var ti=todayIdx(); var sd=selDay?DAYS.indexOf(selDay):ti; title.textContent = sd>=0&&sd<5 ? LB[DAYS[sd]]+" "+dates[sd].getDate() : "Week-end"; title.appendChild(el("span","sem"," sem. "+weekNum(dates[0]))); sub.textContent=""; renderToday(v); }
   else if(tab==="week"){ title.textContent="Semaine "+weekNum(dates[0]); sub.textContent=dmy(dates[0])+" – "+dmy(dates[4]); renderWeek(v); }
   else if(tab==="pot"){ title.textContent=monthName(monthAt()); sub.textContent=""; renderMonth(v); }
   else { title.textContent="Paramètres"; sub.textContent=""; renderSettings(v); }
@@ -1252,7 +1262,7 @@ function renderToday(v){
   else if(we) v.appendChild(restCard());
   else { var op=el("button","lnk back",ic("arrow-counter-clockwise")+" Ouvrir aujourd'hui"); op.onclick=function(){ dayShut=false; selDay=null; render(); }; v.appendChild(op); }
   v.appendChild(soldeRow(W));
-  if((we||ti===4)&&!selDay) v.appendChild(closeBtn(W));
+  if((we||ti===4)&&!selDay||day&&(W[day].off||W[day].done)&&weekOver(W)) v.appendChild(closeBtn(W));
 }
 // week-end : la même horloge, sans points à régler
 function restCard(){ ring();
@@ -1396,7 +1406,8 @@ function dayView(v,day,W0){
   var c0=W0[day], d0=c0.d, ag=dayMode()==="agenda";
   if(isOff(d0)){
     var oc=el("div","card msg dep",'<h2>Congé 🌴</h2><p>Ce jour ne compte pas dans tes heures.</p>');
-    var ob=el("button","lnk",c0.past?"J'ai travaillé ce jour-là":"Finalement, je travaille"); ob.onclick=function(){ act(day,function(d){ d.off=false; }); }; oc.appendChild(ob); v.appendChild(oc); return;
+    var ob=el("button","lnk",c0.past?"J'ai travaillé ce jour-là":"Finalement, je travaille"); ob.onclick=function(){ act(day,function(d){ d.off=false; }); }; oc.appendChild(ob); v.appendChild(oc);
+    var om=el("button","btn sec more",MORE); om.setAttribute("aria-label","Plus : clôturer, congé, horaires"); om.onclick=function(){ pushSheet({type:"more",day:day}); }; var op=el("div","pair"); op.appendChild(om); v.appendChild(op); return;
   }
   var box=el("div",ag?"dep agw":"card dep cad"), head=el("div",ag?"card agt":"cen"), f=el("div","frise "+(ag?"ag":"dial")), foot=el("div","dfoot");
   box.appendChild(head); box.appendChild(f); box.appendChild(foot); v.appendChild(box);
@@ -1437,13 +1448,15 @@ function dayView(v,day,W0){
 }
 function buzz(n){ if(navigator.vibrate) try{ navigator.vibrate(n); }catch(e){} }
 // « Clôturer la journée » : départ maintenant si on est au travail, sinon le départ prévu. Le vendredi, la semaine part dans le pot avec.
+// plus aucun jour de travail à venir cette semaine (les congés ne comptent pas) : on peut la clôturer
+function weekOver(W){ return DAYS.every(function(x){ return W[x].off||W[x].past||W[x].today; })&&DAYS.every(function(x){ return !W[x].today||W[x].off||W[x].done||x==="vendredi"; }); }
 function closeDayBtn(day){
-  var c=computeWeek()[day], fri=day==="vendredi", ti=todayIdx(), fut=!c.today&&!c.past;
-  if(c.off||fut||(c.done&&!fri)) return null;
+  var W0=computeWeek(), c=W0[day], end=(c.off||c.done)&&weekOver(W0), fri=day==="vendredi"||end, ti=todayIdx(), fut=!c.today&&!c.past;
+  if(!end&&(c.off||fut||c.done)) return null;
   var now=c.today&&c.d.arrival, h=Math.round(now?nowMin():c.dep);
-  var b=el("button","btn fin",fri?c.done?"Clôturer la semaine":"Clôturer vendredi et la semaine":"Clôturer la journée");
+  var b=el("button","btn fin",fri?end?"Clôturer la semaine":"Clôturer vendredi et la semaine":"Clôturer la journée");
   b.onclick=function(){ sheets=[];
-    if(!c.done){ var a=Math.round(c.arr); if(h<=a){ toast("L'arrivée est notée après "+fh(h)+" : corrige-la d'abord"); redrawSheet(); return; }
+    if(!c.done&&!c.off){ var a=Math.round(c.arr); if(h<=a){ toast("L'arrivée est notée après "+fh(h)+" : corrige-la d'abord"); redrawSheet(); return; }
       act(day,function(d){ if(!d.arrival) d.arrival=toClock(a); d.departure=toClock(h); d.touched=true; d.auto=false; }); buzz(40); }
     if(!fri){ pushSheet({type:"fin",day:day}); return; }
     var W=computeWeek(); if(DAYS.some(function(x){ return !W[x].off&&!(S.currentWeek.days[x]||{}).arrival; })){ pushSheet({type:"wval"}); return; } // un jour manque : on montre avant
@@ -1458,7 +1471,8 @@ function moreBox(day,d){
   var m=el("div","dmore"), ch=el("div","chips"), p=el("div","pair");
   var setAbs=function(n){ act(day,function(x){ x.absMin=n; }); redrawSheet(); };
   var kb=closeDayBtn(day); if(kb) m.appendChild(kb);
-  var cb=el("button","btn sec","🌴 Vacances / congé"); cb.onclick=function(){ sheets=[]; setOff(day); redrawSheet(); }; m.appendChild(cb);
+  var off=isOff(d), cb=el("button","btn sec",off?"Enlever le congé":"🌴 Vacances / congé"); cb.onclick=function(){ sheets=[]; if(off) act(day,function(x){ x.off=false; }); else setOff(day); redrawSheet(); }; m.appendChild(cb);
+  if(!off){
   m.appendChild(el("div","k","Absence"+(d.absMin?" · "+fdur(d.absMin):"")));
   [[15,"+15"],[30,"+30"],[60,"+1h"],[120,"+2h"]].forEach(function(x){ var b=el("button","chip",x[1]); b.onclick=function(){ setAbs((d.absMin||0)+x[0]); }; ch.appendChild(b); });
   m.appendChild(ch);
@@ -1467,6 +1481,7 @@ function moreBox(day,d){
   var nb=el("button","btn sec",d.noLunch?"Remettre le midi":"Pas de midi"); nb.onclick=function(){ var n=!d.noLunch; act(day,function(x){ x.noLunch=n; }); redrawSheet(); toast(n?"Horaire continu : pas de midi":"Le midi revient"); }; p.appendChild(nb);
   var wb=el("button","btn sec","Heures à la roulette"); wb.onclick=function(){ sheets=[]; openDayWheel(day,"arrival"); }; p.appendChild(wb);
   m.appendChild(p);
+  }
   m.appendChild(el("div","k","Mes heures en plus ou en moins vont sur"));
   var g=el("div","seg2"); MODES.forEach(function(x){ var on=S.report.mode===x[0], b=el("button",on?"on":null,x[1]); b.setAttribute("aria-pressed",String(on)); b.onclick=function(){ S.report.mode=x[0]; save(); render(); redrawSheet(); if(x[0]==="perso") pushSheet({type:"time"}); }; g.appendChild(b); }); m.appendChild(g);
   var tb=el("button","btn sec","Réglages horaires (durée, arrivée, midi)"); tb.onclick=function(){ pushSheet({type:"time"}); }; m.appendChild(tb); return m;
@@ -1539,7 +1554,7 @@ function renderFin(sh,top){
   var ok=el("button","btn fin","OK"); ok.onclick=closeSheet; sh.appendChild(ok);
 }
 // v3.0 : la semaine clôturée part tout de suite dans le pot ; « Rouvrir » la remet comme avant
-function closeBtn(){ var b=el("button","btn fin",ic("piggy-bank")+"<span>Clôturer dans le pot</span>"); b.onclick=function(){ pushSheet({type:"wval"}); }; return b; }
+function closeBtn(){ var b=el("button","btn fin",ic("piggy-bank")+"<span>Clôturer la semaine</span>"); b.onclick=function(){ pushSheet({type:"wval"}); }; return b; }
 function closedAt(){ var z=S.currentWeek.closed; if(!z) return -1; for(var i=S.history.length-1;i>=0;i--) if(S.history[i].start===S.currentWeek.start&&S.history[i].closedAt===z.at) return i; return -1; }
 function closedCard(){
   var h=S.history[closedAt()], c=el("div","card msg");
@@ -1587,7 +1602,7 @@ function weekStrip(W){
     else if(x.past){ e="–"; st="off"; }
     else e=fdur(x.planTarget);
     var b=el("button","wd "+st+(x.today?" today":""),'<b>'+SH[day]+'</b><small>'+dates[i].getDate()+'</small><span class="e">'+e+'</span>');
-    var on=!dayShut&&(selDay||(x.today&&day))===day; if(on) b.classList.add("sel"); b.setAttribute("aria-pressed",String(!!on)); b.setAttribute("aria-label",LB[day]+" "+dates[i].getDate());
+    var on=!dayShut&&(selDay||(x.today&&day))===day; if(on) b.classList.add("sel"); b.setAttribute("aria-pressed",String(!!on)); b.setAttribute("aria-label",LB[day]+" "+dates[i].getDate()+(x.off?", congé":x.done?", journée validée":""));
     b.onclick=function(){ if(day==='vendredi'&&aperoTap()) return;
       if(on){ dayShut=true; selDay=null; } else { dayShut=false; selDay=x.today?null:day; }
       pick=null; absOpen=null; topView(); render(); };
@@ -1631,7 +1646,7 @@ function renderPop(sh){
   p.appendChild(el("h2",null,"Ma page du jour"));
   [["cadran","timer","Cadran"],["agenda","list-bullets","Agenda"]].forEach(function(x){ var b=el("button",null,ic(x[1])+x[2]); b.setAttribute("aria-pressed",String(dayMode()===x[0])); b.onclick=function(){ lsSet("ph-day",x[0]); pick=null; if(tab!=="today") go("today"); else render(); redrawSheet(); }; ch.appendChild(b); });
   p.appendChild(ch);
-  var a=el("button","btn sec",ic("gear-six")+"<span>Thème, sauvegarde et le reste</span>"); a.onclick=function(){ sheets=[]; redrawSheet(); go("settings"); }; p.appendChild(a);
+  var a=el("button","btn sec",ic("gear-six")+"<span>Horaires, thème et le reste</span>"); a.onclick=function(){ sheets=[]; redrawSheet(); go("settings"); }; p.appendChild(a);
   sh.appendChild(p);
 }
 // secret : 5 touchers rapides sur Vendredi (bande du haut) = l'apéro, 20 ou 30 min pas travaillées
@@ -2022,8 +2037,7 @@ function renderMonth(v){
       if(e!=null){ any=true; if(!out) sum+=e; }
       var b=el("button","md"+(out?" out":"")+(iso(d)===today?" now":"")+(e==null?"":Math.abs(e)<.5?" z":e>0?" p":" m"),"<b>"+d.getDate()+"</b><i>"+(off?"🌴":e==null?"":Math.abs(e)<.5?"±0":short(e))+"</i>");
       b.setAttribute("aria-label",LB[x]+" "+d.getDate()+" "+MONTHS[d.getMonth()].toLowerCase()+(off?", congé":e==null?", rien de noté":", "+short(e)));
-      if(cur) b.onclick=function(){ dayShut=false; selDay=W[x].today?null:x; go("today"); };
-      else if(h) b.onclick=function(){ pushSheet(hd?{type:"hday",i:i,day:x}:{type:"hweek",i:i}); };
+      if(cur||h) b.onclick=function(){ pushSheet({type:"recap",i:h?i:null,day:x}); };
       else b.disabled=true;
       row.appendChild(b);
     });
@@ -2033,7 +2047,7 @@ function renderMonth(v){
   })(mo);
   c.appendChild(el("div","mr mf","<span>"+MONTHS[M]+'</span><b class="'+cls(sum)+'">'+fhm(sum)+"</b>")); v.appendChild(c);
   var p=el("button","card mpot",'<span>'+ic("piggy-bank")+'<span>Mon pot<small>'+(S.pot.spreadWeeks?"étalé sur "+S.pot.spreadWeeks+" semaine"+(S.pot.spreadWeeks>1?"s":""):"en réserve")+'</small></span></span><b class="'+cls(S.pot.totalMin)+'">'+fhm(S.pot.totalMin)+"</b>"); p.onclick=function(){ pushSheet({type:"pot"}); }; v.appendChild(p);
-  v.appendChild(el("div","small mhelp","Touche un jour pour le voir ou le corriger, un total pour toute la semaine."));
+  v.appendChild(el("div","small mhelp","Touche un jour pour voir son résumé, un total pour toute la semaine."));
 }
 function renderPotSheet(sh){
   sh.appendChild(sheetHead("Mon pot"));
@@ -2050,6 +2064,27 @@ function renderPotSheet(sh){
   var ab=el("div","chips"); ab.style.flex="0 0 auto";
   [[-15,"−15"],[15,"+15"]].forEach(function(x){ var b=el("button","chip",x[1]); b.style.minWidth="54px"; b.onclick=function(){ S.pot.totalMin+=x[0]; S.pot.manualMin=(S.pot.manualMin||0)+x[0]; up(); }; ab.appendChild(b); });
   adj.appendChild(ab); pc.appendChild(adj); sh.appendChild(pc);
+}
+// résumé d'un jour (Mois, semaine passée) : même dessin que la page du jour, sans rien pouvoir bouger ; « Modifier » ouvre la correction
+function renderRecap(sh,z){
+  var h=z.i==null?null:S.history[z.i], day=z.day, k=DAYS.indexOf(day), start=h?h.start:S.currentWeek.start, dt=weekDates(start)[k], d, x, W;
+  if(z.i!=null&&!h){ closeSheet(); return; }
+  sh.appendChild(sheetHead(LB[day]+" "+dt.getDate()+' <span class="sem">sem. '+weekNum(dt)+'</span>'));
+  if(h){ d=h.days[day]; if(d){ d=normDay(d); var e=worked(day,d)-ref(day).refMin, A=toMin(d.arrival), D=toMin(d.departure), a=L1(day,d); x={day:day,d:d,A:A,D:D,l1:a,l2:L2(day,d),lun:!d.noLunch&&A<a&&D>a,n:D,c:{done:true,past:true,dep:D,arr:A,ecart:e,worked:worked(day,d)}}; } }
+  else { W=computeWeek(); d=W[day].d; if(!W[day].off&&(W[day].done||d.arrival||!W[day].past)) x=dv(day); }
+  var off=h?(h.off||[]).indexOf(day)>=0&&!d:W[day].off, box=el("div","recap"), ag=dayMode()==="agenda";
+  if(x){
+    var c=x.c, f=el("div","frise "+(ag?"ag":"dial")), q=AGQ, lo=agLo, pk=pick, val=c.done?"<b>"+fdur(c.worked)+'</b><i class="'+cls(c.ecart)+'">'+fsign(c.ecart)+"</i>":"<b>"+fdur(c.planTarget)+"</b><i>"+(d.arrival?"en cours":"prévu")+"</i>";
+    if(ag) box.appendChild(el("div","rval",val));
+    f.setAttribute("aria-hidden","true"); f.inert=true; box.appendChild(f); sh.appendChild(box);
+    var w=f.clientWidth; pick=null; AGQ=.42; f.innerHTML=ag?agendaHTML(x,f,w):cadranHTML(x,w)+'<div class="rval">'+val+"</div>"; AGQ=q; agLo=lo; pick=pk;
+    var li=[["Début",fh(x.A)]]; if(x.lun) li.push(["Midi",fh(x.l1)+" – "+fh(x.l2)]); li.push(["Fin",fh(x.D)]); if(d.absMin) li.push(["Absence",fdur(d.absMin)]);
+    box.appendChild(el("div","rl",li.map(function(l){ return "<span>"+l[0]+"<b>"+l[1]+"</b></span>"; }).join("")));
+  } else { box.appendChild(el("p","rno",off?"Congé 🌴<small>Ce jour ne compte pas dans tes heures.</small>":"Rien de noté ce jour-là.")); sh.appendChild(box); }
+  var b=el("button","btn sec",ic("pencil-simple")+"Modifier");
+  b.onclick=function(){ sheets.pop(); if(!h){ sheets=[]; redrawSheet(); dayShut=false; selDay=W[day].today?null:day; go("today"); return; }
+    if(h.days[day]) pushSheet({type:"hday",i:z.i,day:day}); else if(sheets.length&&sheets[sheets.length-1].type==="hweek") redrawSheet(); else pushSheet({type:"hweek",i:z.i}); };
+  sh.appendChild(b);
 }
 function renderHistWeek(sh,i){
   var h=S.history[i]; if(!h){ closeSheet(); return; }
@@ -2176,6 +2211,7 @@ function foldSecs(v){
 var svBox=null, svPick=0;
 function svBusy(){ if(!svBox) return false; var a=svBox.querySelector(".sv-apercu"); return Date.now()-svPick<600000||!!(a&&!a.hidden); }
 function renderSettings(v){
+  var hb=el("button","secb",'<span>Réglages horaires</span>'+ic("timer")); hb.onclick=function(){ pushSheet({type:"time"}); }; v.appendChild(hb);
   v.appendChild(el("div","sec","Affichage"));
   var a=el("div","card stack");
   a.appendChild(segRow("Ma page du jour",[["cadran","Cadran"],["agenda","Agenda"]],dayMode(),function(x){ lsSet("ph-day",x); render(); }));
@@ -2255,7 +2291,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v4.2.0 · 27.12.2026</h3><ul><li><b>Congé</b> : « Plus » et « Clôturer la semaine » restent là les jours de congé.</li><li><b>Mois</b> : toucher un jour montre son résumé, en cadran ou en agenda ; « Modifier » pour corriger.</li><li><b>Petit vert</b> en haut quand une journée est validée, et numéro de semaine à côté du jour.</li><li><b>Réglages horaires</b> : dans Paramètres et dans « Plus », plus dans la barre.</li></ul><h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2335,6 +2371,7 @@ function redrawSheet(){
   if(top.type==="wheel") renderWheel(sh,top.spec);
   else if(top.type==="time") renderTimeSettings(sh);
   else if(top.type==="hweek") renderHistWeek(sh,top.i);
+  else if(top.type==="recap") renderRecap(sh,top);
   else if(top.type==="hday") renderHistDay(sh,top.i,top.day);
   else if(top.type==="hdel") renderHistDelete(sh,top.i);
   else if(top.type==="fin") renderFin(sh,top);
@@ -2682,7 +2719,7 @@ var Bet=(function(){
     ["gourmand","Le midi gourmand",1,function(){ return hm()>=11*60+30&&hm()<=12*60+20; },function(){ var l=q(".lunch"); return anim(l,"bet-eat",1600)&&bubble(l,"miam, bientôt ! 🍝"); }],
     ["grognon","Le lundi grognon",0,function(){ return wd()===0&&hm()<10*60; },function(){ var t=qa(".wd")[0]; return anim(t,"bet-tilt",3000)&&bubble(t,"grmbl… 😑"); }],
     ["cochon","Le cochon affamé",1,function(){ return S.pot.totalMin>0; },function(){ var p=q('#rail button[data-t="pot"]'); return anim(p,"bet-hop",1200)&&bubble(p,"miam des minutes 🐷"); }],
-    ["horloge","L'horloge pressée",1,null,function(){ var f=q("#fab .ico"); return anim(f,"bet-spin",1200)&&bubble(q("#fab"),"vite vite ! ⏱️",1500); }],
+    ["horloge","L'horloge pressée",1,null,function(){ var f=q("#hico .ico"); return anim(f,"bet-spin",1200)&&bubble(q("#hico"),"vite vite ! ⏱️",1500); }],
     ["chamaille","Les tuiles qui se chamaillent",0,function(){ return qa(".wd").length===5; },
       function(){ var i=Math.floor(Math.random()*4), t=qa(".wd"); anim(t[i],"bet-pushR",1300); anim(t[i+1],"bet-pushL",1300); return bubble(t[i+1],"pousse-toi ! 😠",1500); }],
     ["coucou","Le départ qui fait coucou",1,function(){ var c=today(); return onToday()&&c&&c.d.arrival&&!c.done&&c.dep-hm()>0&&c.dep-hm()<=20; },function(){ var k=q(".knob.kd"); return anim(k,"bet-hop",1400)&&bubble(k,"coucou, c'est l'heure ! 👋"); }],
