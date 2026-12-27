@@ -1252,7 +1252,7 @@ function fitScreen(){requestAnimationFrame(()=>{
 addEventListener("resize",()=>{if(tab!=="search")fitScreen()});
 /* ---------- 📜 notes de version : « Quoi de neuf » une fois après chaque mise à jour + historique dans Paramètres ---------- */
 const NOTES=[
- ["2.3.0","27.12.2026",["🗄️ Liste : tri par tiroir, de 1 à 60 ou de 60 à 1, en plus de l’ordre alphabétique","↩️ Retour : il faut toujours deux appuis pour quitter"]],
+ ["2.3.0","27.12.2026",["🗄️ Liste : tri par tiroir, de 1 à 60 ou de 60 à 1, en plus de l’ordre alphabétique","↩️ Retour : il faut toujours deux appuis pour quitter","🔇 Paramètres : « Son » coupe tout d’un coup, le clac et les bips du décompte vidéo"]],
  ["2.2.0","27.12.2026",["💾 Une seule sauvegarde : articles, réglages et photos dans le même fichier","🔤 Onglet Liste : tous les articles de A à Z ou de Z à A, avec la recherche et les catégories","📖 Thème Kindle : papier et encre (le thème sombre reste dans Paramètres)","⚠️ Mémoire du téléphone pleine : l’app te prévient et peut faire de la place"]],
  ["2.1","31.10.2026",["📸 Prendre le tiroir : un assistant pas à pas (un casier en photo, ou tout le tiroir en film)","📱 Portrait partout : haut du téléphone vers le fond du tiroir ; l'app vérifie « portrait » et « à plat »","✨ Relief automatique : calculé tout seul après chaque prise, gardé, et visible directement dans Photos en penchant le téléphone","🔒 Pages fixes : plus rien ne bouge un peu vers le haut ou le bas","🎡 Photos : on change d'étage seulement avec la roulette (plus de glissement ni de flèches)","↩️ Retour sécurisé : un seul appui ne fait jamais sortir, double appui pour quitter","🎚️ Relief : interrupteur et force dans Paramètres"]],
  ["2.0","31.10.2026",["📱 Photos et films de tiroirs en paysage : l'app le rappelle, demande de tourner le téléphone et propose le bon cadre (réglable dans Paramètres)","✨ Relief IA : touche ✨ Relief sur une photo ou dans un tiroir vidéo, puis penche le téléphone","🧠 L'IA (Depth Anything, libre) tourne dans le téléphone, hors ligne après un 1er téléchargement de 37 Mo","🎚️ Force du relief réglable"]],
@@ -1355,7 +1355,7 @@ function renderSettings(el){
     <div class="set"><div class="l"><b>Chiffres</b><span>Style des numéros d'étage, partout dans l'app</span></div><div class="seg3"><button type="button" data-act="chif" data-v="aff" aria-pressed="${nxSty()==="aff"}">Afficheur</button><button type="button" data-act="chif" data-v="pave" aria-pressed="${nxSty()==="pave"}">Pavés</button></div></div>
     ${sw("anim","Animation des tuiles","À l'arrivée sur Tuiles, les numéros défilent de 0 jusqu'à leur étage")}
     <div class="set"><div class="l"><b>Durée de l'animation</b><span>Temps pour arriver au 60 (les petits numéros s'arrêtent avant)</span><div class="setr"><input type="range" id="animS" min="5" max="20" step="1" value="${+p.animS||10}" aria-label="Durée de l'animation en secondes"><b id="animSv">${+p.animS||10} s</b></div></div><button class="btn" type="button" data-act="kxtry">▶ Essayer</button></div>
-    ${sw("clac","Son « clac »","Petit bruit de volet quand les chiffres tournent, et cran de la roulette")}
+    ${sw("clac","Son","Clac des chiffres et de la roulette, bips du décompte vidéo. Coupé : plus aucun son")}
     <div class="set"><div class="l"><b>Sens des photos de tiroirs</b><span>L'app guide la prise et propose le bon cadre</span></div><div class="seg3">${[["portrait","Portrait"],["paysage","Paysage"],["libre","Libre"]].map(([v,l])=>`<button type="button" data-act="sens" data-v="${v}" aria-pressed="${(P().sens||"portrait")===v}">${l}</button>`).join("")}</div></div>
     ${sw("relief","✨ Relief dans Photos","Calculé tout seul après chaque prise (dans le téléphone), puis la photo bouge quand tu penches le téléphone")}
     <div class="set"><div class="l"><b>Force du relief</b><span>De 0 (plat) à 2 (très fort)</span><div class="setr"><input type="range" id="relKs" min="0" max="2" step="0.1" value="${+(p.relK??1)}" aria-label="Force du relief"><b id="relKv">${(+(p.relK??1)).toFixed(1)}</b></div></div></div>
@@ -2067,8 +2067,8 @@ function relLoop(){if(RL.raf)return;const still=matchMedia("(prefers-reduced-mot
 const TV_MAX=15,TV_SCRUB=96,TV_SHARP=24,TV_SCRUB_W=1600,TV_DURS=[8,10,12,15];
 const OVB=typeof CSS!=="undefined"&&CSS.supports&&CSS.supports("object-view-box","inset(1% 1% 1% 1%)");
 const ovb=c=>c?`inset(${(c.y*100).toFixed(2)}% ${((1-c.x-c.w)*100).toFixed(2)}% ${((1-c.y-c.h)*100).toFixed(2)}% ${(c.x*100).toFixed(2)}%)`:"";
-// petit bip (décompte, mi-temps) : son à part, même si le « clac » est coupé
-let TA=null;function bip(f=880,ms=120,vol=.25){try{TA=TA||new (window.AudioContext||window.webkitAudioContext)();if(TA.state!=="running")TA.resume();
+// petit bip (décompte, mi-temps) : coupé avec Paramètres > Son
+let TA=null;function bip(f=880,ms=120,vol=.25){if(!P().clac)return;try{TA=TA||new (window.AudioContext||window.webkitAudioContext)();if(TA.state!=="running")TA.resume();
   const t=TA.currentTime,o=TA.createOscillator(),g=TA.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);
   o.connect(g).connect(TA.destination);o.start(t);o.stop(t+ms/1000+.02)}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
