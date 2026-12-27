@@ -7,13 +7,6 @@
 <script>/* Zoom a deux doigts limite a 2x (Android : maximum-scale ; iPhone : ce garde-fou) */(function(){var M=2,v=window.visualViewport,d0=0,g0=1;function sc(){return v?v.scale:1}function di(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}document.addEventListener("touchstart",function(e){if(e.touches.length===2)d0=di(e.touches)},{passive:true});document.addEventListener("touchmove",function(e){if(e.touches.length!==2)return;var d=di(e.touches);if(e.cancelable&&d>d0&&sc()>=M-0.05)e.preventDefault();d0=d},{passive:false});document.addEventListener("gesturestart",function(){g0=sc()});document.addEventListener("gesturechange",function(e){if(g0*e.scale>M&&e.scale>1)e.preventDefault()})})();</script>
 <title>Kardex</title>
 <meta name="theme-color" content="#0E1014">
-<script>
-// thème : Kindle (papier) par défaut, ou sombre ; posé avant le premier affichage
-function setTheme(t){var k=t!=="sombre";document.documentElement.dataset.theme=k?"kindle":"sombre";
-  document.querySelector("meta[name=theme-color]").content=k?"#E9E6DF":"#0E1014";document.querySelector("meta[name=color-scheme]").content=k?"only light":"dark";
-  try{localStorage.setItem("kardex-theme",k?"kindle":"sombre")}catch(e){}}
-(function(){var t;try{t=localStorage.getItem("kardex-theme")}catch(e){}setTheme(t)})();
-</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -205,6 +198,8 @@ h3{margin:0;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color
 .vw .vbar{display:flex;align-items:center;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));color:#EEF0F4}
 .vw .vbar b{font:700 14px var(--f-mono)}
 .vw .vhint{margin:0;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px));font-size:11.5px;color:#8B92A0;text-align:center}
+.phsave{border:2px solid #1f8a5b;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.phsave .sv-titre{font-weight:700;font-size:18px}
 
 /* swipe par étage (paysage / grand écran) */
 .carw{position:relative}
@@ -269,8 +264,8 @@ body:not(.edit) .ed{display:none!important}
 .tabs button[aria-current="page"]{color:var(--acc-hi);background:var(--acc-soft)}
 .app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .lotbar{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
-body:is(.t-tiles,.t-photos) :is(.search,.chips){display:none!important}
-body:is(.t-tiles,.t-photos) header.hd{position:static}
+body:not(.t-search) .search,body:not(.t-search) .chips{display:none!important}
+body:not(.t-search) header.hd{position:static}
 body.t-photos .app{max-width:1400px}
 body.t-tiles .app{max-width:900px}
 /* 60 tuiles sur un écran, rang d'utilisation dans le coin */
@@ -571,7 +566,7 @@ body.fpon{overflow:hidden}
 .sl .big>b{display:none}
 
 /* v2.1 🔒 pages fixes : la page ne bouge plus ; seul le contenu de Recherche (et Paramètres) défile, sans rebond */
-html{height:100%;box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden;overscroll-behavior:none}
+html{height:100%;box-sizing:border-box;overflow:hidden;overscroll-behavior:none}
 body{height:100%;overflow:hidden;overscroll-behavior:none}
 .app{box-sizing:border-box;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none}
 body.fixe .app{overflow-y:hidden}
@@ -612,74 +607,6 @@ body.fixe .app{overflow-y:hidden}
 .recb.shot.ready{box-shadow:0 0 0 4px #3DD39B}
 .cfr{position:absolute;left:12%;right:12%;top:16%;bottom:16%;border:2px dashed rgba(255,255,255,.55);border-radius:10px;pointer-events:none}
 .crstep{padding:10px 14px 0}
-
-/* ---------- v2.2 : onglet Liste ---------- */
-.tabs button svg{width:22px;height:22px}
-.tabs button{font-size:13px;min-height:48px;justify-content:center;padding-inline:2px}
-.tri{align-self:flex-start}.tri button{min-height:48px;min-width:72px;font-size:15px}
-.let{font:800 17px/1 var(--f-mono);color:var(--acc-hi);padding:12px 4px 2px}
-.tp .n .rk{color:var(--on-acc)}
-.name{overflow:hidden;text-overflow:ellipsis}
-h2 small{font-family:var(--f-body)}
-@media (max-width:400px){#kxHint{display:none}}
-@media (max-width:365px){body.edit .name{font-size:0}}
-/* ---------- v2.2 : thème Kindle (papier crème, encre noire mate, coins presque carrés) ---------- */
-@font-face{font-family:Bitter;src:url(fonts/bitter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-html[data-theme=kindle]{
-  color-scheme:only light;
-  --ink:#E9E6DF; --card:#F5F3EE; --card-2:#E3DFD6; --line:#BDB7AA;
-  --acc:#1B1B1A; --acc-hi:#1B1B1A; --acc-soft:#DDD9CF;
-  --fg:#1B1B1A; --fg-2:#47443E; --fg-3:#5F5C56; --on-acc:#F5F3EE;
-  --ok:#2F6B48; --bad:#9E2B25; --f-mono:Bitter,Georgia,serif;
-  background:var(--ink);
-}
-/* appareil photo, recadrage, visionneuse : restent sombres, on y juge des photos */
-html[data-theme=kindle] :is(.vw,.cr,.tc:not(.nts),.mv){
-  --ink:#0E1014; --card:#171A20; --card-2:#1F232A; --line:#2A2F38;
-  --acc:#F5A524; --acc-hi:#FFC965; --acc-soft:rgba(245,165,36,.16);
-  --fg:#EEF0F4; --fg-2:#B3B8C2; --fg-3:#8B92A0; --on-acc:#14110A;
-  --ok:#3DD39B; --bad:#FF8A8D;
-}
-html[data-theme=kindle] :is(.name,h2,h3,.panel>.ph b,.sv-titre,.sl .sh b){font-family:Bitter,Georgia,serif}
-html[data-theme=kindle] :is(.item,.panel,.tp,.pd,.ar,.search input,.ib,.btn,.car,.rail,.sg,.catl,.catb,.seg3,.sv-carte,.sv-btn,.sv-bandeau,.sv-apercu,.sv-msg,.toast,.kbs button,.kr button,.emo button,.form input,.form select,.tabs button,.fill button,.phb,.phadd,.pc,.cl li,.whl,.logo,.prev div,.same span,.cl .cform,.tgs button,.ntl section){border-radius:6px}
-html[data-theme=kindle] :is(.chip,.wd,.pills span,.tr,.fl,.htg,.hot,.tag,.clr,.thumbs button,.thumbs .tadd,.catl button){border-radius:4px}
-html[data-theme=kindle] :is(.item,.panel,.search input,.ib,.btn,.car,.toast,.sv-carte,.sv-bandeau,.seg3,.tp,.pd,.lotbar){border-color:#1B1B1A}
-html[data-theme=kindle] .search input{border-width:1.5px}
-html[data-theme=kindle] :is(.toast,.fpm>.fp,.rth,.rbub){box-shadow:none}
-html[data-theme=kindle] .logo svg{stroke:#F5F3EE}
-html[data-theme=kindle] .tabs{border-top:1.5px solid #1B1B1A}
-html[data-theme=kindle] .tabs button[aria-current="page"]{background:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] :is(.cat i,.chip i,.same i,.cl li i,.legend i,.catb i,.catl button i){box-shadow:0 0 0 1px rgba(27,27,26,.55)}
-html[data-theme=kindle] .chip[aria-pressed="true"]{background:#1B1B1A;border-color:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] :is(.pd.p1){background:var(--card)}
-html[data-theme=kindle] .fl{color:var(--fg)}
-html[data-theme=kindle] .nx.aff .on{filter:none}
-html[data-theme=kindle] .nx.aff .off{opacity:.07}
-html[data-theme=kindle] .tr.arr .nx{animation:none}
-html[data-theme=kindle] .fpm{background:rgba(27,27,26,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-theme=kindle] .kb{background:#D9D5CA;border-top-color:#1B1B1A}
-html[data-theme=kindle] .kr button{background:#F5F3EE}
-html[data-theme=kindle] .kr button.fn{background:#C9C4B7}
-html[data-theme=kindle] .kr button.pr{background:#B3AD9F}
-html[data-theme=kindle] .kr button:is(.ok,.on){background:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] .nts{background:rgba(27,27,26,.45);color:var(--fg)}
-html[data-theme=kindle] .nts .tcs{background:var(--ink);border:1.5px solid #1B1B1A;border-radius:6px;width:min(560px,calc(100% - 24px))}
-html[data-theme=kindle] .ntl section{background:var(--card);border-color:var(--line)}
-html[data-theme=kindle] :is(.ntl ul,.ntl h3 small){color:var(--fg-2)}
-html[data-theme=kindle] :is(.sl .big,.sl .pv){background:var(--card-2)}
-html[data-theme=kindle] :is(.pact button,.rlt,.pc .pi b,.pc .pi em,.sl .big b){background:rgba(245,243,238,.92);color:#1B1B1A;border-color:#1B1B1A}
-html[data-theme=kindle] .pact button.on{background:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] .pact button.sure{background:#9E2B25;color:#F5F3EE}
-html[data-theme=kindle] .btn.bad{border-color:#9E2B25}
-html[data-theme=kindle] :is(.sv-carte,.sv-bandeau){border-width:1px;background:var(--card)}
-html[data-theme=kindle] .sv-btn{border-color:#1B1B1A;color:#1B1B1A}
-html[data-theme=kindle] .sv-btn.sv-save{background:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] :is(.sv-btn.sv-ok,.sv-msg.sv-err){background:#9E2B25;border-color:#9E2B25;color:#F5F3EE}
-html[data-theme=kindle] .sv-msg{background:#1B1B1A;color:#F5F3EE}
-html[data-theme=kindle] .sv-apercu{border-color:#9E2B25}
-html[data-theme=kindle] :is(.sv-info,.sv-aide){opacity:1;color:var(--fg-2)}
-html[data-theme=kindle] .whl{box-shadow:inset 0 0 0 1px #1B1B1A}
-html[data-theme=kindle] .whl .shade{opacity:.35}
 </style>
 </head>
 <body>
@@ -709,7 +636,6 @@ html[data-theme=kindle] .whl .shade{opacity:.35}
   <section id="resSec" hidden>
     <h2 id="resTitle">Résultats</h2>
     <p class="note" id="sugg" hidden></p>
-    <div class="seg3 tri" id="tri" role="group" aria-label="Ordre alphabétique" hidden><button type="button" data-act="alpha" data-v="az">A → Z</button><button type="button" data-act="alpha" data-v="za">Z → A</button></div>
     <div class="list" id="res"></div>
   </section>
 
@@ -743,10 +669,9 @@ html[data-theme=kindle] .whl .shade{opacity:.35}
 </div>
 
 <nav class="tabs" id="tabs" aria-label="Onglets">
-  <button type="button" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>Recherche</button>
-  <button type="button" data-tab="liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Liste</button>
-  <button type="button" data-tab="tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Tuiles</button>
-  <button type="button" data-tab="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Photos</button>
+  <button type="button" data-tab="search"><span>🔍</span>Recherche</button>
+  <button type="button" data-tab="tiles"><span>🗂️</span>Tuiles</button>
+  <button type="button" data-tab="photos"><span>📷</span>Photos</button>
 </nav>
 
 <div class="lotbar" id="lotbar" hidden>
@@ -765,9 +690,7 @@ html[data-theme=kindle] .whl .shade{opacity:.35}
    - 💾 Sauvegarder : fichier .txt daté (App_AAAA-MM-JJ_HHhMM.txt) → menu Partager d'Android (Drive), sinon téléchargement.
      v2 (choix d'Adi 6b) : chaque fichier contient TOUT l'historique des sauvegardes de l'app (le dernier fichier suffit).
      Historique gardé dans le téléphone (<cle>-historique), une entrée par sauvegarde dont les données ont changé.
-   - v3 (Kardex) : les photos suivent dans le même fichier, après le texte, sous forme de .zip (renommé en .zip, le fichier s'ouvre aussi).
-     Le .txt reste obligatoire : Chrome n'accepte pas les .zip dans le menu Partager, et rien au-dessus de 50 Mo.
-   - 📂 Importer : lit le .txt (v1, v2 ou v3) et les anciens .zip de photos, aperçu, choix de la version à remettre (la plus récente par défaut), confirmation ;
+   - 📂 Importer : lit le .txt (v1 ou v2), aperçu, choix de la version à remettre (la plus récente par défaut), confirmation ;
      les données actuelles partent d'abord dans « Copies avant import » ; l'historique du fichier rejoint celui du téléphone.
    - Copies avant import : jamais effacées, on peut revenir à n'importe laquelle (ce retour fait lui-même une copie).
    - Rappel : bandeau si aucune sauvegarde depuis 7 jours et que les données ont changé depuis.
@@ -795,57 +718,42 @@ const Sauvegarde = (() => {
   function fusion(a, b){ const m = new Map(); [...a, ...b].forEach(h => h && h.date && h.donnees && m.set(h.date, h)); return [...m.values()].sort((x, y) => x.date.localeCompare(y.date)); }
   const actuel = () => JSON.stringify(C.lire());
   let msgT;
-  function message(t, erreur, ms){
+  function message(t, erreur){
     let m = document.getElementById("sv-msg");
     if(!m){ m = document.createElement("div"); m.id = "sv-msg"; m.className = "sv-msg"; m.setAttribute("role","status"); document.body.appendChild(m); }
-    m.textContent = t; m.classList.toggle("sv-err", !!erreur); m.classList.add("on"); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove("on"), ms || (erreur ? 7000 : 3200));
+    m.textContent = t; m.classList.toggle("sv-err", !!erreur); m.classList.add("on"); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove("on"), 3200);
   }
 
   function init(cfg){ C = Object.assign({version:"", resume:() => "", valider:() => null, vide:() => false}, cfg); style(); }
 
   function nomFichier(d){ return `${C.app}_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}h${p2(d.getMinutes())}.txt`; }
-  function contenu(d, donnees, hist, ligne){
+  function contenu(d, donnees, hist){
     const env = {format:"sauvegarde-atelier", formatVersion:2, app:C.app, nom:C.nom, appVersion:C.version, date:d.toISOString(), donnees, historique:hist};
     return ["SAUVEGARDE ATELIER", `App : ${C.nom}${C.version ? " v" + C.version : ""}`, `Date : ${dateFr(d)}`,
-      `Contenu : ${C.resume(donnees)}`, ...(ligne ? [ligne] : []), `Historique : ${hist.length} sauvegarde(s), toutes dans ce fichier (le plus récent fichier suffit) :`,
+      `Contenu : ${C.resume(donnees)}`, `Historique : ${hist.length} sauvegarde(s), toutes dans ce fichier (le plus récent fichier suffit) :`,
       ...hist.slice().reverse().map(h => `  ${dateFr(new Date(h.date))}  ${h.resume}`),
-      "Pour remettre ces données : dans l'app, bouton 📂 Importer.", "", MARQUE, JSON.stringify(env), ""].join("\n");
+      "Pour remettre ces données : dans l'app, bouton 📂 Importer.", "", MARQUE, JSON.stringify(env)].join("\n");
   }
 
-  // position des photos dans le fichier : toujours 10 chiffres, pour que la longueur du texte ne change pas
-  const LIGNE = /^Photos : .*octet (\d{10})$/m, MAXI = 50 * 1024 * 1024;
-  let enCours = false;
   async function sauvegarder(){
-    if(enCours) return false;
-    enCours = true; try{ return await sauver(); }finally{ enCours = false; }
-  }
-  async function sauver(){
     const d = new Date(), donnees = C.lire(), nom = nomFichier(d);
-    let hist = historique(), ph = null, rate = 0;
+    let hist = historique();
     const der = hist[hist.length - 1];
     if(!der || empreinte(JSON.stringify(der.donnees)) !== empreinte(JSON.stringify(donnees))) hist = fusion(hist, [{date:d.toISOString(), resume:C.resume(donnees), donnees}]);
-    if(C.photos){
-      message("Préparation de la sauvegarde…");
-      try{ ph = await C.photos.lire(); rate = ph.rate; }
-      catch(e){ message("Photos illisibles : rien n'a été sauvegardé. Ferme et rouvre l'app, puis réessaie.", true); return false; }
-    }
-    const nPh = ph ? ph.n : 0;
-    const texte = pos => contenu(d, donnees, hist, nPh ? `Photos : ${nPh}, dans ce fichier, à partir de l'octet ${String(pos).padStart(10, "0")}` : "");
-    const pos = new Blob([texte(0)]).size;
-    const fichier = new File(nPh ? [texte(pos), ph.zip(pos)] : [texte(0)], nom, {type:"text/plain"});
-    const avec = !C.photos ? "" : ` · ${nPh} photo${nPh > 1 ? "s" : ""}${rate ? `, ${rate} illisible${rate > 1 ? "s" : ""}` : ""}`;
+    const txt = contenu(d, donnees, hist);
+    const fichier = new File([txt], nom, {type:"text/plain"});
     let fait = false;
-    if(navigator.canShare && navigator.share && fichier.size <= MAXI){
+    if(navigator.canShare && navigator.share){
       let ok = false; try{ ok = navigator.canShare({files:[fichier]}); }catch(e){}
       if(ok){
-        try{ await navigator.share({files:[fichier], title:nom}); fait = true; message("Sauvegarde envoyée" + avec + " : " + nom, rate); }
+        try{ await navigator.share({files:[fichier], title:nom}); fait = true; message("Sauvegarde envoyée : " + nom); }
         catch(e){ if(e && e.name === "AbortError"){ message("Sauvegarde annulée"); return false; } }
       }
     }
     if(!fait){
       const a = document.createElement("a"); a.href = URL.createObjectURL(fichier); a.download = nom;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      fait = true; message("Fichier enregistré dans Téléchargements" + avec + " : " + nom + ". Pense à le mettre dans Drive.", rate, 9000);
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      fait = true; message("Fichier enregistré dans Téléchargements : " + nom);
     }
     ecrireLS(kEtat(), {derniere:d.toISOString(), empreinte:empreinte(JSON.stringify(donnees))});
     if(!ecrireLS(kHist(), hist)) message("Fichier envoyé, mais mémoire du téléphone pleine : l'historique n'a pas pu y être gardé.", true);
@@ -853,15 +761,13 @@ const Sauvegarde = (() => {
   }
 
   async function lireFichier(f){
-    const l = LIGNE.exec((await f.slice(0, 4096).text()).split(MARQUE)[0]), pos = l ? +l[1] : f.size;
-    const t = await f.slice(0, pos).text();
+    const t = await f.text();
     const i = t.indexOf(MARQUE);
     let env;
     try{ env = JSON.parse(i >= 0 ? t.slice(i + MARQUE.length) : t); }catch(e){ throw new Error("ce n'est pas une sauvegarde lisible"); }
     if(!env || env.format !== "sauvegarde-atelier" || !env.donnees) throw new Error("ce n'est pas une sauvegarde d'atelier");
     if(env.app !== C.app) throw new Error(`c'est une sauvegarde de « ${env.nom || env.app} », pas de « ${C.nom} »`);
     const err = C.valider(env.donnees); if(err) throw new Error(err);
-    if(l && C.photos) env.photos = await C.photos.voir(f.slice(pos)).then(x => ({...x, pos}), () => ({abime:true}));
     const r = C.resume;
     env.versions = fusion(Array.isArray(env.historique) ? env.historique : [], [{date:env.date, resume:r(env.donnees), donnees:env.donnees}])
       .filter(h => !C.valider(h.donnees)).reverse(); // plus récente d'abord
@@ -891,12 +797,11 @@ const Sauvegarde = (() => {
     const e = etat(), l = copies(), d = e.derniere ? new Date(e.derniere) : null;
     const change = d && e.empreinte !== empreinte(actuel());
     el.innerHTML = `<div class="sv-carte">
-      <div class="sv-titre">💾 Sauvegarde</div>
+      <div class="sv-titre">💾 Sauvegarde Drive</div>
       <div class="sv-info">Dernière sauvegarde : <b>${d ? dateFr(d) : "jamais"}</b>${change ? " · modifié depuis" : ""}</div>
-      ${C.photos ? `<div class="sv-info">${ech(C.photos.info())}</div>` : ""}
       <div class="sv-btns"><button type="button" class="sv-btn sv-save" data-sv="save">💾 Sauvegarder</button>
-        <label class="sv-btn sv-imp">📂 Importer<input type="file" accept=".txt,.json,.zip,text/plain,application/json,application/zip" hidden></label></div>
-      <div class="sv-aide">Un seul fichier avec tout. ${C.photos && C.photos.taille() > MAXI * .97 ? "Tes photos dépassent 50 Mo : le fichier arrive dans <b>Téléchargements</b>, mets-le ensuite dans Drive." : "Choisis Drive dans le menu Partager, dossier <b>Sauvegardes atelier</b>."} Chaque fichier contient tout l'historique (${historique().length} sauvegarde(s)) : le plus récent suffit.</div>
+        <label class="sv-btn sv-imp">📂 Importer<input type="file" accept=".txt,.json,text/plain,application/json" hidden></label></div>
+      <div class="sv-aide">Choisis Drive dans le menu Partager, dossier <b>Sauvegardes atelier</b>. Chaque fichier contient tout l'historique (${historique().length} sauvegarde(s)) : le plus récent suffit.</div>
       <div class="sv-apercu" hidden></div>
       <details class="sv-copies"><summary>Copies avant import (${l.length})</summary>
         ${l.length ? l.map((c, i) => `<div class="sv-copie"><div><b>${dateFr(new Date(c.date))}</b> · ${ech(c.raison)}<br><small>${ech(c.resume)}</small></div><button type="button" class="sv-btn" data-sv="rev" data-i="${i}">Revenir</button></div>`).join("")
@@ -907,7 +812,6 @@ const Sauvegarde = (() => {
     inp.onchange = async () => {
       const f = inp.files[0]; if(!f) return;
       let env;
-      if(C.photos && await f.slice(0, 2).text() === "PK"){ inp.value = ""; await C.photos.importer(f, f.name); return; } // ancien .zip de photos
       try{ env = await lireFichier(f); }catch(err){ inp.value = ""; message("Import impossible : " + err.message, true); return; }
       ap.hidden = false;
       const v = env.versions;
@@ -916,16 +820,14 @@ const Sauvegarde = (() => {
         <label class="sv-aide">Version à remettre
           <select class="sv-choix">${v.map((h, i) => `<option value="${i}">${dateFr(new Date(h.date))} · ${ech(h.resume)}${i ? "" : " (la plus récente)"}</option>`).join("")}</select></label>
         <div>Actuellement : ${ech(C.resume(C.lire()))}</div>
-        ${env.photos ? `<div>${env.photos.abime ? "⚠️ Photos illisibles : fichier incomplet. Télécharge-le de nouveau depuis Drive." : `Photos : ${env.photos.n} dans le fichier, ${env.photos.nouv} à ajouter ici. Aucune n'est effacée.`}</div>` : ""}
         <div class="sv-aide">Tes données actuelles seront d'abord gardées dans « Copies avant import ».</div>
         <div class="sv-btns"><button type="button" class="sv-btn sv-ok" data-sv="ok">Remplacer mes données</button><button type="button" class="sv-btn" data-sv="no">Annuler</button></div>`;
       ap.querySelector('[data-sv="no"]').onclick = () => { inp.value = ""; ap.hidden = true; };
-      ap.querySelector('[data-sv="ok"]').onclick = async () => {
+      ap.querySelector('[data-sv="ok"]').onclick = () => {
         const h = v[+ap.querySelector(".sv-choix").value] || v[0];
         if(remplacer(h.donnees, `import ${f.name} (version du ${dateFr(new Date(h.date))})`)){
           ecrireLS(kHist(), fusion(historique(), v));
           message("Données importées"); panneau(el);
-          if(env.photos && !env.photos.abime && env.photos.nouv) await C.photos.importer(f.slice(+env.photos.pos || 0), f.name);
         }
       };
     };
@@ -975,7 +877,7 @@ const Sauvegarde = (() => {
 const CATS=[[1, "Divers", "#db0fca"], [2, "Stock de Fraise", "#DDD9C3"], [4, "Tournage", "#DBEEF4"], [6, "Taraud & Alésoirs", "#E6E0EC"], [10, "Outils rotatifs", "#B7DEE8"], [13, "VIS/RONDELLES Inox", "#00B0F0"], [14, "VIS/RONDELLES Acier", "#58B600"], [15, "Visseries (bois/Torx/etc…)", "#FFFF00"], [99, "Fraiseuses", "#0C4DE4"], [100, "Consommable de montage", "#9F0EE1"], [101, "Machine à Batterie", "#09DC2C"], [102, "Machine 220V", "#3A8830"], [103, "Levage", "#08f7e7"], [105, "Pneumatique", "#3EB3D0"], [106, "Percages/Foret", "#8662ea"], [107, "Cliquets", "#ff0080"], [108, "Outils à mains", "#00FA79"], [109, "Metrologie d'atelier", "#E4F21C"]];
 const ARTS=[[119, "Laboratoire", 1, 1], [415, "M6", 13, 39], [416, "M6", 14, 49], [417, "Loupe", 1, 32], [418, "Fraises Inox", 2, 2], [419, "Fraises à Rayon", 2, 2], [420, "Fraise en \"T\"", 2, 2], [421, "Fraises Aluminium", 2, 3], [422, "Chargeur Batteries", 102, 24], [423, "M5", 14, 48], [424, "Matériel de Tournage", 4, 14], [425, "Plaquettes", 4, 6], [426, "M10", 14, 51], [427, "M12", 14, 52], [428, "M14", 14, 52], [429, "M16", 14, 28], [430, "M24", 14, 28], [431, "M8", 14, 50], [433, "Rondelles M8", 14, 53], [434, "M4", 14, 47], [435, "M3", 14, 46], [436, "M1 à M2.5", 14, 45], [437, "Plateau magnétique", 99, 15], [438, "Matériel fraiseuses", 99, 15], [439, "Equerre de fraisage", 99, 36], [440, "M5", 13, 37], [441, "M8", 13, 40], [442, "M10", 13, 41], [443, "M4", 13, 38], [444, "M4 Poulets", 13, 38], [445, "Péteuse", 105, 11], [446, "Outils pneumatiques", 105, 11], [447, "Reserve scotch", 100, 25], [448, "DMU 50", 99, 25], [449, "M12", 13, 42], [450, "M14", 13, 42], [451, "Fils ressort Inox", 13, 42], [452, "Billes INOX", 13, 42], [453, "Goupilles Inox", 100, 42], [454, "Ressorts Inox", 100, 42], [455, "M2 à M3", 13, 29], [456, "NEF 400", 4, 54], [457, "Tasseau FP4", 99, 54], [458, "Dremel® 12V", 101, 20], [459, "Dremel 220V😂", 102, 20], [460, "Thermogun", 102, 20], [462, "Crayon électrique", 102, 20], [463, "Fer à souder", 102, 24], [464, "Rivet pop", 100, 33], [465, "Tubtara", 100, 33], [466, "Tarauds M2 à M10", 6, 21], [467, "Queues de cochon🐷", 6, 21], [468, "Scotch doubles face", 100, 56], [469, "Mini-Grip", 100, 56], [470, "Rubalise", 100, 56], [471, "Elastique", 100, 56], [472, "Clinquant", 100, 58], [473, "Cuivre Béryllium", 100, 58], [474, "O-ring", 100, 30], [475, "Brides métalliques", 100, 30], [476, "Joints", 100, 30], [477, "Span-Set® ", 103, 27], [478, "Torx", 15, 44], [479, "Vis à bois", 15, 44], [480, "Clous", 15, 44], [482, "M7", 15, 26], [483, "Goupilles Acier", 15, 55], [484, "Rivets", 15, 55], [485, "Bouterolle", 15, 55], [486, "cordes", 100, 56], [487, "Ficelles", 100, 56], [488, "Visseuses Makita", 101, 13], [489, "Meuleuse", 101, 13], [490, "Scie sabre", 102, 13], [491, "Perforateur + Aspir.", 101, 13], [492, "Sauteuse", 101, 13], [493, "Talkie-Walkie", 101, 24], [494, "Vis Amercaines", 15, 26], [495, "Spécial", 15, 26], [496, "Niveau à bulle", 109, 32], [498, "Mètre à ruban", 109, 32], [499, "Chevillière", 109, 32], [500, "Fil à plomb", 109, 32], [501, "Règle 1000mm", 109, 32], [502, "Règle 1500mm", 109, 32], [503, "Camera-Thermo", 109, 32], [504, "Mèches laiton", 106, 23], [505, "Mèche longue", 106, 23], [506, "Métrique fin", 6, 17], [507, "Tarauds spéciaux", 6, 17], [508, "Tarauds", 6, 17], [509, "Alesoirs:...", 6, 22], [510, "Fraise pivots/Stock", 106, 22], [511, "Mèches à centrer", 106, 22], [512, "Vérins", 103, 27], [513, "Anneau de levage", 103, 27], [514, "Patins", 103, 27], [515, "Cordes", 103, 27], [516, "Levage palonnier", 103, 16], [517, "Patins Vert", 103, 16], [518, "Grandes sangles Span", 103, 16], [519, "Mèche NC", 106, 5], [520, "Courte de Ø1 à Ø10", 106, 5], [521, "Long de Ø1 à Ø13", 106, 4], [522, "Cles à Cliquets", 107, 7], [523, " Cles à œil", 107, 7], [524, "Cles à fourche", 107, 7], [525, "Cles dynamométriques", 107, 8], [526, "Douilles 3/4", 107, 8], [527, "Soldes de Vis", 15, 57], [528, "Rondelles ressort", 15, 57], [529, "Bellevilles", 15, 57], [530, "Seeger", 15, 57], [531, "Insert métrique", 15, 57], [532, "Pistolet silicone", 1, 31], [534, "Lève panneau", 103, 31], [535, "Fraise scie", 2, 18], [536, "Fraise Modulaire", 2, 18], [537, "Fraise Rayon", 2, 18], [538, "Fraise de forme", 2, 18], [539, "Fraise surfacer", 2, 18], [540, "Fraise Bricolage", 2, 60], [541, "Fraise scies", 2, 10], [542, "Helicoil", 100, 24], [543, "Brides électro", 100, 24], [544, "Camera Snake ", 109, 32], [545, "Seringue 500ml", 1, 59], [546, "Visseuse Placo DEWAL", 101, 13], [547, "Fein", 1, 12], [548, "Agrafeuse", 1, 12], [549, " Grignoteuse Bosch®", 1, 12], [550, "Emporte-pièces ", 1, 12], [551, "Chalumeau", 1, 12], [552, "Coupe sangle", 1, 34], [553, "Extracteur", 1, 34], [554, "Sandow", 1, 34], [555, "Arraches à billes", 1, 34], [556, "Fraise à étage", 2, 10], [557, "Fraise cloche", 2, 10], [558, "Fraise 3 tailles", 2, 10], [559, "Rodoirs", 1, 10], [560, "Tournevis", 108, 19], [561, "Clés à fourche", 108, 19], [562, "Imbus", 108, 19], [563, "Antigel", 1, 19], [564, "Pierres&limes💎", 108, 19], [565, "Ciseaux", 1, 19], [566, "Pince Monseigneur", 108, 59], [567, "Talurit", 108, 59], [568, "Pince pour cables", 108, 59], [569, "Ventouse de levage", 1, 59], [570, "Grande Hilti®", 102, 35], [571, "Hilti:accesoires", 102, 35], [572, "Tampons perceuse Hil", 102, 43], [573, " Perforateur Hitachi", 102, 9], [574, "Perceuses 220V", 102, 9], [575, "Mèche à Béton", 1, 9], [577, "Perceuse angulaire", 102, 9], [578, "Tampon chimique", 1, 9], [579, "Tête à aléser", 99, 15], [580, "Brut posage", 99, 36], [581, "Tire-fils", 1, 32], [582, "Makita", 102, 9], [583, "Multimètres ", 109, 32], [584, "Mèche pour pneu", 1, 16], [585, "Marteau pneumatique ", 105, 11], [586, "Meuleuse à air", 105, 11], [587, "Pistolet AVEX", 1, 11], [588, "Dynafile", 1, 11], [589, "Edalco", 4, 14], [590, "Pistolet SIKA", 105, 31], [591, "Scotch aluminium ", 100, 56], [592, "Niveau laser", 109, 32], [593, "Mètre laser", 109, 32], [594, "Taraud UNC", 6, 17], [596, "Micro-foret Ø0 à Ø1", 106, 5], [597, "etau", 99, 25], [598, "Mors Gressel Haut", 99, 25], [599, "Mors schunk", 99, 25], [600, "Mors Lang", 99, 25], [601, "Cliquets americains", 107, 31], [602, "Tournevis à choc", 108, 8], [603, "Colles", 100, 34], [604, "loctite", 100, 34]];
 
-const APP_VERSION="2.2.0",LS="kardex-v1",EXPORT_DAY="2026-10-29";
+const APP_VERSION="2.1",LS="kardex-v1",EXPORT_DAY="2026-10-29";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nc=ch=>ch.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -1004,7 +906,7 @@ function migrate(s){Object.values(s.arts||{}).forEach(a=>{if(!Array.isArray(a.ta
 const FILL=[0,25,50,75,100],FILL_LAB={0:"Vide",25:"25 %",50:"50 %",75:"75 %",100:"Plein"};
 const fillOf=f=>st.fill&&st.fill[f]!=null?st.fill[f]:null;
 const fillCol=v=>v>=100?"#F0605D":v>=75?"#F59A3C":v>=50?"#F5C842":v>=25?"#9BD45A":"#4CC38A";
-const PARAMS0={tolerante:true,nbTop:6,compter:true,relock:15,pin:"",emo:"",tri:"etage",clavier:true,chif:"aff",anim:true,animS:10,clac:true,roue:"tambour",tvDur:10,tvDev:"",tvZoom:1,relK:1,sens:"portrait",relief:true,liste:"az",theme:"kindle"};
+const PARAMS0={tolerante:true,nbTop:6,compter:true,relock:15,pin:"",emo:"",tri:"etage",clavier:true,chif:"aff",anim:true,animS:10,clac:true,roue:"tambour",tvDur:10,tvDev:"",tvZoom:1,relK:1,sens:"portrait",relief:true};
 function fresh(){
   const a={};ARTS.forEach(([id,name,c,floor])=>a[id]={id,name,c,floor,tags:[],added:EXPORT_DAY+"T12:00:00",mod:null,hist:[{t:EXPORT_DAY+"T12:00:00",k:"import",w:"Importé du Kardex",d:`Étage ${floor} · ${cat[c].name}`}]});
   return {arts:a,uses:{floors:{},arts:{}},journal:[],next:100000,undo:null,fill:{},params:{...PARAMS0}};
@@ -1197,24 +1099,22 @@ function render(){
   $("bandeau").innerHTML=Sauvegarde.bandeau();
   renderPanel();
   $("resSec").hidden=!active;$("sugg").hidden=true;
-  const S=tab==="search",L=tab==="liste";
-  ["search","liste","tiles","photos"].forEach(x=>document.body.classList.toggle("t-"+x,tab===x));
+  const S=tab==="search";
+  ["search","tiles","photos"].forEach(x=>document.body.classList.toggle("t-"+x,tab===x));
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.dataset.tab===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   lockBtn();rankCalc();
-  $("resSec").hidden=!L&&(!S||!active);$("tri").hidden=!L;$("topSec").hidden=!S||!!q;$("artSec").hidden=!S||!!q||lots||!renderArts();
-  $("kxSec").hidden=tab!=="tiles";document.body.classList.toggle("fixe",!S&&!L&&!panel);if(tab!=="photos")relDetach();$("phSec").hidden=tab!=="photos";
+  $("resSec").hidden=!S||!active;$("topSec").hidden=!S||!!q;$("artSec").hidden=!S||!!q||lots||!renderArts();
+  $("kxSec").hidden=tab!=="tiles";document.body.classList.toggle("fixe",tab!=="search"&&!panel);if(tab!=="photos")relDetach();$("phSec").hidden=tab!=="photos";
   if(tab==="photos"){$("pg").innerHTML=carHtml();carSetup()}else $("pg").innerHTML="";
-  if(active&&S||L){
+  if(active&&S){
     let {res,fuzzy,toks}=q?search(raw):{res:all().map(a=>({a,s:0})),fuzzy:false,toks:[]};
     res=res.filter(({a})=>(fcat===null||a.c===fcat)&&(fsub===null||(fsub===""?!tg(a).length:tagHas(a,fsub))));
     // les étages les plus utilisés d'abord, puis la pertinence
     res.sort((x,y)=>fUse(y.a.floor)-fUse(x.a.floor)||y.s-x.s||(st.uses.arts[y.a.id]||0)-(st.uses.arts[x.a.id]||0)||x.a.floor-y.a.floor);
-    const za=P().liste==="za";
-    if(L){res.sort((x,y)=>parNom(x.a,y.a)*(za?-1:1));document.querySelectorAll("#tri [data-v]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="za")===za)))}
-    $("resTitle").textContent=res.length?`${res.length} article${res.length>1?"s":""} · ${L?(za?"de Z à A":"de A à Z"):"étages les plus utilisés d'abord"}`:"Rien trouvé";
+    $("resTitle").textContent=res.length?`${res.length} article${res.length>1?"s":""} · étages les plus utilisés d'abord`:"Rien trouvé";
     if(fuzzy){$("sugg").hidden=false;$("sugg").textContent="Aucun nom exact : voici les noms proches (faute de frappe ?)."}
     if(!res.length&&q){const c=closest(raw);if(c){$("sugg").hidden=false;$("sugg").innerHTML=`Tu voulais dire <button type="button" data-act="didu" data-v="${esc(c)}">${esc(c)}</button> ?`}}
-    $("res").innerHTML=res.length?res.map(({a},i)=>(L&&(!i||lettre(a)!==lettre(res[i-1].a))?`<div class="let">${lettre(a)}</div>`:"")+itemHtml(a,toks)).join(""):!q?`<p class="note">Aucun article ici pour l'instant.</p>`:`<p class="note">Aucun article pour « ${esc(raw.trim())} ». Essaie un bout du nom ou un numéro d'étage, ou ajoute-le avec +.</p>`;
+    $("res").innerHTML=res.length?res.map(({a})=>itemHtml(a,toks)).join(""):`<p class="note">Aucun article pour « ${esc(raw.trim())} ». Essaie un bout du nom ou un numéro d'étage, ou ajoute-le avec +.</p>`;
   }
   $("sgSec").hidden=!S||lots;
   if(S)renderTop();if(S&&!lots)renderSg();if(tab==="tiles")renderKx();else fpModal();if($("eSg"))sgForm();if($("eTags"))tagRow("eSub","eTags",+$("eCat").value);
@@ -1223,9 +1123,6 @@ function render(){
   $("lotFloor").disabled=$("lotCat").disabled=!sel.size;
   phHydrate();
 }
-// onglet Liste : ordre alphabétique, accents ignorés, M3 avant M10 ; à nom égal, par étage
-const parNom=(a,b)=>a.name.trim().localeCompare(b.name.trim(),"fr",{sensitivity:"base",numeric:true})||a.floor-b.floor;
-const lettre=a=>{const c=norm(a.name)[0]||"";return /[a-z]/.test(c)?c.toUpperCase():"0–9"};
 let RANK={};
 function rankCalc(){const fl=[...Array(60).keys()].map(i=>i+1);const nb={};all().forEach(a=>nb[a.floor]=(nb[a.floor]||0)+1);
   fl.sort((a,b)=>fUse(b)-fUse(a)||(nb[b]||0)-(nb[a]||0)||a-b);RANK={};fl.forEach((f,i)=>RANK[f]=i+1)}
@@ -1241,7 +1138,6 @@ function fitScreen(){requestAnimationFrame(()=>{
 addEventListener("resize",()=>{if(tab!=="search")fitScreen()});
 /* ---------- 📜 notes de version : « Quoi de neuf » une fois après chaque mise à jour + historique dans Paramètres ---------- */
 const NOTES=[
- ["2.2.0","27.12.2026",["💾 Une seule sauvegarde : articles, réglages et photos dans le même fichier","🔤 Onglet Liste : tous les articles de A à Z ou de Z à A, avec la recherche et les catégories","📖 Thème Kindle : papier et encre (le thème sombre reste dans Paramètres)"]],
  ["2.1","31.10.2026",["📸 Prendre le tiroir : un assistant pas à pas (un casier en photo, ou tout le tiroir en film)","📱 Portrait partout : haut du téléphone vers le fond du tiroir ; l'app vérifie « portrait » et « à plat »","✨ Relief automatique : calculé tout seul après chaque prise, gardé, et visible directement dans Photos en penchant le téléphone","🔒 Pages fixes : plus rien ne bouge un peu vers le haut ou le bas","🎡 Photos : on change d'étage seulement avec la roulette (plus de glissement ni de flèches)","↩️ Retour sécurisé : un seul appui ne fait jamais sortir, double appui pour quitter","🎚️ Relief : interrupteur et force dans Paramètres"]],
  ["2.0","31.10.2026",["📱 Photos et films de tiroirs en paysage : l'app le rappelle, demande de tourner le téléphone et propose le bon cadre (réglable dans Paramètres)","✨ Relief IA : touche ✨ Relief sur une photo ou dans un tiroir vidéo, puis penche le téléphone","🧠 L'IA (Depth Anything, libre) tourne dans le téléphone, hors ligne après un 1er téléchargement de 37 Mo","🎚️ Force du relief réglable"]],
  ["1.9.1","31.10.2026",["✈️ Marche entièrement hors ligne (mode avion), polices comprises"]],
@@ -1339,7 +1235,6 @@ function renderSettings(el){
     ${sw("tolerante","Recherche tolérante","Trouve aussi les noms avec une faute de frappe")}
     ${sw("compter","Compter ce que tu utilises","+1 à l'article et à l'étage à chaque article ouvert, et les mots tapés")}
     ${sw("clavier","Clavier Kardex","QWERTZ + chiffres + mots proposés, à la place du clavier Android")}
-    <div class="set"><div class="l"><b>Thème</b><span>Papier et encre, ou fond sombre</span></div><div class="seg3">${[["kindle","Kindle"],["sombre","Sombre"]].map(([v,l])=>`<button type="button" data-act="theme" data-v="${v}" aria-pressed="${(P().theme==="sombre"?"sombre":"kindle")===v}">${l}</button>`).join("")}</div></div>
     <div class="set"><div class="l"><b>Chiffres</b><span>Style des numéros d'étage, partout dans l'app</span></div><div class="seg3"><button type="button" data-act="chif" data-v="aff" aria-pressed="${nxSty()==="aff"}">Afficheur</button><button type="button" data-act="chif" data-v="pave" aria-pressed="${nxSty()==="pave"}">Pavés</button></div></div>
     ${sw("anim","Animation des tuiles","À l'arrivée sur Tuiles, les numéros défilent de 0 jusqu'à leur étage")}
     <div class="set"><div class="l"><b>Durée de l'animation</b><span>Temps pour arriver au 60 (les petits numéros s'arrêtent avant)</span><div class="setr"><input type="range" id="animS" min="5" max="20" step="1" value="${+p.animS||10}" aria-label="Durée de l'animation en secondes"><b id="animSv">${+p.animS||10} s</b></div></div><button class="btn" type="button" data-act="kxtry">▶ Essayer</button></div>
@@ -1353,6 +1248,7 @@ function renderSettings(el){
     <div class="set"><div class="l"><b>Étages en tête</b><span>Combien d'étages les plus utilisés à l'accueil</span></div><div class="seg3">${[3,6,9].map(n=>`<button type="button" data-act="nb" data-n="${n}" aria-pressed="${p.nbTop===n}">${n}</button>`).join("")}</div></div>
     </div>
     <div id="svPanel"></div>
+    ${phPanel()}
     <div class="acts"><button class="btn" type="button" data-act="rz">Remettre le compteur à zéro</button><button class="btn" type="button" data-act="notes">📜 Notes de version</button></div>
     <p class="note"><b>Remettre le compteur à zéro</b> : efface seulement les classements (podium des articles, mots tapés, rangs #, 🔥, nombre d'ouvertures). Articles, étages et photos ne bougent pas.</p>
     <p class="note">Il faut un 2e toucher pour confirmer.</p>
@@ -1437,6 +1333,7 @@ document.addEventListener("click",e=>{
     openF=openF&&openF.f===f&&openF.where===w?null:{f,where:w};openA=null;panel=null;editA=null;render();return}
   if(act==="pickfloor"){const f=+b.dataset.f,it=byFloor(f);if(!lots)setLots(true);it.forEach(a=>sel.add(a.id));openF=null;render();toast(`Étage ${f} : ${it.length} article${it.length>1?"s":""} dans le lot`);return}
   if(act==="phview"){phView(b.dataset.id);return}
+  if(act==="phexp"){phExport();return}
   if(act==="tir"){if(ED)tvMake(+b.dataset.f);return}
   if(act==="cap"){if(ED)capWizard(+b.dataset.f);return}
   if(act==="cedit"){if(!ED)return;const id=+b.dataset.a;carEdit=carEdit&&carEdit.id===id?null:{id};editA=carEdit?id:null;panel=null;render();return}
@@ -1451,8 +1348,6 @@ document.addEventListener("click",e=>{
   if(act==="didu"){$("q").value=b.dataset.v;clearTimeout(wt);wq=b.dataset.v.toLowerCase();render();return}
   if(act==="undo"){undo();return}
   if(act==="tri"){st.params.tri=b.dataset.v;openF=null;save();render();return}
-  if(act==="alpha"){st.params.liste=b.dataset.v;save();render();return}
-  if(act==="theme"){st.params.theme=b.dataset.v;save();setTheme(b.dataset.v);render();return}
   if(act==="chif"){st.params.chif=b.dataset.v;save();render();return}
   if(act==="sens"){st.params.sens=b.dataset.v;save();render();return}
   if(act==="roue"){st.params.roue=b.dataset.v;save();render();return}
@@ -1461,7 +1356,7 @@ document.addEventListener("click",e=>{
     if(old===v)delete st.fill[f];else st.fill[f]=v;
     log("place",`Étage ${f} : remplissage ${old===v?"effacé":FILL_LAB[v]}`,old!=null&&old!==v?`avant : ${FILL_LAB[old]}`:"");save();render();return}
   if(act==="tagf"){e.stopPropagation();fsub=b.dataset.t;fcat=null;openA=null;editA=null;openF=null;carEdit=null;panel=null;
-    if(lots)setLots(false);if(tab!=="search"&&tab!=="liste"){tab="search";try{localStorage.setItem("kardex-onglet",tab)}catch(x){}}
+    if(lots)setLots(false);if(tab!=="search"){tab="search";try{localStorage.setItem("kardex-onglet",tab)}catch(x){}}
     $("q").value="";chips();render();pgTop();toast(`#${b.dataset.t}`);return}
   if(act==="catpick"){const l=$(b.dataset.in+"L");if(l){l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden)l.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
   if(act==="catset"){const id=b.dataset.in,i=$(id);if(!i)return;i.value=b.dataset.c;catSync(id);const l=$(id+"L");if(l)l.hidden=true;const bb=$(id+"B");if(bb)bb.setAttribute("aria-expanded","false");
@@ -1487,7 +1382,7 @@ $("bSet").onclick=()=>{if(ED)togglePanel("set")};
 $("bJournal").onclick=()=>togglePanel("journal");
 $("bAdd").onclick=()=>{if(ED)togglePanel("add")};
 $("bLots").onclick=()=>{if(ED||lots)setLots(!lots)};
-let tab="search";try{const v=localStorage.getItem("kardex-onglet");if(["search","liste","tiles","photos"].includes(v))tab=v}catch(e){}
+let tab="search";try{const v=localStorage.getItem("kardex-onglet");if(["search","tiles","photos"].includes(v))tab=v}catch(e){}
 if(tab==="tiles")kxAnimStart();
 $("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;const nt=b.dataset.tab;
   if(nt==="tiles"&&tab!=="tiles")kxAnimStart();
@@ -1506,7 +1401,7 @@ function toast(t,ms=2400,withUndo=false){document.querySelectorAll(".toast").for
   if(withUndo&&st.undo){const b=document.createElement("button");b.type="button";b.textContent="Annuler";b.onclick=()=>{d.remove();undo()};d.appendChild(b)}
   document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
 
-/* ---------- 📷 photos des étages : pleine qualité, dans le téléphone (IndexedDB), comprises dans la sauvegarde ---------- */
+/* ---------- 📷 photos des étages : pleine qualité, dans le téléphone (IndexedDB), sauvegarde à part en .zip ---------- */
 const PHDB="kardex-photos";let PH=[];const phUrl=new Map();
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open(PHDB,1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
 async function idbDo(mode,fn){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction("photos",mode);const s=tx.objectStore("photos");const r=fn(s);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error)})}
@@ -1618,51 +1513,52 @@ function carGo(d){const c=$("car");if(!c)return;const f=Math.min(60,Math.max(1,c
 document.addEventListener("keydown",e=>{if(!carOn()||document.querySelector(".vw")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;if(e.key==="ArrowRight"){carGo(1);e.preventDefault()}if(e.key==="ArrowLeft"){carGo(-1);e.preventDefault()}});
 addEventListener("resize",()=>{const c=$("car");if(c)c.scrollLeft=(carF-1)*c.clientWidth});
 
-/* photos dans la sauvegarde : un .zip (les photos telles quelles + la liste des étages) à la suite du texte ; rien n'est effacé à l'import */
+/* sauvegarde des photos : un .zip à part (les photos telles quelles + la liste des étages), rien n'est effacé à l'import */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
-function zip(files,base=0){ // sans compression (les JPEG le sont déjà) ; files : {name,data:Blob,crc} ; base : ce qui précède dans le fichier
-  const enc=new TextEncoder(),parts=[],cd=[];let off=base;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
-  for(const f of files){const nm=enc.encode(f.name),crc=f.crc,h=new DataView(new ArrayBuffer(30));
-    [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,f.data.size,4],[22,f.data.size,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,n])=>n===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+function zip(files){ // sans compression (les JPEG le sont déjà)
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,f.data.length,4],[22,f.data.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,n])=>n===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
     parts.push(h.buffer,nm,f.data);
     const c=new DataView(new ArrayBuffer(46));
-    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,f.data.size,4],[24,f.data.size,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,n])=>n===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
-    cd.push(c.buffer,nm);off+=30+nm.length+f.data.size}
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,f.data.length,4],[24,f.data.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,n])=>n===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    cd.push(c.buffer,nm);off+=30+nm.length+f.data.length}
   const cdSize=cd.reduce((t,b)=>t+(b.byteLength??b.length),0),e=new DataView(new ArrayBuffer(22));
   [[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,cdSize,4],[16,off,4]].forEach(([o,v,n])=>n===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
   return new Blob([...parts,...cd,e.buffer],{type:"application/zip"});
 }
-// lit le .zip morceau par morceau (jamais tout en mémoire) ; un fichier coupé donne seulement les photos entières
-async function unzip(f){const out={},dec=new TextDecoder();let p=0;
-  while(p+30<=f.size){const v=new DataView(await f.slice(p,p+30).arrayBuffer());if(v.getUint32(0,true)!==0x04034b50)break;
-    const m=v.getUint16(8,true),sz=v.getUint32(18,true),nl=v.getUint16(26,true),xl=v.getUint16(28,true),s=p+30+nl+xl;
-    if(m!==0)throw new Error("zip compressé : pas une sauvegarde de photos Kardex");if(s+sz>f.size)break;
-    out[dec.decode(await f.slice(p+30,p+30+nl).arrayBuffer())]=f.slice(s,s+sz);p=s+sz}
+function unzip(buf){const v=new DataView(buf),out={};let p=0;const dec=new TextDecoder();
+  while(p+30<=buf.byteLength&&v.getUint32(p,true)===0x04034b50){const m=v.getUint16(p+8,true),sz=v.getUint32(p+18,true),nl=v.getUint16(p+26,true),xl=v.getUint16(p+28,true);
+    const name=dec.decode(new Uint8Array(buf,p+30,nl)),s=p+30+nl+xl;if(m!==0)throw new Error("zip compressé : pas une sauvegarde de photos Kardex");out[name]=new Uint8Array(buf,s,sz);p=s+sz}
   return out}
-const phTaille=()=>PH.reduce((t,p)=>t+p.size,0);
-// toutes les photos du téléphone, lues une par une ; rate : celles que le téléphone n'arrive plus à lire
-async function phPack(){
-  const ids=await idbDo("readonly",s=>s.getAllKeys()),files=[],list=[];let rate=0;
-  for(const id of ids){try{const p=await phGet(id);const ext=(p.type.split("/")[1]||"jpg").replace("jpeg","jpg"),file=`photos/etage-${p2(p.floor)}_${p.id}.${ext}`;
-    files.push({name:file,data:p.blob,crc:crc32(new Uint8Array(await p.blob.arrayBuffer()))});
-    list.push({id:p.id,etage:p.floor,date:p.t,nom:p.name,type:p.type,fichier:file,...(p.part?{tiroir:p.part}:{}),...(p.mos?{mos:p.mos}:{}),...(p.vid?{vid:p.vid}:{}),...(p.sc?{sc:1}:{})})}catch(e){rate++}}
-  const man=new TextEncoder().encode(JSON.stringify({format:"kardex-photos",version:1,date:now(),photos:list},null,1));
-  files.unshift({name:"kardex-photos.json",data:new Blob([man]),crc:crc32(man)});
-  return {n:list.length,rate,zip:base=>zip(files,base)};
+async function phExport(){
+  if(!PH.length){toast("Aucune photo à sauvegarder");return}
+  toast("Préparation des photos…",8000);
+  const files=[],list=[];
+  for(const m of PH){const p=await phGet(m.id);const ext=(p.type.split("/")[1]||"jpg").replace("jpeg","jpg");const file=`photos/etage-${p2(p.floor)}_${p.id}.${ext}`;
+    files.push({name:file,data:new Uint8Array(await p.blob.arrayBuffer())});list.push({id:p.id,etage:p.floor,date:p.t,nom:p.name,type:p.type,fichier:file,...(p.part?{tiroir:p.part}:{}),...(p.mos?{mos:p.mos}:{}),...(p.vid?{vid:p.vid}:{}),...(p.sc?{sc:1}:{})})}
+  files.unshift({name:"kardex-photos.json",data:new TextEncoder().encode(JSON.stringify({format:"kardex-photos",version:1,date:now(),photos:list},null,1))});
+  const d=new Date(),nom=`Kardex-photos_${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}h${p2(d.getMinutes())}.zip`;
+  const f=new File([zip(files)],nom,{type:"application/zip"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nom});toast("Photos envoyées : "+nom);return}}catch(e){if(e&&e.name==="AbortError"){toast("Sauvegarde annulée");return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=nom;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast("Photos : "+nom);
 }
-async function phLire(f){const z=await unzip(f),m=z["kardex-photos.json"];let man=null;try{man=JSON.parse(await m.text())}catch(e){}
-  if(!man||!Array.isArray(man.photos))throw new Error("ce n'est pas une sauvegarde de photos Kardex");return {z,l:man.photos}}
-async function phSee(f){const {z,l}=await phLire(f);if(l.some(p=>!z[p.fichier]))throw new Error("incomplet");return {n:l.length,nouv:l.filter(p=>!PH.some(x=>x.id===p.id)).length}}
-async function phImport(f,nom){
-  let r;try{r=await phLire(f)}catch(e){toast("Import impossible : "+e.message,6000);return}
-  let n=0,deja=0,rate=0,plein=false;toast("Photos en cours d'ajout…",60000);
-  for(const p of r.l){if(PH.some(x=>x.id===p.id)){deja++;continue}const u=r.z[p.fichier];if(!u||!(p.etage>=1&&p.etage<=60)){rate++;continue}
-    const blob=new Blob([await u.arrayBuffer()],{type:p.type||"image/jpeg"}),prev=await makePrev(blob);
-    try{await idbDo("readwrite",s=>s.put({id:p.id,floor:p.etage,t:p.date,name:p.nom,type:p.type,blob,prev,...(p.tiroir?{part:p.tiroir}:{}),...(p.mos?{mos:p.mos}:{}),...(p.vid?{vid:p.vid}:{}),...(p.sc?{sc:1}:{})}));PH.push({id:p.id,floor:p.etage,t:p.date,size:blob.size,part:p.tiroir||null,mos:!!p.mos,vid:!!p.vid,sc:!!p.sc});n++}catch(e){plein=true;break}}
-  log("photo",`Import de photos : ${n} ajoutée${n>1?"s":""}`,`${deja} déjà là · ${nom}`);save();render();
-  toast(`📷 ${n} photo${n>1?"s":""} ajoutée${n>1?"s":""}${deja?`, ${deja} déjà là`:""}${rate?`, ${rate} illisible${rate>1?"s":""}`:""}${plein?". Mémoire pleine : il en manque":""}`,plein||rate?8000:2400);
+async function phImport(file){
+  let z;try{z=unzip(await file.arrayBuffer())}catch(e){toast("Import impossible : "+e.message);return}
+  let man;try{man=JSON.parse(new TextDecoder().decode(z["kardex-photos.json"]))}catch(e){toast("Import impossible : ce n'est pas une sauvegarde de photos Kardex");return}
+  let n=0,deja=0;
+  for(const p of man.photos||[]){if(PH.some(x=>x.id===p.id)){deja++;continue}const u=z[p.fichier];if(!u||!(p.etage>=1&&p.etage<=60))continue;
+    const blob=new Blob([u],{type:p.type||"image/jpeg"}),prev=await makePrev(blob);
+    try{await idbDo("readwrite",s=>s.put({id:p.id,floor:p.etage,t:p.date,name:p.nom,type:p.type,blob,prev,...(p.tiroir?{part:p.tiroir}:{}),...(p.mos?{mos:p.mos}:{}),...(p.vid?{vid:p.vid}:{}),...(p.sc?{sc:1}:{})}));PH.push({id:p.id,floor:p.etage,t:p.date,size:blob.size,part:p.tiroir||null,mos:!!p.mos,vid:!!p.vid,sc:!!p.sc});n++}catch(e){toast("Mémoire pleine : import arrêté");break}}
+  log("photo",`Import de photos : ${n} ajoutée${n>1?"s":""}`,`${deja} déjà là · ${file.name}`);save();render();toast(`📷 ${n} photo${n>1?"s":""} ajoutée${n>1?"s":""}${deja?`, ${deja} déjà là`:""}`);
 }
+function phPanel(){const mo=PH.reduce((t,p)=>t+p.size,0)/1048576;
+  return `<div class="phsave"><div class="sv-titre">📷 Photos des étages</div>
+    <div class="note">${PH.length} photo${PH.length>1?"s":""} · ${mo.toFixed(1)} Mo, en pleine qualité dans ce téléphone. Sauvegarde à part (fichier .zip), pour garder la sauvegarde des données légère.</div>
+    <div class="acts"><button class="btn pri grow" type="button" data-act="phexp">💾 Sauvegarder les photos</button><label class="btn grow" style="text-align:center">📂 Importer des photos<input type="file" accept=".zip,application/zip" hidden id="phImp"></label></div>
+    <div class="note">L'import ajoute seulement les photos qui manquent : rien n'est effacé.</div></div>`}
+document.addEventListener("change",e=>{if(e.target.id==="phImp"&&e.target.files[0]){phImport(e.target.files[0]);e.target.value=""}});
 
 
 /* ---------- ✂️ recadrage photo intégré : cadre libre ou au format, rotation ; la sortie garde la pleine résolution ---------- */
@@ -1912,7 +1808,7 @@ function backStep(){ // true si quelque chose a été fermé ; false = on est à
   if(editA!==null){editA=null;render();return true}
   if(openA!==null||openF){openA=null;openF=null;render();return true}
   if(lots){setLots(false);return true}
-  if((tab==="search"||tab==="liste")&&($("q").value||fcat!==null||fsub!==null)){$("q").value="";fcat=null;fsub=null;chips();render();return true}
+  if(tab==="search"&&($("q").value||fcat!==null||fsub!==null)){$("q").value="";fcat=null;fsub=null;chips();render();return true}
   if(tab!=="search"){tab="search";try{localStorage.setItem("kardex-onglet",tab)}catch(e){}render();pgTop();return true}
   return false;
 }
@@ -2280,7 +2176,7 @@ async function vidView(id){
 
 /* ---------- ✨ relief IA : l'IA devine la profondeur d'une photo (Depth Anything V2 small, libre), puis la photo bouge en relief quand on penche le téléphone ----------
    Tout tourne dans le téléphone : moteur et modèle sont rangés dans ia/ (37 Mo, téléchargés au 1er usage puis gardés hors ligne).
-   La carte de profondeur est gardée avec la photo (champ depth) ; elle n'est pas dans la sauvegarde, on la recalcule si besoin. */
+   La carte de profondeur est gardée avec la photo (champ depth) ; elle n'est pas dans le .zip, on la recalcule si besoin. */
 const IA_DIR="ia/",IA_N=518;let iaSess=null,iaLoading=null;
 function iaLoad(onStep){if(iaSess)return Promise.resolve(iaSess);if(iaLoading)return iaLoading;
   iaLoading=(async()=>{
@@ -2428,14 +2324,13 @@ const toData=s=>({articles:s.arts,compteurs:s.uses,journal:s.journal,parametres:
 Sauvegarde.init({
   app:"Kardex",nom:"Kardex",cle:LS,version:APP_VERSION,
   lire:()=>toData(st),
-  ecrire:d=>{st={arts:d.articles,uses:d.compteurs||{floors:{},arts:{}},journal:d.journal||[],next:d.prochainId||100000,undo:null,fill:d.remplissage||{},params:{...PARAMS0,...(d.parametres||{})}};migrate(st);save();setTheme(st.params.theme);openA=editA=openF=null;render()},
+  ecrire:d=>{st={arts:d.articles,uses:d.compteurs||{floors:{},arts:{}},journal:d.journal||[],next:d.prochainId||100000,undo:null,fill:d.remplissage||{},params:{...PARAMS0,...(d.parametres||{})}};migrate(st);save();openA=editA=openF=null;render()},
   resume:d=>{const n=Object.keys(d.articles||{}).length,m=Object.values(d.articles||{}).filter(a=>a.mod).length;return `${n} articles, ${m} modifié${m>1?"s":""}, ${(d.journal||[]).length} ligne${(d.journal||[]).length>1?"s":""} de journal`},
   valider:d=>!d||typeof d.articles!=="object"||!Object.keys(d.articles).length?"pas d'articles dans ce fichier":null,
-  vide:d=>!(d.journal||[]).length,
-  photos:{lire:phPack,voir:phSee,importer:phImport,taille:phTaille,info:()=>`${PH.length} photo${PH.length>1?"s":""} · ${(phTaille()/1048576).toFixed(1).replace(".",",")} Mo, en pleine qualité`}
+  vide:d=>!(d.journal||[]).length
 });
 
-setTheme(P().theme);
+
 chips();render();phLoad();
 </script>
 <script>
