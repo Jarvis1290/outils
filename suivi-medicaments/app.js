@@ -504,13 +504,13 @@ const touchPin = e => { const k = e.target.closest?.(".pin")?.dataset.k ?? null,
 document.addEventListener("click", touchPin);
 $("curve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touchPin(e); } });
 
-// Les prochaines prises à montrer sur la courbe : deux au plus par médicament suivi en ce moment. Rien sur une longue période, ni si l'avenir prenait presque toute la place.
+// La prochaine prise à montrer sur la courbe : une seule par médicament suivi en ce moment. Rien sur une longue période, ni si l'avenir prenait presque toute la place.
 function ahead(from, end, now) {
   if (end - from > 50 * HOUR) return [];
   return S.meds.filter(m => !stopped(m)).flatMap(m => {
     const p = plan(m, now); if (!p.last) return [];
     const f = future(m, now), list = p.ready ? f : [{ at: p.due, ok: p.next?.ok ?? 0, tol: p.next?.tol }, ...f];
-    return list.slice(0, 2).filter(o => (!o.ok || o.tol) && o.at > end && o.at - end <= 1.5 * (end - from)).map(o => ({ med: m.id, at: o.at, warn: !!o.ok && !minor(o) }));
+    return list.slice(0, 1).filter(o => (!o.ok || o.tol) && o.at > end && o.at - end <= 1.5 * (end - from)).map(o => ({ med: m.id, at: o.at, warn: !!o.ok && !minor(o) }));
   });
 }
 // Dates du graphique : le jour de la semaine et le numéro, sans le mois (« sam. 26 »). Le mois revient au-delà de 4 semaines, sinon deux jours porteraient le même nom.
