@@ -556,6 +556,8 @@ header, .bnav { border-color: var(--ink); }
 .heads button span { line-height: 1.15; }
 .setopt.two { display: grid; grid-template-columns: 1fr 1fr; }
 /* Tolérances : trou ou arbre, dessin, cartouche */
+.yfr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.yfr button { min-height: 48px !important; padding: 0 !important; }
 .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kinds button { appearance: none; display: flex; align-items: center; gap: 4px; min-width: 0; height: 76px; padding: 3px 8px 3px 2px; background: var(--panel); color: var(--fg); border: 1.5px solid var(--line); border-radius: 5px; font: 600 15px/1.2 var(--f-body); text-align: left; cursor: pointer; }
 .kinds button img { width: 82px; height: auto; flex: none; }
@@ -1049,6 +1051,7 @@ body { margin: 0; }
           <label hidden>Facteur de l'huile<input id="y-f" inputmode="decimal" value="1"></label>
           <label hidden>Concentration voulue (%)<input id="y-t" inputmode="decimal" value="7"></label>
         </div>
+        <div class="seg yfr" id="y-fr"><button type="button" data-p="25">1/4</button><button type="button" data-p="33,33">1/3</button><button type="button" data-p="50">1/2</button><button type="button" data-p="66,67">2/3</button><button type="button" data-p="75">3/4</button></div>
         <p class="hint" id="y-hint"></p>
         <div id="y-res" aria-live="polite"></div>
       </div>
@@ -2130,15 +2133,17 @@ if (typeof module !== "undefined") module.exports = Calc;
     sel.closest("label").hidden = EMU.bacs.length < 2;
     $("y-cap").value = String(EMU.bacs[EMU.m].c).replace(".", ",");
     $("y-t").value = String(EMU.t).replace(".", ","); $("y-f").value = String(EMU.f).replace(".", ",");
-    $("y-hint").innerHTML = 'Cible <b>' + fmt(EMU.t, 1) + ' %</b>, facteur de l\'huile ' + fmt(EMU.f, 2) + ' (à régler dans Paramètres ⚙). L\'app calcule à quel % préparer l\'appoint pour remplir le bac jusqu\'en haut. Les litres sont indicatifs.';
+    $("y-hint").innerHTML = 'Cible <b>' + fmt(EMU.t, 1) + ' %</b>, facteur de l\'huile ' + fmt(EMU.f, 2) + ', appoint de ' + f2(EMU.n || 2, 1) + ' à ' + f2(EMU.x || 15, 1) + ' % (Paramètres ⚙).';
     if (!load("x-p-touched")) $("x-p").value = String(EMU.t).replace(".", ",");
     calcTank(); calcMix();
   }
   function emuSetHtml() {
     return '<h2 style="margin-top:18px">Émulsion</h2><div class="fields emuset">' +
       '<label>Concentration voulue (%)<input id="es-t" inputmode="decimal" value="' + String(EMU.t).replace(".", ",") + '"></label>' +
-      '<label>Facteur de l\'huile<input id="es-f" inputmode="decimal" value="' + String(EMU.f).replace(".", ",") + '"></label></div>' +
-      '<p class="note">Le facteur est sur la fiche technique de l\'huile (concentration = Brix × facteur).</p>' +
+      '<label>Facteur de l\'huile<input id="es-f" inputmode="decimal" value="' + String(EMU.f).replace(".", ",") + '"></label>' +
+      '<label>Appoint minimum (%)<input id="es-n" inputmode="decimal" value="' + String(EMU.n || 2).replace(".", ",") + '"></label>' +
+      '<label>Appoint maximum (%)<input id="es-x" inputmode="decimal" value="' + String(EMU.x || 15).replace(".", ",") + '"></label></div>' +
+      '<p class="note">L\'app ne propose jamais moins que le minimum (donc jamais d\'eau pure), ni plus que le maximum. Le facteur est sur la fiche technique de l\'huile (concentration = Brix × facteur).</p>' +
       '<h2 style="margin-top:14px">Bacs des machines (facultatif)</h2><p class="note">Une seule ligne suffit. Avec plusieurs machines, un choix apparaît dans Émulsion.</p><div id="es-bacs"></div><button type="button" class="btn" id="es-add" style="margin-top:8px">+ Ajouter une machine</button>';
   }
   function emuBacsHtml() {
@@ -2153,6 +2158,8 @@ if (typeof module !== "undefined") module.exports = Calc;
     draw();
     $("es-t").addEventListener("input", function () { var v = num(this.value); if (v > 0 && v < 100) { EMU.t = v; saveEmu(); applyEmu(); } });
     $("es-f").addEventListener("input", function () { var v = num(this.value); if (v > 0) { EMU.f = v; saveEmu(); applyEmu(); } });
+    $("es-n").addEventListener("input", function () { var v = num(this.value); if (v > 0 && v < 100) { EMU.n = v; saveEmu(); applyEmu(); } });
+    $("es-x").addEventListener("input", function () { var v = num(this.value); if (v > 0 && v <= 100) { EMU.x = v; saveEmu(); applyEmu(); } });
     box.addEventListener("input", function (e) {
       var row = e.target.closest(".emubac"); if (!row) return; var b = EMU.bacs[Number(row.dataset.i)];
       if (e.target.classList.contains("es-n")) b.n = e.target.value.trim() || "Machine";
@@ -2174,7 +2181,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     }).join("") + '</div><h2 style="margin-top:18px">Saisie des chiffres (téléphone)</h2><div class="setopt" id="set-pad">' +
       '<button type="button" data-p="on" aria-pressed="' + (padPref === "on") + '">Pavé numérique de l\'app<small>gros chiffres, touche +/−, le clavier du téléphone ne s\'ouvre pas</small></button>' +
       '<button type="button" data-p="off" aria-pressed="' + (padPref === "off") + '">Clavier du téléphone<small>les barres du bas se cachent pendant la saisie</small></button></div>' +
-      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
+      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Émulsion : niveau du bac en 1/4, 1/3, 1/2, 2/3 ou 3/4, et le % à mettre reste entre un minimum et un maximum, jamais d\'eau pure.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
   }
   $("b-set").addEventListener("click", function () {
     openTable("Paramètres", "", settingsHtml()); emuSetBind();
@@ -2519,7 +2526,7 @@ if (typeof module !== "undefined") module.exports = Calc;
   function calcMix() {
     var r = Calc.mix(num($("x-v").value), num($("x-p").value)), o = $("x-res");
     if (r.error) { o.innerHTML = '<p class="err">' + r.error + '</p>'; return; }
-    o.innerHTML = '<div class="big">' + box("Huile", L(r.oil), true) + box("Eau", L(r.water)) + '</div>';
+    o.innerHTML = '<div class="big">' + box("Huile", L(r.oil), true) + box("Eau", L(r.water)) + '</div>' + (num($("x-p").value) < (EMU.n || 2) ? '<div class="alert"><b>Trop peu d\'huile.</b> Jamais d\'eau pure : ' + fmt(EMU.n || 2, 1) + ' % au minimum.</div>' : '');
   }
   ["x-v", "x-p"].forEach(function (id) { $(id).addEventListener("input", calcMix); });
   var vMode = "P";
@@ -2535,7 +2542,18 @@ if (typeof module !== "undefined") module.exports = Calc;
     if (!(cap > 0)) return { err: "Saisis la capacité du bac." };
     if (vol > cap) return { err: "Le volume dépasse la capacité du bac." };
     var r = Calc.fill(vol, num($("y-b").value), num($("y-f").value), num($("y-t").value), cap);
-    return r.error ? { err: r.error } : { r: r, cap: cap, vol: vol };
+    if (r.error) return { err: r.error };
+    // jamais d'eau pure ni de mélange trop fort : on reste entre le minimum et le maximum réglés, et on dit où le bac arrive
+    var mx = Math.max(EMU.x || 15, r.target), mn = Math.min(EMU.n || 2, r.target);
+    if (r.action === "remplir" || r.action === "vider") {
+      var lim = r.pct > mx ? mx : r.pct < mn - 1e-6 ? mn : 0;
+      if (lim && Math.abs((vol * r.current + (cap - vol) * lim) / cap - r.target) < 0.05) { r.action = "remplir"; r.drain = 0; r.pct = lim; r.add = cap - vol; r.oil = r.add * lim / 100; r.water = r.add - r.oil; } // écart d'arrondi : 2/3 tapé 66,67
+      else if (lim) {
+        r.need = r.action === "vider" ? null : r.pct; r.sat = lim === mx && r.pct > mx ? "max" : "min"; r.action = "remplir"; r.drain = 0; r.pct = lim; r.add = cap - vol;
+        r.oil = r.add * lim / 100; r.water = r.add - r.oil; r.end = (vol * r.current + r.add * lim) / cap;
+      }
+    }
+    return { r: r, cap: cap, vol: vol };
   }
   function calcTank() {
     var q = tankInput(), o = $("y-res");
@@ -2544,17 +2562,19 @@ if (typeof module !== "undefined") module.exports = Calc;
     var h = '<div class="verdict ' + (r.action === "ok" ? "v-ok" : "v-reprendre") + '" style="margin-top:14px"><span class="pill">' + fmt(r.current, 1) + ' %</span><span>' +
       (!rich && !poor ? "Le bac est à la bonne concentration." : poor ? "Trop pauvre (cible " + fmt(r.target, 1) + " %)." : "Trop riche (cible " + fmt(r.target, 1) + " %).") + '</span></div>';
     if (r.action === "remplir") {
-      h += '<div class="big">' + box("Appoint à préparer", fmt(r.pct, 1) + " %", true, "d'huile dans l'eau") + box("À remplir", fmt(100 - r.volume / r.capacity * 100, 0) + " %", false, "du bac, jusqu'en haut") + '</div>';
-      h += '<p class="say">Remplis le bac jusqu\'en haut avec un mélange à <b>' + fmt(r.pct, 1) + ' %</b>. Tu arrives à ' + fmt(r.target, 1) + ' %.</p>';
+      h += '<div class="big">' + box(r.sat ? (r.sat === "max" ? "Appoint maximum" : "Appoint minimum") : "Appoint à préparer", fmt(r.pct, 1) + " %", true, "d'huile dans l'eau") + box("À remplir", fmt(100 - r.volume / r.capacity * 100, 0) + " %", false, "du bac, jusqu'en haut") + '</div>';
+      if (r.sat === "max") h += '<div class="alert"><b>Saturation : mets ' + fmt(r.pct, 1) + ' % au maximum.</b> ' + (r.need ? "Il faudrait " + fmt(r.need, 1) + " %, c'est trop." : "Même l'huile pure ne suffirait pas.") + ' Le bac montera à ' + fmt(r.end, 1) + ' %, pas à ' + fmt(r.target, 1) + ' %.</div>';
+      else if (r.sat) h += '<div class="alert"><b>Bac trop riche : mets ' + fmt(r.pct, 1) + ' % au minimum.</b> Jamais d\'eau pure. Le bac descendra à ' + fmt(r.end, 1) + ' %, pas à ' + fmt(r.target, 1) + ' %.</div>';
+      else h += '<p class="say">Remplis le bac jusqu\'en haut avec un mélange à <b>' + fmt(r.pct, 1) + ' %</b>. Tu arrives à ' + fmt(r.target, 1) + ' %.</p>';
       h += '<p class="note">Indicatif : environ ' + L(r.add) + ' d\'appoint, soit ' + L(r.oil) + ' d\'huile et ' + L(r.water) + ' d\'eau.</p>';
-      if (r.pct < 0.5) h += '<p class="note">L\'appoint est presque de l\'eau claire : le bac est déjà riche.</p>';
-    } else if (r.action === "vider") {
-      h += '<div class="alert"><b>' + (r.pct === 0 ? "Trop riche, même en remplissant à l'eau." : "Trop pauvre, même en remplissant à l'huile pure.") + '</b> Vide d\'abord ' + L(r.drain) + ', puis remplis avec ' + L(r.add) + ' ' + (r.pct === 0 ? "d'eau" : "d'huile pure") + '.</div>';
     } else if (r.action === "plein") {
-      h += '<div class="alert"><b>Le bac est plein.</b> Pour corriger, vide d\'abord une partie (par exemple 20 %), puis refais le calcul.</div>';
+      h += '<div class="alert"><b>Le bac est plein.</b> Quand le niveau baisse, complète à ' + (rich ? fmt(Math.min(EMU.n || 2, r.target), 1) + " % au minimum, jamais à l'eau pure" : fmt(Math.max(EMU.x || 15, r.target), 1) + " % au maximum") + '.</div>';
     }
     o.innerHTML = h;
   }
+  // 1/4, 1/3… : règle le remplissage ; la touche s'allume quand le niveau correspond
+  $("y-fr").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; $("y-pct").value = b.dataset.p; $("y-pct").dispatchEvent(new Event("input", { bubbles: true })); });
+  watch("y-res", function () { var v = num($("y-pct").value); $("y-fr").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", Math.abs(num(b.dataset.p) - v) < .5 ? "true" : "false"); }); });
   ["y-v", "y-pct", "y-cap", "y-b", "y-f", "y-t"].forEach(function (id) { $(id).addEventListener("input", calcTank); });
 
   /* Taraudage */
@@ -3305,7 +3325,7 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
     b += '<rect x="' + gx + '" y="50" width="' + (X(r.current) - gx).toFixed(1) + '" height="16" rx="8" fill="' + (okc ? "var(--ok)" : "var(--warn)") + '"/>';
     b += '<path d="M' + X(r.target).toFixed(1) + ' 44V72" stroke="var(--ok)" stroke-width="3"/>';
     b += tx(gx, 90, "actuel " + f2(r.current, 1) + " %", okc ? "var(--ok)" : "var(--warn)", "start") + tx(gx, 110, "visé " + f2(r.target, 1) + " %", "var(--ok)", "start");
-    if (r.action === "remplir") { b += tx(gx, 140, "appoint à", "var(--fg)", "start") + tx(gx, 164, f2(r.pct, 1) + " %", "var(--accent)", "start"); }
+    if (r.action === "remplir") { b += tx(gx, 140, r.sat === "max" ? "maximum" : r.sat ? "minimum" : "appoint à", "var(--fg)", "start") + tx(gx, 164, f2(r.pct, 1) + " %", "var(--accent)", "start"); }
     else if (r.action === "vider") b += tx(gx, 150, "vider " + f2(r.drain, 1) + " L", "var(--bad)", "start");
     else if (r.action === "plein") b += tx(gx, 150, "bac plein", "var(--bad)", "start");
     else b += tx(gx, 150, "✓ rien à faire", "var(--fg)", "start");
