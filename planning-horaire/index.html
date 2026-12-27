@@ -692,6 +692,20 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 :root[data-rail="b"] body.bar #remind{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :root[data-rail="b"] body.remind .app{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px));padding-bottom:calc(146px + env(safe-area-inset-bottom,0px));padding-bottom:calc(148px + env(safe-area-inset-bottom,0px));padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){.fx-jelly,.sw.fx-on::after,.sw.fx-off::after,.dlab.in{animation:none}.dlab.out{display:none}}
+
+/* ----- agenda du mois ----- */
+.mnav{display:flex;gap:8px;justify-content:space-between;margin-bottom:10px}.mnav .btn{flex:1;min-width:0;padding:4px}.mnav .btn:disabled{opacity:.35}
+.mois{padding:0;overflow:hidden}.mr{display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr)) 60px;border-top:1px solid var(--line)}.mr:first-child{border-top:0}
+.mh{font-size:13.5px;font-weight:700;color:var(--mut);text-align:center;padding:8px 0}.ms{display:grid;place-items:center;font-size:13.5px;color:var(--mut)}
+.md,.mt{border:0;border-left:1px solid var(--line);background:none;color:var(--fg);min-width:0;min-height:58px;padding:5px 0;cursor:pointer;display:grid;align-content:center;justify-items:center;gap:2px}
+.md b{font:800 17px/1.1 var(--t)}.md i{font-style:normal;font-size:13.5px;font-weight:700;min-height:17px;line-height:17px;font-variant-numeric:tabular-nums}.md:disabled,.mt:disabled{cursor:default}
+.md.p{background:var(--soft)}.md.p i{color:var(--good)}.md.m i{color:var(--bad)}.md.m{background:color-mix(in srgb,var(--bad) 12%,transparent)}.md.z i{color:var(--mut)}.md.out{opacity:.4}
+.md.now b{background:var(--sel);color:var(--on-sel);border-radius:4px;padding:1px 6px}.mt{font:800 17px var(--t);background:var(--surf2);font-variant-numeric:tabular-nums}.mt.pos{color:var(--good)}.mt.neg{color:var(--bad)}.mr.cur{box-shadow:inset 4px 0 0 var(--sel)}
+.mf{grid-template-columns:1fr auto;align-items:center;padding:12px 14px;font-weight:700}.mf b{font:800 22px var(--t)}
+.mpot{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:58px;margin-top:10px;padding:8px 14px;color:var(--fg);cursor:pointer;text-align:left;font-weight:700}.mpot>span{display:flex;align-items:center;gap:10px}.mpot .ico{width:26px;height:26px}.mpot small{display:block;font-weight:400;font-size:13.5px;color:var(--mut)}.mpot>b{font:800 24px var(--t)}.mhelp{text-align:center;margin-top:8px}
+.dial .rom text{font-size:19px;letter-spacing:-.5px}.popq>.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}#view{touch-action:pan-y pinch-zoom}.dmore>.btn.fin{margin-top:0}
+@media (max-width:365px){.mr:not(.mf){grid-template-columns:24px repeat(5,minmax(0,1fr)) 48px}.md i{font-size:12.5px;letter-spacing:-.4px}.ms,.mh{font-size:12.5px}.mh span:first-child{visibility:hidden}.mt{font-size:15px;letter-spacing:-.3px}}
+@container (max-width:299px){.pt{width:30px;height:30px}.pt.p{width:26px;height:26px}.pt .ico{width:17px;height:17px}.pt.p .ico{width:15px;height:15px}}
 </style>
 </head>
 <body>
@@ -702,6 +716,7 @@ header.top small{font-size:14px}header.top small:empty{display:none}
 <script>
 /* Icônes Phosphor duotone (MIT, phosphoricons.com), via icones.js.org */
 var ICO={"house":["<path d=\"M216,120v96H152V152H104v64H40V120a8,8,0,0,1,2.34-5.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,216,120Z\" opacity=\"0.2\"/><path d=\"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z\"/>","currentColor"],"briefcase":["<path d=\"M224,118.31V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V118.31h0A191.14,191.14,0,0,0,128,144,191.08,191.08,0,0,0,224,118.31Z\" opacity=\"0.2\"/><path d=\"M104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112ZM232,72V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8ZM40,72v41.62A184.07,184.07,0,0,0,128,136a184,184,0,0,0,88-22.39V72ZM216,200V131.63A200.25,200.25,0,0,1,128,152a200.19,200.19,0,0,1-88-20.36V200H216Z\"/>","currentColor"],"gear-six":["<path d=\"m230.1 108.76l-31.85-18.14c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.6 104.6 0 0 0 162 32l-32 17.89h-4L94 32a104.6 104.6 0 0 0-34.11 19.25l-.16 36c-.7 1.12-1.37 2.26-2 3.41l-31.84 18.1a99.2 99.2 0 0 0 0 38.46l31.85 18.14c.64 1.16 1.31 2.29 2 3.41l.12 36A104.6 104.6 0 0 0 94 224l32-17.87h4L162 224a104.6 104.6 0 0 0 34.08-19.25l.16-36c.7-1.12 1.37-2.26 2-3.41l31.84-18.1a99.2 99.2 0 0 0 .02-38.48M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40\" opacity=\".2\"/><path d=\"M128 80a48 48 0 1 0 48 48a48.05 48.05 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m109.94-52.79a8 8 0 0 0-3.89-5.4l-29.83-17l-.12-33.62a8 8 0 0 0-2.83-6.08a111.9 111.9 0 0 0-36.72-20.67a8 8 0 0 0-6.46.59L128 41.85L97.88 25a8 8 0 0 0-6.47-.6a111.9 111.9 0 0 0-36.68 20.75a8 8 0 0 0-2.83 6.07l-.15 33.65l-29.83 17a8 8 0 0 0-3.89 5.4a106.5 106.5 0 0 0 0 41.56a8 8 0 0 0 3.89 5.4l29.83 17l.12 33.63a8 8 0 0 0 2.83 6.08a111.9 111.9 0 0 0 36.72 20.67a8 8 0 0 0 6.46-.59L128 214.15L158.12 231a7.9 7.9 0 0 0 3.9 1a8.1 8.1 0 0 0 2.57-.42a112.1 112.1 0 0 0 36.68-20.73a8 8 0 0 0 2.83-6.07l.15-33.65l29.83-17a8 8 0 0 0 3.89-5.4a106.5 106.5 0 0 0-.03-41.52m-15 34.91l-28.57 16.25a8 8 0 0 0-3 3c-.58 1-1.19 2.06-1.81 3.06a7.94 7.94 0 0 0-1.22 4.21l-.15 32.25a95.9 95.9 0 0 1-25.37 14.3L134 199.13a8 8 0 0 0-3.91-1h-3.83a8.1 8.1 0 0 0-4.1 1l-28.84 16.1A96 96 0 0 1 67.88 201l-.11-32.2a8 8 0 0 0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.1 8.1 0 0 0-3-3.06l-28.6-16.29a90.5 90.5 0 0 1 0-28.26l28.52-16.28a8 8 0 0 0 3-3c.58-1 1.19-2.06 1.81-3.06a7.94 7.94 0 0 0 1.22-4.21l.15-32.25a95.9 95.9 0 0 1 25.37-14.3L122 56.87a8 8 0 0 0 4.1 1h3.64a8 8 0 0 0 4.1-1l28.84-16.1A96 96 0 0 1 188.12 55l.11 32.2a8 8 0 0 0 1.22 4.22c.62 1 1.23 2 1.8 3.06a8.1 8.1 0 0 0 3 3.06l28.6 16.29a90.5 90.5 0 0 1 .05 28.29Z\"/>","currentColor"],"timer":["<path d=\"M216 136a88 88 0 1 1-88-88a88 88 0 0 1 88 88\" opacity=\".2\"/><path d=\"M128 40a96 96 0 1 0 96 96a96.11 96.11 0 0 0-96-96m0 176a80 80 0 1 1 80-80a80.09 80.09 0 0 1-80 80m45.66-125.66a8 8 0 0 1 0 11.32l-40 40a8 8 0 0 1-11.32-11.32l40-40a8 8 0 0 1 11.32 0M96 16a8 8 0 0 1 8-8h48a8 8 0 0 1 0 16h-48a8 8 0 0 1-8-8\"/>","currentColor"],"sun-horizon":["<path d=\"M192 144a64.3 64.3 0 0 1-2 16H66a64 64 0 1 1 126-16\" opacity=\".2\"/><path d=\"M240 152h-40.45a74 74 0 0 0 .45-8a72 72 0 0 0-144 0a74 74 0 0 0 .45 8H16a8 8 0 0 0 0 16h224a8 8 0 0 0 0-16m-168-8a56 56 0 1 1 111.41 8H72.59a56 56 0 0 1-.59-8m144 56a8 8 0 0 1-8 8H48a8 8 0 0 1 0-16h160a8 8 0 0 1 8 8M72.84 43.58a8 8 0 0 1 14.32-7.16l8 16a8 8 0 0 1-14.32 7.16Zm-56 48.84a8 8 0 0 1 10.74-3.57l16 8a8 8 0 0 1-7.16 14.31l-16-8a8 8 0 0 1-3.58-10.74m192 15.16a8 8 0 0 1 3.58-10.73l16-8a8 8 0 1 1 7.16 14.31l-16 8a8 8 0 0 1-10.74-3.58m-48-55.16l8-16a8 8 0 0 1 14.32 7.16l-8 16a8 8 0 1 1-14.32-7.16\"/>","currentColor"],"calendar-dots":["<path d=\"M216 48v40H40V48a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8\" opacity=\".2\"/><path d=\"M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 160H48V96h160zm-68-76a12 12 0 1 1-12-12a12 12 0 0 1 12 12m44 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12m-88 40a12 12 0 1 1-12-12a12 12 0 0 1 12 12m44 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12m44 0a12 12 0 1 1-12-12a12 12 0 0 1 12 12\"/>","currentColor"],"piggy-bank":["<path d=\"M240 112v32a16 16 0 0 1-16 16h-8l-18.1 50.69a8 8 0 0 1-7.54 5.31h-12.72a8 8 0 0 1-7.54-5.31L166.29 200H97.71l-3.81 10.69a8 8 0 0 1-7.54 5.31H73.64a8 8 0 0 1-7.54-5.31L53 174a79.7 79.7 0 0 1-21-54a80 80 0 0 1 80-80h32a80 80 0 0 1 73.44 48.22a82 82 0 0 1 2.9 7.78H224a16 16 0 0 1 16 16\" opacity=\".2\"/><path d=\"M192 116a12 12 0 1 1-12-12a12 12 0 0 1 12 12m-40-52h-40a8 8 0 0 0 0 16h40a8 8 0 0 0 0-16m96 48v32a24 24 0 0 1-24 24h-2.36l-16.21 45.38A16 16 0 0 1 190.36 224h-12.72a16 16 0 0 1-15.07-10.62l-1.92-5.38h-57.3l-1.92 5.38A16 16 0 0 1 86.36 224H73.64a16 16 0 0 1-15.07-10.62L46 178.22a87.7 87.7 0 0 1-21.44-48.38A16 16 0 0 0 16 144a8 8 0 0 1-16 0a32 32 0 0 1 24.28-31A88.12 88.12 0 0 1 112 32h104a8 8 0 0 1 0 16h-21.39a87.93 87.93 0 0 1 30.17 37c.43 1 .85 2 1.25 3A24 24 0 0 1 248 112m-16 0a8 8 0 0 0-8-8h-3.66a8 8 0 0 1-7.64-5.6A71.9 71.9 0 0 0 144 48h-32a72 72 0 0 0-53.09 120.64a8 8 0 0 1 1.64 2.71L73.64 208h12.72l3.82-10.69a8 8 0 0 1 7.53-5.31h68.58a8 8 0 0 1 7.53 5.31l3.82 10.69h12.72l18.11-50.69A8 8 0 0 1 216 152h8a8 8 0 0 0 8-8Z\"/>","currentColor"],"cloud-arrow-up":["<path d=\"M240 128a80 80 0 0 1-80 80H72A56 56 0 1 1 85.92 97.74v.1A80 80 0 0 1 240 128\" opacity=\".2\"/><path d=\"M178.34 165.66L160 147.31V208a8 8 0 0 1-16 0v-60.69l-18.34 18.35a8 8 0 0 1-11.32-11.32l32-32a8 8 0 0 1 11.32 0l32 32a8 8 0 0 1-11.32 11.32M160 40a88.08 88.08 0 0 0-78.71 48.68A64 64 0 1 0 72 216h40a8 8 0 0 0 0-16H72a48 48 0 0 1 0-96c1.1 0 2.2 0 3.29.12A88 88 0 0 0 72 128a8 8 0 0 0 16 0a72 72 0 1 1 100.8 66a8 8 0 0 0 3.2 15.34a7.9 7.9 0 0 0 3.2-.68A88 88 0 0 0 160 40\"/>","#3b6fb0"],"folder-open":["<path d=\"M208 88v24H69.77a8 8 0 0 0-7.59 5.47L32 208V64a8 8 0 0 1 8-8h53.33a8 8 0 0 1 4.8 1.6L128 80h72a8 8 0 0 1 8 8\" opacity=\".2\"/><path d=\"M245 110.64a16 16 0 0 0-13-6.64h-16V88a16 16 0 0 0-16-16h-69.33l-27.73-20.8a16.14 16.14 0 0 0-9.6-3.2H40a16 16 0 0 0-16 16v144a8 8 0 0 0 8 8h179.1a8 8 0 0 0 7.59-5.47l28.49-85.47a16.05 16.05 0 0 0-2.18-14.42M93.34 64l29.86 22.4A8 8 0 0 0 128 88h72v16H69.77a16 16 0 0 0-15.18 10.94L40 158.7V64Zm112 136H43.1l26.67-80H232Z\"/>","#c9822a"],"x":["<path d=\"M216 56v144a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h144a16 16 0 0 1 16 16\" opacity=\".2\"/><path d=\"M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z\"/>","currentColor"],"plus-circle":["<path d=\"M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96\" opacity=\".2\"/><path d=\"M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m0 192a88 88 0 1 1 88-88a88.1 88.1 0 0 1-88 88m48-88a8 8 0 0 1-8 8h-32v32a8 8 0 0 1-16 0v-32H88a8 8 0 0 1 0-16h32V88a8 8 0 0 1 16 0v32h32a8 8 0 0 1 8 8\"/>","currentColor"],"sparkle":["<path d=\"m194.82 151.43l-55.09 20.3l-20.3 55.09a7.92 7.92 0 0 1-14.86 0l-20.3-55.09l-55.09-20.3a7.92 7.92 0 0 1 0-14.86l55.09-20.3l20.3-55.09a7.92 7.92 0 0 1 14.86 0l20.3 55.09l55.09 20.3a7.92 7.92 0 0 1 0 14.86\" opacity=\".2\"/><path d=\"M197.58 129.06L146 110l-19-51.62a15.92 15.92 0 0 0-29.88 0L78 110l-51.62 19a15.92 15.92 0 0 0 0 29.88L78 178l19 51.62a15.92 15.92 0 0 0 29.88 0L146 178l51.62-19a15.92 15.92 0 0 0 0-29.88ZM137 164.22a8 8 0 0 0-4.74 4.74L112 223.85L91.78 169a8 8 0 0 0-4.78-4.78L32.15 144L87 123.78a8 8 0 0 0 4.78-4.78L112 64.15L132.22 119a8 8 0 0 0 4.74 4.74L191.85 144ZM144 40a8 8 0 0 1 8-8h16V16a8 8 0 0 1 16 0v16h16a8 8 0 0 1 0 16h-16v16a8 8 0 0 1-16 0V48h-16a8 8 0 0 1-8-8m104 48a8 8 0 0 1-8 8h-8v8a8 8 0 0 1-16 0v-8h-8a8 8 0 0 1 0-16h8v-8a8 8 0 0 1 16 0v8h8a8 8 0 0 1 8 8\"/>","#7a5bb5"],"check-circle":["<path d=\"M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96\" opacity=\".2\"/><path d=\"M173.66 98.34a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32 0l-24-24a8 8 0 0 1 11.32-11.32L112 148.69l50.34-50.35a8 8 0 0 1 11.32 0M232 128A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88\"/>","#3f8f4f"],"sign-in":["<path d=\"M200 40v176H40a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16Z\" opacity=\".2\"/><path d=\"m141.66 133.66l-40 40a8 8 0 0 1-11.32-11.32L116.69 136H24a8 8 0 0 1 0-16h92.69L90.34 93.66a8 8 0 0 1 11.32-11.32l40 40a8 8 0 0 1 0 11.32M200 32h-64a8 8 0 0 0 0 16h56v160h-56a8 8 0 0 0 0 16h64a8 8 0 0 0 8-8V40a8 8 0 0 0-8-8\"/>","currentColor"],"sign-out":["<path d=\"M224 56v144a16 16 0 0 1-16 16H48V40h160a16 16 0 0 1 16 16\" opacity=\".2\"/><path d=\"M120 216a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V40a8 8 0 0 1 8-8h64a8 8 0 0 1 0 16H56v160h56a8 8 0 0 1 8 8m109.66-93.66l-40-40a8 8 0 0 0-11.32 11.32L204.69 120H112a8 8 0 0 0 0 16h92.69l-26.35 26.34a8 8 0 0 0 11.32 11.32l40-40a8 8 0 0 0 0-11.32\"/>","currentColor"],"fork-knife":["<path d=\"M208 40v128h-56s0-104 56-128\" opacity=\".2\"/><path d=\"M72 88V40a8 8 0 0 1 16 0v48a8 8 0 0 1-16 0m144-48v184a8 8 0 0 1-16 0v-48h-48a8 8 0 0 1-8-8a268.8 268.8 0 0 1 7.22-56.88c9.78-40.49 28.32-67.63 53.63-78.47A8 8 0 0 1 216 40m-16 13.9c-32.17 24.57-38.47 84.42-39.7 106.1H200Zm-80.11-15.21a8 8 0 1 0-15.78 2.63L112 88.63a32 32 0 0 1-64 0l7.88-47.31a8 8 0 1 0-15.78-2.63l-8 48A8 8 0 0 0 32 88a48.07 48.07 0 0 0 40 47.32V224a8 8 0 0 0 16 0v-88.68A48.07 48.07 0 0 0 128 88a8 8 0 0 0-.11-1.31Z\"/>","currentColor"],"coffee":["<path d=\"M208 88v48a88 88 0 0 1-51.3 80H83.3A88 88 0 0 1 32 136V88Z\" opacity=\".2\"/><path d=\"M80 56V24a8 8 0 0 1 16 0v32a8 8 0 0 1-16 0m40 8a8 8 0 0 0 8-8V24a8 8 0 0 0-16 0v32a8 8 0 0 0 8 8m32 0a8 8 0 0 0 8-8V24a8 8 0 0 0-16 0v32a8 8 0 0 0 8 8m96 56v8a40 40 0 0 1-37.51 39.91a96.6 96.6 0 0 1-27 40.09H208a8 8 0 0 1 0 16H32a8 8 0 0 1 0-16h24.54A96.3 96.3 0 0 1 24 136V88a8 8 0 0 1 8-8h176a40 40 0 0 1 40 40m-48-24H40v40a80.27 80.27 0 0 0 45.12 72h69.76A80.27 80.27 0 0 0 200 136Zm32 24a24 24 0 0 0-16-22.62V136a96 96 0 0 1-1.2 15a24 24 0 0 0 17.2-23Z\"/>","currentColor"],"pencil-simple":["<path d=\"M221.66 90.34L192 120l-56-56l29.66-29.66a8 8 0 0 1 11.31 0L221.66 79a8 8 0 0 1 0 11.34\" opacity=\".2\"/><path d=\"m227.31 73.37l-44.68-44.69a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h44.69a15.86 15.86 0 0 0 11.31-4.69L227.31 96a16 16 0 0 0 0-22.63M92.69 208H48v-44.69l88-88L180.69 120ZM192 108.68L147.31 64l24-24L216 84.68Z\"/>","currentColor"],"list-bullets":["<path d=\"M216 64v128H88V64Z\" opacity=\".2\"/><path d=\"M80 64a8 8 0 0 1 8-8h128a8 8 0 0 1 0 16H88a8 8 0 0 1-8-8m136 56H88a8 8 0 1 0 0 16h128a8 8 0 0 0 0-16m0 64H88a8 8 0 1 0 0 16h128a8 8 0 0 0 0-16M44 52a12 12 0 1 0 12 12a12 12 0 0 0-12-12m0 64a12 12 0 1 0 12 12a12 12 0 0 0-12-12m0 64a12 12 0 1 0 12 12a12 12 0 0 0-12-12\"/>","currentColor"],"chart-bar":["<path d=\"M208 40v168h-56V40Z\" opacity=\".2\"/><path d=\"M224 200h-8V40a8 8 0 0 0-8-8h-56a8 8 0 0 0-8 8v40H96a8 8 0 0 0-8 8v40H48a8 8 0 0 0-8 8v64h-8a8 8 0 0 0 0 16h192a8 8 0 0 0 0-16M160 48h40v152h-40Zm-56 48h40v104h-40Zm-48 48h32v56H56Z\"/>","currentColor"],"arrow-counter-clockwise":["<path d=\"M216 128a88 88 0 1 1-88-88a88 88 0 0 1 88 88\" opacity=\".2\"/><path d=\"M224 128a96 96 0 0 1-94.71 96H128a95.38 95.38 0 0 1-65.9-26.2a8 8 0 0 1 11-11.63a80 80 0 1 0-1.67-114.78a3 3 0 0 1-.26.25L44.59 96H72a8 8 0 0 1 0 16H24a8 8 0 0 1-8-8V56a8 8 0 0 1 16 0v29.8L60.25 60A96 96 0 0 1 224 128\"/>","currentColor"],"caret-up":["<path d=\"M208 160H48l80-80Z\" opacity=\".2\"/><path d=\"m213.66 154.34l-80-80a8 8 0 0 0-11.32 0l-80 80A8 8 0 0 0 48 168h160a8 8 0 0 0 5.66-13.66M67.31 152L128 91.31L188.69 152Z\"/>","currentColor"],"caret-down":["<path d=\"m208 96l-80 80l-80-80Z\" opacity=\".2\"/><path d=\"M215.39 92.94A8 8 0 0 0 208 88H48a8 8 0 0 0-5.66 13.66l80 80a8 8 0 0 0 11.32 0l80-80a8 8 0 0 0 1.73-8.72M128 164.69L67.31 104h121.38Z\"/>","currentColor"],"info":["<path d=\"M224 128a96 96 0 1 1-96-96a96 96 0 0 1 96 96\" opacity=\".2\"/><path d=\"M144 176a8 8 0 0 1-8 8a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 8 8m88-48A104 104 0 1 1 128 24a104.11 104.11 0 0 1 104 104m-16 0a88 88 0 1 0-88 88a88.1 88.1 0 0 0 88-88m-92-32a12 12 0 1 0-12-12a12 12 0 0 0 12 12\"/>","currentColor"],"moon-stars":["<path d=\"M210.69 158.18A88 88 0 1 1 97.82 45.31A96.08 96.08 0 0 0 192 160a97 97 0 0 0 18.69-1.82\" opacity=\".2\"/><path d=\"M240 96a8 8 0 0 1-8 8h-16v16a8 8 0 0 1-16 0v-16h-16a8 8 0 0 1 0-16h16V72a8 8 0 0 1 16 0v16h16a8 8 0 0 1 8 8m-96-40h8v8a8 8 0 0 0 16 0v-8h8a8 8 0 0 0 0-16h-8v-8a8 8 0 0 0-16 0v8h-8a8 8 0 0 0 0 16m72.77 97a8 8 0 0 1 1.43 8A96 96 0 1 1 95.07 37.8a8 8 0 0 1 10.6 9.06a88.07 88.07 0 0 0 103.47 103.47a8 8 0 0 1 7.63 2.67m-19.39 14.88c-1.79.09-3.59.14-5.38.14A104.11 104.11 0 0 1 88 64c0-1.79 0-3.59.14-5.38a80 80 0 1 0 109.24 109.24Z\"/>","currentColor"],"trash":["<path d=\"M200 56v152a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V56Z\" opacity=\".2\"/><path d=\"M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16M96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0m48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0\"/>","var(--bad)"],"warning":["<path d=\"M215.46 216H40.54c-12.62 0-20.54-13.21-14.41-23.91l87.46-151.87c6.3-11 22.52-11 28.82 0l87.46 151.87c6.13 10.7-1.79 23.91-14.41 23.91\" opacity=\".2\"/><path d=\"M236.8 188.09L149.35 36.22a24.76 24.76 0 0 0-42.7 0L19.2 188.09a23.51 23.51 0 0 0 0 23.72A24.35 24.35 0 0 0 40.55 224h174.9a24.35 24.35 0 0 0 21.33-12.19a23.51 23.51 0 0 0 .02-23.72m-13.87 15.71a8.5 8.5 0 0 1-7.48 4.2H40.55a8.5 8.5 0 0 1-7.48-4.2a7.59 7.59 0 0 1 0-7.72l87.45-151.87a8.75 8.75 0 0 1 15 0l87.45 151.87a7.59 7.59 0 0 1-.04 7.72M120 144v-40a8 8 0 0 1 16 0v40a8 8 0 0 1-16 0m20 36a12 12 0 1 1-12-12a12 12 0 0 1 12 12\"/>","#c9822a"],"lightning":["<path d=\"m96 240l16-80l-64-24L160 16l-16 80l64 24Z\" opacity=\".2\"/><path d=\"M215.79 118.17a8 8 0 0 0-5-5.66L153.18 90.9l14.66-73.33a8 8 0 0 0-13.69-7l-112 120a8 8 0 0 0 3 13l57.63 21.61l-14.62 73.25a8 8 0 0 0 13.69 7l112-120a8 8 0 0 0 1.94-7.26M109.37 214l10.47-52.38a8 8 0 0 0-5-9.06L62 132.71l84.62-90.66l-10.46 52.38a8 8 0 0 0 5 9.06l52.8 19.8Z\"/>","currentColor"]};
+ICO.month=['<path d="M40 88h176v112a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8Z" opacity=".2"/><path d="M208 32h-24v-8a8 8 0 0 0-16 0v8H88v-8a8 8 0 0 0-16 0v8H48a16 16 0 0 0-16 16v152a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M72 48v8a8 8 0 0 0 16 0v-8h80v8a8 8 0 0 0 16 0v-8h24v32H48V48Zm136 152H48V96h160ZM64 116h128v14H64Zm0 26h128v14H64Zm0 26h84v14H64Z"/>'];
 function ic(n,c){var x=ICO[n];return '<span class="ico"'+(c?' style="--ic:'+c+'"':'')+'><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">'+x[0]+'</svg></span>';}
 </script>
 <script>
@@ -904,7 +919,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "4.0.0", APP_DATE = "27.12.2026";
+var APP_VERSION = "4.1.0", APP_DATE = "27.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -924,7 +939,7 @@ window.addEventListener("unhandledrejection",bug);
 var DAYS = ["lundi","mardi","mercredi","jeudi","vendredi"];
 var SH = {lundi:"Lun",mardi:"Mar",mercredi:"Mer",jeudi:"Jeu",vendredi:"Ven"};
 var LB = {lundi:"Lundi",mardi:"Mardi",mercredi:"Mercredi",jeudi:"Jeudi",vendredi:"Vendredi"};
-var TABS = {today:{t:"Aujourd'hui",i:"sun-horizon"}, week:{t:"Semaine",i:"calendar-dots"}, pot:{t:"Pot",i:"piggy-bank"}};
+var TABS = {today:{t:"Aujourd'hui",i:"sun-horizon"}, week:{t:"Semaine",i:"calendar-dots"}, pot:{t:"Mois",i:"month"}};
 var MODES = [["vendredi","Tout vendredi"],["suivant","Jour suivant"],["etale","Étalé"],["perso","Perso"]];
 var FREQS = [["1j","Chaque jour"],["2j","Tous les 2 j"],["lunjeu","Lun + jeu"],["hebdo","Hebdo (lundi)"]];
 
@@ -1213,7 +1228,7 @@ function render(){
   var dates=weekDates(S.currentWeek.start);
   if(tab==="today"){ var ti=todayIdx(); var sd=selDay?DAYS.indexOf(selDay):ti; title.textContent = sd>=0&&sd<5 ? LB[DAYS[sd]]+" "+dates[sd].getDate() : "Week-end"; sub.textContent=""; renderToday(v); }
   else if(tab==="week"){ title.textContent="Semaine "+weekNum(dates[0]); sub.textContent=dmy(dates[0])+" – "+dmy(dates[4]); renderWeek(v); }
-  else if(tab==="pot"){ title.textContent="Mon pot"; sub.textContent=""; renderPot(v); }
+  else if(tab==="pot"){ title.textContent=monthName(monthAt()); sub.textContent=""; renderMonth(v); }
   else { title.textContent="Paramètres"; sub.textContent=""; renderSettings(v); }
   $("#hico").innerHTML=ic(tab==="settings"?"gear-six":TABS[tab].i);
   var rs=$("#rst"), rd=tab==="today"&&!S.currentWeek.closed&&(selDay||(!dayShut&&DAYS[todayIdx()])); rs.hidden=!(rd&&canReset(rd)); rs.innerHTML=ic("arrow-counter-clockwise")+"Reset"; rs.onclick=function(){ resetDay(rd); };
@@ -1240,7 +1255,7 @@ function renderToday(v){
   if((we||ti===4)&&!selDay) v.appendChild(closeBtn(W));
 }
 // week-end : la même horloge, sans points à régler
-function restCard(){
+function restCard(){ ring();
   var c=el("div","card cad"); c.innerHTML='<div class="rest"><b>Bon week-end !</b><span>Touche un jour en haut pour le voir ou le corriger.</span></div><div class="frise dial">'+clockSVG("","")+'</div><div class="dfoot"></div>'; return c;
 }
 function soldeRow(W){
@@ -1322,7 +1337,9 @@ function ptPut(day,k,m){
 
 // ----- dessin -----
 function pol(m,r){ var a=m/360*Math.PI; return [150+r*Math.sin(a),150-r*Math.cos(a)]; }
-function arc3(a,b,c){ if(b<=a) return ""; b=Math.min(b,a+715); var p=pol(a,126), q=pol(b,126); return '<path d="M'+p[0]+' '+p[1]+'A126 126 0 '+(b-a>360?1:0)+' 1 '+q[0]+' '+q[1]+'" stroke="var(--'+c+')" stroke-width="24"/>'; }
+// anneau : RB = sa largeur (les points font 40 px, 30 px sur un petit cadran), RM = son milieu, RI = son bord intérieur
+var RB=36, RM=130, RI=112; function ring(w){ RB=Math.max(36,Math.min(58,((w||360)<300?34:44)/(w||360)*300)); RM=148-RB/2; RI=148-RB; }
+function arc3(a,b,c){ if(b<=a) return ""; b=Math.min(b,a+715); var p=pol(a,RM), q=pol(b,RM); return '<path d="M'+p[0]+' '+p[1]+'A'+RM+' '+RM+' 0 '+(b-a>360?1:0)+' 1 '+q[0]+' '+q[1]+'" stroke="var(--'+c+')" stroke-width="'+RB+'"/>'; }
 function headTxt(x){
   var c=x.c, d=x.d, r=Math.round(c.dep-nowMin());
   if(c.done) return [d.auto?"Départ retenu":"Parti à","journée "+fdur(c.worked)+'<br><b class="'+cls(c.ecart)+'">'+fsign(c.ecart)+'</b>'];
@@ -1337,28 +1354,29 @@ function handle(x,k,pos,px,py,ag,w){
   return '<div class="h '+ko+(no?" off":"")+(on?" on":"")+(g?" go":"")+'" data-h="'+k+'" style="'+pos+'" role="'+(p?"button":"slider")+'" tabindex="0" aria-label="'+PN3[k][0]+(no?" sautée":"")+(p?" "+t+'"':'" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="'+ptVal(x,k)+'" aria-valuetext="'+t+'"')+'><span class="pt '+(p?"p":k)+(no?" no":"")+'">'+ic(PN3[k][1])+'</span>'+(on&&ag?'<em style="--dx:'+X+'px;--dy:'+Y+'px">'+(g?t:no?"Sautée +15":PN3[k][0]+" "+t)+'</em>':"")+'</div>';
 }
 function line3(m,r1,r2,c,k,cap){ var p=pol(m,r1), q=pol(m,r2); return '<path d="M'+p[0]+' '+p[1]+'L'+q[0]+' '+q[1]+'" stroke="var(--'+c+')" stroke-width="'+k+'"'+(cap?' stroke-linecap="round"':'')+'/>'; }
+var ROM="I II III IV V VI VII VIII IX X XI XII".split(" "); function roman(){ return ls("ph-num","1")==="r"; }
 // l'horloge : anneau (under), cadran, repères (marks), chiffres et aiguilles à l'heure actuelle
 function clockSVG(under,marks){
-  var T=nowMin(), i, p, s='<svg viewBox="0 0 300 300" fill="none" aria-hidden="true"><circle cx="150" cy="150" r="114" fill="var(--face)"/><circle cx="150" cy="150" r="126" stroke="var(--off)" stroke-width="24"/>'+under+
-    '<circle cx="150" cy="150" r="138.5" stroke="var(--edge)" stroke-width="3"/><circle cx="150" cy="150" r="114" stroke="var(--edge)" stroke-width="1.5"/>'+marks;
+  var T=nowMin(), i, p, s='<svg viewBox="0 0 300 300" fill="none" aria-hidden="true"><circle cx="150" cy="150" r="'+RI+'" fill="var(--face)"/><circle cx="150" cy="150" r="'+RM+'" stroke="var(--off)" stroke-width="'+RB+'"/>'+under+
+    '<circle cx="150" cy="150" r="148" stroke="var(--edge)" stroke-width="3"/><circle cx="150" cy="150" r="'+RI+'" stroke="var(--edge)" stroke-width="1.5"/>'+marks+'<g class="'+(roman()?"rom":"")+'" transform="translate('+(150-150*RI/114)+' '+(150-150*RI/114)+') scale('+RI/114+')">';
   for(i=0;i<60;i++) s+=line3(i*12,i%5?103:98,108,i%5?"mut":"fg",i%5?1.2:3.5);
-  for(i=1;i<13;i++){ p=pol(i*60,82); s+='<text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle">'+i+'</text>'; }
-  return s+'<g class="hands">'+line3(T,-16,50,"fg",8,1)+line3(T%60*12,-16,78,"fg",5,1)+'<g class="sec" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" style="transform:rotate('+new Date().getSeconds()*6+'deg)"><path d="M150 172V66"/></g><circle cx="150" cy="150" r="6" fill="var(--bad)" stroke="var(--face)" stroke-width="2"/></g></svg>';
+  for(i=1;i<13;i++){ p=pol(i*60,82); s+='<text x="'+p[0]+'" y="'+(p[1]+8)+'" text-anchor="middle">'+(roman()?ROM[i-1]:i)+'</text>'; }
+  return s+'<g class="hands">'+line3(T,-16,50,"fg",8,1)+line3(T%60*12,-16,78,"fg",5,1)+'<g class="sec" stroke="var(--bad)" stroke-width="2" stroke-linecap="round" style="transform:rotate('+new Date().getSeconds()*6+'deg)"><path d="M150 172V66"/></g><circle cx="150" cy="150" r="6" fill="var(--bad)" stroke="var(--face)" stroke-width="2"/></g></g></svg>';
 }
 // cadran : l'heure du point tenu s'affiche au milieu, sous le 12, le temps de l'appui
 function dialLabel(x,k,c){ return '<div class="dlab '+(c||"")+'" aria-hidden="true"><span>'+PN3[k][0]+(k[0]==="p"&&x.d[skipK(k)]?" sautée":"")+'</span><b>'+fh(ptVal(x,k))+'</b></div>'; }
 function cadranHTML(x,w){
-  var A=x.A, D=x.D, T=nowMin(), i, p, q, s="", seg=function(a,b){ var n=Math.max(a,Math.min(b,x.n)); return arc3(a,n,"work")+arc3(n,b,"soft"); };
+  ring(w); var A=x.A, D=x.D, T=nowMin(), i, p, q, s="", seg=function(a,b){ var n=Math.max(a,Math.min(b,x.n)); return arc3(a,n,"work")+arc3(n,b,"soft"); };
   var under='';
   under+=x.lun?seg(A,x.l1)+arc3(x.l1,Math.min(x.l2,D),"lunch")+(D>x.l2?seg(x.l2,D):""):seg(A,D);
   var aw=away(x.d); if(aw) under+=arc3(Math.max(A,D-aw),D,"abs");
-  (x.lun?[A,x.l1,x.l2,D]:[A,D]).forEach(function(m){ s+=line3(m,114,138,"edge",1.5); });
-  if(x.c.today&&!x.c.done) s+=line3(T,114,138,"bad",3.5);
+  (x.lun?[A,x.l1,x.l2,D]:[A,D]).forEach(function(m){ s+=line3(m,RI,147,"edge",1.5); });
+  if(x.c.today&&!x.c.done) s+=line3(T,RI,147,"bad",3.5);
   s=clockSVG(under,s);
   // début et reprise du midi trop proches : un peu écartés, l'un vers l'extérieur, l'autre vers l'intérieur
-  var g=Math.max(0,(38-2*126*Math.sin(Math.min(Math.PI/2,(x.l2-x.l1)/720*Math.PI)))/2), L=[];
-  [0,1].forEach(function(k){ var m=brk(x,k); if(m!=null) L.push(["p"+k,m,126]); });
-  L.push(["a",A,126]); if(x.lun) L.push(["s",x.l1,126+g],["e",x.l2,126-g]); L.push(["d",D,126]);
+  var g=Math.max(0,(RB+2-2*RM*Math.sin(Math.min(Math.PI/2,(x.l2-x.l1)/720*Math.PI)))/2), L=[];
+  [0,1].forEach(function(k){ var m=brk(x,k); if(m!=null) L.push(["p"+k,m,RM]); });
+  L.push(["a",A,RM]); if(x.lun) L.push(["s",x.l1,RM+g],["e",x.l2,RM-g]); L.push(["d",D,RM]);
   L.forEach(function(o){ p=pol(o[1],o[2]); s+=handle(x,o[0],"left:"+p[0]/3+"%;top:"+p[1]/3+"%",p[0],p[1],false,w); });
   return s+(pick&&ptVal(x,pick)!=null?dialLabel(x,pick):"");
 }
@@ -1418,11 +1436,28 @@ function dayView(v,day,W0){
   v.appendChild(pair);
 }
 function buzz(n){ if(navigator.vibrate) try{ navigator.vibrate(n); }catch(e){} }
+// « Clôturer la journée » : départ maintenant si on est au travail, sinon le départ prévu. Le vendredi, la semaine part dans le pot avec.
+function closeDayBtn(day){
+  var c=computeWeek()[day], fri=day==="vendredi", ti=todayIdx(), fut=!c.today&&!c.past;
+  if(c.off||fut||(c.done&&!fri)) return null;
+  var now=c.today&&c.d.arrival, h=Math.round(now?nowMin():c.dep);
+  var b=el("button","btn fin",fri?c.done?"Clôturer la semaine":"Clôturer vendredi et la semaine":"Clôturer la journée");
+  b.onclick=function(){ sheets=[];
+    if(!c.done){ var a=Math.round(c.arr); if(h<=a){ toast("L'arrivée est notée après "+fh(h)+" : corrige-la d'abord"); redrawSheet(); return; }
+      act(day,function(d){ if(!d.arrival) d.arrival=toClock(a); d.departure=toClock(h); d.touched=true; d.auto=false; }); buzz(40); }
+    if(!fri){ pushSheet({type:"fin",day:day}); return; }
+    var W=computeWeek(); if(DAYS.some(function(x){ return !W[x].off&&!(S.currentWeek.days[x]||{}).arrival; })){ pushSheet({type:"wval"}); return; } // un jour manque : on montre avant
+    closeWeekNow();
+  };
+  return b;
+}
+function closeWeekNow(){ closeNow(); selDay=null; dayShut=false; pick=null; baseDrop(); undoBar(); save(); sheets=[]; redrawSheet(); topView(); render(); toast("Semaine clôturée"); }
 function setOff(day){ act(day,function(d){ d.off=true; }); toast(LB[day]+" : congé, ce jour ne compte pas"); }
 // feuille « Plus » : congé, absence, midi, roulette, report des heures, réglages horaires
 function moreBox(day,d){
   var m=el("div","dmore"), ch=el("div","chips"), p=el("div","pair");
   var setAbs=function(n){ act(day,function(x){ x.absMin=n; }); redrawSheet(); };
+  var kb=closeDayBtn(day); if(kb) m.appendChild(kb);
   var cb=el("button","btn sec","🌴 Vacances / congé"); cb.onclick=function(){ sheets=[]; setOff(day); redrawSheet(); }; m.appendChild(cb);
   m.appendChild(el("div","k","Absence"+(d.absMin?" · "+fdur(d.absMin):"")));
   [[15,"+15"],[30,"+30"],[60,"+1h"],[120,"+2h"]].forEach(function(x){ var b=el("button","chip",x[1]); b.onclick=function(){ setAbs((d.absMin||0)+x[0]); }; ch.appendChild(b); });
@@ -1450,7 +1485,7 @@ function faceGestures(f,day,ag,draw){
   });
   f.addEventListener("pointermove",function(e){
     var g=drag; if(!g||e.pointerId!==g.id) return; if(!e.buttons){ end(e); return; }
-    if(!g.go){ if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<(ag?7:12)) return; g.go=true; pick=g.k; baseKeep(day); }
+    if(!g.go){ if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<(ag?7:Math.max(8,Math.min(12,f.clientWidth*.04)))) return; g.go=true; pick=g.k; baseKeep(day); }
     if(ag) g.t=(e.clientY-g.y)/AGQ;
     else { var r=f.getBoundingClientRect(); if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*.16) return;
       var a=ang(e), q=a-g.a; q-=Math.round(q/2/Math.PI)*2*Math.PI; g.a=a; g.t+=q/2/Math.PI*720; }
@@ -1538,7 +1573,7 @@ function renderWval(sh){
   box.innerHTML='<div class="finrec">'+rows+'</div>'; sh.appendChild(box);
   sh.appendChild(el("div","small",(left.length?"Attention : "+left.join(", ")+(left.length>1?" ne sont pas encore notés. ":" n'est pas encore noté. "):"")+"Le solde part tout de suite dans le pot. Tu peux rouvrir la semaine si besoin."));
   var ok=el("button","btn fin",ic("piggy-bank")+"<span>Clôturer dans le pot</span>");
-  ok.onclick=function(){ closeNow(); selDay=null; dayShut=false; pick=null; baseDrop(); undoBar(); save(); closeSheet(); topView(); toast("Semaine clôturée"); };
+  ok.onclick=closeWeekNow;
   sh.appendChild(ok);
 }
 // bande des 5 jours : toucher un jour l'ouvre, le retoucher le referme
@@ -1561,7 +1596,7 @@ function weekStrip(W){
   if(dayShut) box.classList.add("shut");
   return box;
 }
-// bulle des réglages : les deux choix qu'on change le plus, le reste dans la page Paramètres
+// bulle des réglages : la page du jour ; tout le reste est dans la page Paramètres
 var THEMES=[["kindle","Kindle"],["clair","Pistache"],["fonce","Foncé"],["bleu","Bleu"],["auto","Auto"]];
 function setTheme(x){ H.phTheme=x; lsSet("ph-theme",x); themeBar(); }
 // La barre du bas se cache après 4 s sans toucher ; la languette (ou un nouvel onglet) la fait revenir
@@ -1595,10 +1630,8 @@ function renderPop(sh){
   var p=el("div","popq"), ch=el("div","ch2");
   p.appendChild(el("h2",null,"Ma page du jour"));
   [["cadran","timer","Cadran"],["agenda","list-bullets","Agenda"]].forEach(function(x){ var b=el("button",null,ic(x[1])+x[2]); b.setAttribute("aria-pressed",String(dayMode()===x[0])); b.onclick=function(){ lsSet("ph-day",x[0]); pick=null; if(tab!=="today") go("today"); else render(); redrawSheet(); }; ch.appendChild(b); });
-  p.appendChild(ch); p.appendChild(el("h2",null,"Thème"));
-  var g=el("div","seg2 th"); THEMES.forEach(function(x){ var b=el("button",H.phTheme===x[0]?"on":null,x[1]); b.setAttribute("aria-pressed",String(H.phTheme===x[0])); b.onclick=function(){ setTheme(x[0]); render(); redrawSheet(); }; g.appendChild(b); }); p.appendChild(g);
-  var r=el("div","pair"), h=el("button","btn sec","Historique"), a=el("button","btn sec","Tous les paramètres");
-  h.onclick=function(){ sheets=[]; pushSheet({type:"hist"}); }; a.onclick=function(){ sheets=[]; redrawSheet(); go("settings"); }; r.appendChild(h); r.appendChild(a); p.appendChild(r);
+  p.appendChild(ch);
+  var a=el("button","btn sec",ic("gear-six")+"<span>Thème, sauvegarde et le reste</span>"); a.onclick=function(){ sheets=[]; redrawSheet(); go("settings"); }; p.appendChild(a);
   sh.appendChild(p);
 }
 // secret : 5 touchers rapides sur Vendredi (bande du haut) = l'apéro, 20 ou 30 min pas travaillées
@@ -1966,32 +1999,57 @@ function moveBlock(from,to,sign){
 }
 
 // ----- Pot & historique -----
-function renderPot(v){
-  var pc=el("div","card");
-  pc.innerHTML='<div class="row"><div><div class="k">Pot reporté</div><div class="small">'+(S.pot.spreadWeeks?"étalé sur "+S.pot.spreadWeeks+" semaine(s)":"en réserve")+'</div></div><div class="big '+cls(S.pot.totalMin)+'">'+fhm(S.pot.totalMin)+'</div></div>';
+// agenda du mois : une ligne par semaine, lundi à vendredi, l'écart de chaque jour et le total à droite
+var monOff=0, MONTHS="Janvier Février Mars Avril Mai Juin Juillet Août Septembre Octobre Novembre Décembre".split(" ");
+function monthAt(){ var n=fromIso(S.currentWeek.start); if(new Date()>=n) n=new Date(); return new Date(n.getFullYear(),n.getMonth()+monOff,1); }
+function monthName(d){ return MONTHS[d.getMonth()]+" "+d.getFullYear(); }
+function short(m){ m=Math.round(m); var a=Math.abs(m); return (m>0?"+":m<0?"−":"")+(a<60?a+"’":Math.floor(a/60)+"h"+p2(a%60)); }
+function renderMonth(v){
+  var m0=monthAt(), M=m0.getMonth(), W=computeWeek(), cw=S.currentWeek, today=iso(new Date()), at={}, sum=0;
+  S.history.forEach(function(h,i){ at[h.start]=i; });
+  var first=S.history.reduce(function(a,h){ return h.start<a?h.start:a; },cw.start), nav=el("div","mnav"), c=el("div","card mois");
+  var step=function(t,l,n,ok){ var b=el("button","btn sec",t); b.setAttribute("aria-label",l); b.disabled=!ok; b.onclick=function(){ monOff+=n; render(); }; nav.appendChild(b); };
+  step("‹ "+MONTHS[(M+11)%12],"Mois d'avant",-1,iso(m0)>first); if(monOff) step("Ce mois","Revenir à ce mois",-monOff,true); step(MONTHS[(M+1)%12]+" ›","Mois d'après",1,monOff<0);
+  v.appendChild(nav);
+  c.appendChild(el("div","mr mh","<span>Sem.</span>"+DAYS.map(function(x){ return "<span>"+SH[x]+"</span>"; }).join("")+"<span>Total</span>"));
+  for(var mo=mondayOf(m0);mo.getMonth()===M||mo<m0;mo=addDays(mo,7)) (function(mo){
+    var st=iso(mo), ds=weekDates(st); if(!ds.some(function(d){ return d.getMonth()===M; })) return;
+    var i=at[st], h=i==null?null:S.history[i], cur=st===cw.start&&!h, row=el("div","mr"+(cur?" cur":"")), any=false;
+    row.appendChild(el("span","ms",String(weekNum(mo))));
+    DAYS.forEach(function(x,k){
+      var d=ds[k], out=d.getMonth()!==M, e=null, off=false, hd=h&&h.days[x];
+      if(hd) e=worked(x,hd)-ref(x).refMin; else if(h) off=(h.off||[]).indexOf(x)>=0; else if(cur){ off=!!W[x].off; if(!off&&W[x].done) e=W[x].ecart; }
+      if(e!=null){ any=true; if(!out) sum+=e; }
+      var b=el("button","md"+(out?" out":"")+(iso(d)===today?" now":"")+(e==null?"":Math.abs(e)<.5?" z":e>0?" p":" m"),"<b>"+d.getDate()+"</b><i>"+(off?"🌴":e==null?"":Math.abs(e)<.5?"±0":short(e))+"</i>");
+      b.setAttribute("aria-label",LB[x]+" "+d.getDate()+" "+MONTHS[d.getMonth()].toLowerCase()+(off?", congé":e==null?", rien de noté":", "+short(e)));
+      if(cur) b.onclick=function(){ dayShut=false; selDay=W[x].today?null:x; go("today"); };
+      else if(h) b.onclick=function(){ pushSheet(hd?{type:"hday",i:i,day:x}:{type:"hweek",i:i}); };
+      else b.disabled=true;
+      row.appendChild(b);
+    });
+    var t=h?h.weekEcartMin:cur&&any?DAYS.reduce(function(a,x){ return a+(W[x].done&&!W[x].off?W[x].ecart:0); },0):null, tb=el("button","mt "+(t==null?"":cls(t)),t==null?"":Math.abs(t)<.5?"±0":short(t));
+    tb.setAttribute("aria-label","Semaine "+weekNum(mo)+(t==null?", rien de noté":", total "+short(t))); if(h) tb.onclick=function(){ pushSheet({type:"hweek",i:i}); }; else if(cur) tb.onclick=function(){ go("week"); }; else tb.disabled=true;
+    row.appendChild(tb); c.appendChild(row);
+  })(mo);
+  c.appendChild(el("div","mr mf","<span>"+MONTHS[M]+'</span><b class="'+cls(sum)+'">'+fhm(sum)+"</b>")); v.appendChild(c);
+  var p=el("button","card mpot",'<span>'+ic("piggy-bank")+'<span>Mon pot<small>'+(S.pot.spreadWeeks?"étalé sur "+S.pot.spreadWeeks+" semaine"+(S.pot.spreadWeeks>1?"s":""):"en réserve")+'</small></span></span><b class="'+cls(S.pot.totalMin)+'">'+fhm(S.pot.totalMin)+"</b>"); p.onclick=function(){ pushSheet({type:"pot"}); }; v.appendChild(p);
+  v.appendChild(el("div","small mhelp","Touche un jour pour le voir ou le corriger, un total pour toute la semaine."));
+}
+function renderPotSheet(sh){
+  sh.appendChild(sheetHead("Mon pot"));
+  var up=function(){ save(); render(); redrawSheet(); }, pc=el("div","card");
+  pc.innerHTML='<div class="row"><div class="k">Pot reporté</div><div class="big '+cls(S.pot.totalMin)+'">'+fhm(S.pot.totalMin)+'</div></div>';
   pc.appendChild(el("div","k","Étaler sur combien de semaines ?")).style.marginTop="12px";
   var st=el("div","stepper"), mi=el("button",null,"−"), pl=el("button",null,"+");
-  mi.onclick=function(){ S.pot.spreadWeeks=Math.max(0,S.pot.spreadWeeks-1); save(); render(); };
-  pl.onclick=function(){ S.pot.spreadWeeks=Math.min(12,S.pot.spreadWeeks+1); save(); render(); };
+  mi.onclick=function(){ S.pot.spreadWeeks=Math.max(0,S.pot.spreadWeeks-1); up(); };
+  pl.onclick=function(){ S.pot.spreadWeeks=Math.min(12,S.pot.spreadWeeks+1); up(); };
   st.appendChild(mi); st.appendChild(el("div",null,S.pot.spreadWeeks?S.pot.spreadWeeks+" semaine"+(S.pot.spreadWeeks>1?"s":""):"En réserve")); st.appendChild(pl);
   pc.appendChild(st);
   pc.appendChild(el("div","small",S.pot.spreadWeeks?"Cette semaine, "+fhm(potShare())+" du pot est repris automatiquement.":"Le pot dort : rien n'est repris cette semaine."));
-  var adj=el("div","row"); adj.style.marginTop="8px";
-  adj.appendChild(el("span","small","Corriger le pot à la main"));
+  var adj=el("div","row"); adj.style.marginTop="8px"; adj.appendChild(el("span","small","Corriger le pot à la main"));
   var ab=el("div","chips"); ab.style.flex="0 0 auto";
-  [[-15,"−15"],[15,"+15"]].forEach(function(x){ var b=el("button","chip",x[1]); b.style.minWidth="54px"; b.onclick=function(){ S.pot.totalMin+=x[0]; S.pot.manualMin=(S.pot.manualMin||0)+x[0]; save(); render(); }; ab.appendChild(b); });
-  adj.appendChild(ab); pc.appendChild(adj);
-  v.appendChild(pc);
-  var hc=el("div","card"); hc.appendChild(el("div","k","Historique des semaines · toucher pour corriger ou supprimer"));
-  var list=S.history.map(function(h,i){ return [h,i]; }).reverse();
-  if(!list.length) hc.appendChild(el("div","small","Aucune semaine clôturée pour l'instant. Clôture la semaine et elle vient se ranger ici. Sinon c'est fait tout seul le dimanche à minuit."));
-  list.forEach(function(x){
-    var h=x[0], ds=weekDates(h.start), r=el("div","wk");
-    r.innerHTML='<div>Semaine '+esc(h.week)+'<small>'+dmy(ds[0])+' – '+dmy(ds[4])+'.'+ds[4].getFullYear()+' · pot '+fhm(h.potBeforeMin)+' → '+fhm(h.potAfterMin)+'</small></div><span class="v '+cls(h.weekEcartMin)+'">'+fhm(h.weekEcartMin)+' '+ic("pencil-simple")+'</span>';
-    r.onclick=function(){ pushSheet({type:"hweek",i:x[1]}); }; asBtn(r);
-    hc.appendChild(r);
-  });
-  v.appendChild(hc);
+  [[-15,"−15"],[15,"+15"]].forEach(function(x){ var b=el("button","chip",x[1]); b.style.minWidth="54px"; b.onclick=function(){ S.pot.totalMin+=x[0]; S.pot.manualMin=(S.pot.manualMin||0)+x[0]; up(); }; ab.appendChild(b); });
+  adj.appendChild(ab); pc.appendChild(adj); sh.appendChild(pc);
 }
 function renderHistWeek(sh,i){
   var h=S.history[i]; if(!h){ closeSheet(); return; }
@@ -2124,10 +2182,11 @@ function renderSettings(v){
   a.appendChild(segRow("Thème",THEMES,H.phTheme,function(x){ setTheme(x); render(); }));
   if(!matchMedia("(pointer:fine)").matches) a.appendChild(segRow("Taille de l'app",[["0","Auto"],["75","75 %"],["100","100 %"],["125","125 %"]],String(zoomV()),function(x){ lsSet("ph-size",x); fitText(); render(); }));
   a.appendChild(segRow("Police des titres",[["Bitter","Bitter"],["Literata","Literata"]],ls("ph-font","Bitter")==="Literata"?"Literata":"Bitter",function(x){ setFont(x); render(); }));
+  a.appendChild(segRow("Chiffres du cadran",[["1","1 · 2 · 3"],["r","I · II · III"]],roman()?"r":"1",function(x){ lsSet("ph-num",x); render(); }));
   a.appendChild(segRow("Barre d'icônes",[["g","À gauche"],["d","À droite"],["b","En bas"]],H.rail,function(x){ H.rail=x; lsSet("ph-rail",x); buildRail(); render(); }));
   if(H.rail!=="b") a.appendChild(segRow("Icônes de la barre",[["h","En haut"],["b","En bas"]],H.ricons,function(x){ H.ricons=x; lsSet("ph-ricons",x); buildRail(); render(); }));
   var od=el("div"); od.appendChild(el("div","lbl","Ordre de la barre d'icônes"));
-  [["week","Onglet Semaine (répartition des heures)"],["pot","Onglet Pot & historique"]].forEach(function(x){
+  [["week","Onglet Semaine (répartition des heures)"],["pot","Onglet Mois (agenda et pot)"]].forEach(function(x){
     a.appendChild(segRow(x[1],[["0","Affiché"],["1","Caché"]],tabHidden(x[0])?"1":"0",function(v){ var h=ls("ph-hide","").split(",").filter(function(k){ return k&&k!==x[0]; }); if(v==="1") h.push(x[0]); lsSet("ph-hide",h.join(",")); if(v==="1"&&tab===x[0]) tab="today"; buildRail(); render(); }));
   });
   var o=tabOrder(true), ord=el("div","rord");
@@ -2196,7 +2255,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2284,6 +2343,7 @@ function redrawSheet(){
   else if(top.type==="hstate") Hist.renderState(sh,top.i);
   else if(top.type==="about") renderAbout(sh);
   else if(top.type==="pop") renderPop(sh);
+  else if(top.type==="pot") renderPotSheet(sh);
   else if(top.type==="more"){ sh.appendChild(el("div","grab")); var mp=el("div","popq"); mp.appendChild(el("h2",null,LB[top.day])); mp.appendChild(moreBox(top.day,dayObj(top.day))); var rh=reportHint(computeWeek()); if(rh) mp.appendChild(rh); sh.appendChild(mp); }
   else if(top.type==="zoom") renderZoom(sh,top);
   else if(top.type==="bets") renderBets(sh);
@@ -2322,18 +2382,28 @@ function renderRemind(){
 
 // ---------- gestes : swipe entre onglets, glisser le panneau vers le bas, touche Retour ----------
 (function(){
-  var x0=null,y0=null,t0=0;
-  document.addEventListener("touchstart",function(e){
-    if(sheets.length||e.touches.length!==1||dragging) { x0=null; return; }
-    if(e.target.closest(".frise,.bars,.whl,#rail,.chips,#remind")){ x0=null; return; }
-    var t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now();
+  var g=null, v=$("#view"), calm=matchMedia("(prefers-reduced-motion:reduce)"), vv=window.visualViewport;
+  var next=function(dx){ var O=tabOrder(), i=O.indexOf(tab); return i<0?null:O[i+(dx<0?1:-1)]||null; };
+  var back=function(){ if(g&&g.on){ v.style.transition=calm.matches?"":"transform .18s ease-out"; v.style.transform=""; setTimeout(function(){ v.style.transition=""; },200); } g=null; };
+  v.addEventListener("touchstart",function(e){
+    back(); if(sheets.length||e.touches.length!==1||dragging||tab==="settings"||(vv&&vv.scale>1.02)) return;
+    if(e.target.closest(".h,.blk[data-day],.whl,input,select")) return;
+    var t=e.touches[0]; if(t.clientX<22||t.clientX>innerWidth-22) return; // le bord appartient au geste Retour d'Android
+    g={x:t.clientX,y:t.clientY,t:Date.now(),on:false};
   },{passive:true});
-  document.addEventListener("touchend",function(e){
-    if(x0==null) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6 && Date.now()-t0<700){
-      var O=tabOrder(), i=O.indexOf(tab); if(i<0) return; var j=i+(dx<0?1:-1); if(j>=0&&j<O.length) go(O[j]);
-    }
+  v.addEventListener("touchmove",function(e){
+    if(!g) return; if(e.touches.length!==1||dragging||(drag&&drag.go)){ back(); return; }
+    var t=e.touches[0], dx=t.clientX-g.x, dy=t.clientY-g.y;
+    if(!g.on){ if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){ g=null; return; } if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.3) return; g.on=true; }
+    if(e.cancelable) e.preventDefault();
+    v.style.transform="translateX("+(next(dx)?dx:dx*.2)+"px)";
+  },{passive:false});
+  v.addEventListener("touchend",function(e){
+    if(!g||!g.on){ g=null; return; } var dx=e.changedTouches[0].clientX-g.x, n=next(dx), quick=Date.now()-g.t<300;
+    if(!n||Math.abs(dx)<(quick?40:innerWidth*.22)){ back(); return; }
+    g=null; v.style.transform=""; go(n); if(!calm.matches&&v.animate) v.animate([{transform:"translateX("+(dx<0?"":"-")+"45%)",opacity:.2},{transform:"none",opacity:1}],{duration:190,easing:"ease-out"});
   },{passive:true});
+  v.addEventListener("touchcancel",back,{passive:true});
   // panneau : glisser vers le bas depuis le haut pour fermer
   var sy=null;
   var sh=$("#sheet");
