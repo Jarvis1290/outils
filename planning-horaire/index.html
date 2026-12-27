@@ -932,7 +932,7 @@ const Sauvegarde = (() => {
    - Report des heures (⏱) : tout vendredi, jour suivant, étalé, ou Perso (cases). Semaine = graphe en barres pour les exceptions.
    - Historique éditable : une correction recalcule le pot des semaines suivantes. */
 
-var APP_VERSION = "4.2.0", APP_DATE = "27.12.2026";
+var APP_VERSION = "4.2.1", APP_DATE = "27.12.2026";
 var KEY = "planning-horaire-v3";
 // Message qui reste affiché tant qu'on ne le ferme pas (mémoire pleine, données illisibles, bug)
 function alerte(t){
@@ -2291,7 +2291,7 @@ function renderBets(sh){
 function renderAbout(sh){
   sh.appendChild(sheetHead("Quoi de neuf"));
   var n=el("div","notes");
-  n.innerHTML='<h3>v4.2.0 · 27.12.2026</h3><ul><li><b>Congé</b> : « Plus » et « Clôturer la semaine » restent là les jours de congé.</li><li><b>Mois</b> : toucher un jour montre son résumé, en cadran ou en agenda ; « Modifier » pour corriger.</li><li><b>Petit vert</b> en haut quand une journée est validée, et numéro de semaine à côté du jour.</li><li><b>Réglages horaires</b> : dans Paramètres et dans « Plus », plus dans la barre.</li></ul><h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
+  n.innerHTML='<h3>v4.2.1 · 27.12.2026</h3><ul><li><b>Retour</b> : il faut toujours deux appuis pour quitter.</li></ul><h3>v4.2.0 · 27.12.2026</h3><ul><li><b>Congé</b> : « Plus » et « Clôturer la semaine » restent là les jours de congé.</li><li><b>Mois</b> : toucher un jour montre son résumé, en cadran ou en agenda ; « Modifier » pour corriger.</li><li><b>Petit vert</b> en haut quand une journée est validée, et numéro de semaine à côté du jour.</li><li><b>Réglages horaires</b> : dans Paramètres et dans « Plus », plus dans la barre.</li></ul><h3>v4.1.0 · 27.12.2026</h3><ul><li><b>Mois</b> : un agenda du lundi au vendredi remplace la page du pot, avec l\'écart de chaque jour et le total de la semaine. Le pot est juste dessous.</li><li><b>Clôturer la journée</b> : dans « Plus ». Le vendredi, la semaine est clôturée avec.</li><li><b>Glisser</b> à gauche ou à droite marche partout, et la page suit le doigt.</li><li><b>Cadran</b> : anneau plus large, et chiffres romains au choix dans Paramètres, Affichage.</li><li><b>Paramètres</b> : le thème et l\'historique ne sont plus en double.</li></ul><h3>v4.0.0 · 27.12.2026</h3><ul><li><b>Vacances / congé</b> : toujours sous la journée, même si le jour est déjà validé, et aussi dans « Plus ».</li><li><b>Plus</b> : un vrai bouton, au même endroit en Agenda et en Cadran. Dedans : congé, absence, midi, roulette, où vont tes heures en plus, et les réglages horaires.</li><li><b>Semaine</b> : touche la barre d\'un jour pour l\'ouvrir.</li><li><b>Style nettoyé</b> : les restes des anciens thèmes sont partis, les couleurs ne changent pas.</li></ul><h3>v3.3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : l\'heure sous le 12 est un simple texte, sans cadre, qui apparaît et disparaît en douceur.</li></ul><h3>v3.3 · 26.12.2026</h3><ul><li><b>Gros caractères</b> : si ton téléphone est en gros caractères, toute l\'app grandit proprement.</li><li><b>Taille et police</b> : dans Paramètres, Affichage, comme dans Suivi des médicaments.</li><li><b>Textes</b> : mêmes tailles que Suivi des médicaments.</li></ul><h3>v3.2.1 · 26.12.2026</h3><ul><li><b>Import réparé</b> : après le choix du fichier, l\'aperçu et le bouton « Remplacer mes données » s\'affichent bien.</li></ul><h3>v3.2 · 26.12.2026</h3><ul><li><b>Thème Kindle</b> : exactement les couleurs de Suivi des médicaments. Pistache, Foncé et Bleu restent au choix dans Paramètres.</li><li><b>Une seule page</b> : la page du jour tient sur l\'écran, elle ne monte et ne descend plus.</li><li><b>Barre du bas</b> : elle se cache après 4 secondes. Touche le petit trait en bas pour la revoir.</li><li><b>Plus</b> : absence, pas de midi et roulette sont dans ce bouton, au coin du cadran.</li><li><b>Mises à jour</b> : l\'app se met à jour toute seule quand tu y reviens.</li></ul><h3>v3.1 · 26.12.2026</h3><ul><li><b>Cadran</b> : quand tu appuies sur un point, son heure s\'affiche au milieu, sous le 12. Tu lâches, elle disparaît.</li></ul><h3>v3.0 · 26.12.2026</h3><ul>'+
     '<li><b>Nouveau style</b> : papier, encre noire et vert pistache, comme l\'app des médicaments. Thèmes Clair, Foncé, Bleu ou Auto.</li>'+
     '<li><b>Deux pages du jour au choix</b> : Cadran (une vraie horloge) ou Agenda (la journée en colonne). Touche Paramètres pour changer.</li>'+
     '<li><b>Régler une heure</b> : appuie sur un point et balaye. Un simple toucher ne change rien, il montre l\'heure.</li>'+
@@ -2448,31 +2448,35 @@ function renderRemind(){
   sh.addEventListener("touchend",function(e){ if(sy==null) return; var dy=e.changedTouches[0].clientY-sy; sy=null; if(dy>90) closeSheet(); },{passive:true});
   $("#sheetBack").addEventListener("click",function(e){ if(e.target.id==="sheetBack") closeSheet(); });
 })();
-// touche Retour d'Android : ferme le panneau, revient à l'onglet d'avant, puis double appui pour quitter.
-// Chrome saute une entrée d'historique posée sans vrai geste (pour un doigt, le geste ne compte qu'au relevé) :
-// la garde se pose donc seulement au relevé du doigt / au clic / à une touche, jamais au chargement ni après un Retour.
-// En plus, quand Chrome le permet (CloseWatcher), Retour ferme le panneau ouvert sans toucher à l'historique.
-(function(){
-  var armed=function(){ return history.state&&history.state.ph===1; };
-  try{ if(!history.state||history.state.ph==null) history.replaceState({ph:0},""); }catch(e){}
-  var cw=null, quitT=null;
-  var backNav=function(){ if(sheets.length){ closeSheet(); return true; } if(navStack.length){ go(navStack.pop(),true); return true; } var home=defaultTab(); if(tab!==home){ go(home,true); return true; } return false; };
-  var need=function(){ return sheets.length>0 || navStack.length>0 || tab!==defaultTab(); };
-  var cwSync=function(){ if(typeof CloseWatcher!=="function") return;
-    if(need()&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=function(){ cw=null; backNav(); cwSync(); }; }catch(e){ cw=null; } }
-    else if(!need()&&cw){ var w=cw; cw=null; try{ w.destroy(); }catch(e){} } };
-  var gest=function(e){ if(e.type==="keydown"&&e.key==="Escape") return;
-    if(e.type!=="pointerup"||e.pointerType!=="mouse"){ if(!armed()) try{ history.pushState({ph:1},""); }catch(x){} }
-    setTimeout(cwSync,60); };
+// Touche Retour (la même dans toutes les apps) : ferme ce qui est ouvert, revient à l'accueil, puis double appui pour quitter.
+// Deux gardes : un CloseWatcher (Chrome le donne même si on n'a encore rien touché) et une entrée d'historique posée au toucher.
+// Après un Retour, l'entrée est reprise avec history.forward() : la reposer sans vrai geste ferait que Chrome la saute.
+function retour(step,need,msg){
+  var ua=navigator.userAgent, android=/Android/.test(ua);
+  if(/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return; // pas de touche Retour sur iPhone
+  var armed=function(){ return !!(history.state&&history.state.garde===1); };
+  try{ if(!history.state||history.state.garde==null) history.replaceState({garde:0},""); }catch(e){}
+  var cw=null, quitT=null, again=false;
+  function drop(){ if(cw){ var w=cw; cw=null; w.onclose=null; try{ w.destroy(); }catch(e){} } }
+  function sync(){ if(typeof CloseWatcher!=="function") return;
+    var want=!quitT&&(android||need());
+    if(want&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=function(){ cw=null; if(!step()&&android) ask(); sync(); }; }catch(e){ cw=null; } }
+    else if(!want) drop(); }
+  function stay(){ clearTimeout(quitT); quitT=null; if(again&&!armed()) history.forward(); again=false; sync(); }
+  function ask(){ // à l'accueil : le prochain Retour, dans les 2,5 s, sort vraiment
+    msg(); clearTimeout(quitT); quitT=setTimeout(stay,2500); drop();
+    if(armed()){ again=true; history.back(); } }
+  function gest(e){ if(e.type==="keydown"&&e.key==="Escape") return;
+    if(quitT){ clearTimeout(quitT); quitT=null; again=false; }
+    if((e.type!=="pointerup"||e.pointerType!=="mouse")&&!armed()) try{ history.pushState({garde:1},""); }catch(x){}
+    setTimeout(sync,60); setTimeout(sync,700); }
   ["pointerup","touchend","click","keydown"].forEach(function(t){ addEventListener(t,gest,true); });
-  addEventListener("popstate",function(){ // la garde est consommée : elle sera reposée au prochain toucher
-    if(quitT){ clearTimeout(quitT); quitT=null; }
-    if(backNav()){ cwSync(); return; }
-    toast("Appuie encore sur Retour pour quitter");
-    quitT=setTimeout(function(){ quitT=null; },2500);
-  });
-  setInterval(cwSync,700); // un panneau fermé autrement (bouton, toucher) libère son CloseWatcher
-})();
+  addEventListener("popstate",function(e){ if(!e.state||e.state.garde!==0||quitT) return; // lien ouvert, reprise de la garde, ou sortie demandée
+    if(step()){ history.forward(); sync(); } else { ask(); again=true; } });
+  setTimeout(sync,50); // une fois toute la page lue
+}
+retour(function(){ if(sheets.length){ closeSheet(); return true; } if(navStack.length){ go(navStack.pop(),true); return true; } var home=defaultTab(); if(tab!==home){ go(home,true); return true; } return false; },
+  function(){ return sheets.length>0||navStack.length>0||tab!==defaultTab(); }, function(){ toast("Appuie encore sur Retour pour quitter"); });
 
 // réglages d'affichage (dans la sauvegarde et dans l'historique ; sans la vue liste/barres pour l'historique)
 function prefsNow(noView){ var p={k32:1,font:ls("ph-font","Bitter"),day:dayMode(),theme:H.phTheme,rail:H.rail,ricons:H.ricons,order:tabOrder().join(","),betn:ls("ph-betn","3"),betd:ls("ph-betd","0"),idle:ls("ph-idle","5"),show:ls("ph-show","20")}; if(!noView) p.wview=weekView; return p; }

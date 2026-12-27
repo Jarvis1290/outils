@@ -1252,7 +1252,7 @@ function fitScreen(){requestAnimationFrame(()=>{
 addEventListener("resize",()=>{if(tab!=="search")fitScreen()});
 /* ---------- 📜 notes de version : « Quoi de neuf » une fois après chaque mise à jour + historique dans Paramètres ---------- */
 const NOTES=[
- ["2.3.0","27.12.2026",["🗄️ Liste : tri par tiroir, de 1 à 60 ou de 60 à 1, en plus de l’ordre alphabétique"]],
+ ["2.3.0","27.12.2026",["🗄️ Liste : tri par tiroir, de 1 à 60 ou de 60 à 1, en plus de l’ordre alphabétique","↩️ Retour : il faut toujours deux appuis pour quitter"]],
  ["2.2.0","27.12.2026",["💾 Une seule sauvegarde : articles, réglages et photos dans le même fichier","🔤 Onglet Liste : tous les articles de A à Z ou de Z à A, avec la recherche et les catégories","📖 Thème Kindle : papier et encre (le thème sombre reste dans Paramètres)","⚠️ Mémoire du téléphone pleine : l’app te prévient et peut faire de la place"]],
  ["2.1","31.10.2026",["📸 Prendre le tiroir : un assistant pas à pas (un casier en photo, ou tout le tiroir en film)","📱 Portrait partout : haut du téléphone vers le fond du tiroir ; l'app vérifie « portrait » et « à plat »","✨ Relief automatique : calculé tout seul après chaque prise, gardé, et visible directement dans Photos en penchant le téléphone","🔒 Pages fixes : plus rien ne bouge un peu vers le haut ou le bas","🎡 Photos : on change d'étage seulement avec la roulette (plus de glissement ni de flèches)","↩️ Retour sécurisé : un seul appui ne fait jamais sortir, double appui pour quitter","🎚️ Relief : interrupteur et force dans Paramètres"]],
  ["2.0","31.10.2026",["📱 Photos et films de tiroirs en paysage : l'app le rappelle, demande de tourner le téléphone et propose le bon cadre (réglable dans Paramètres)","✨ Relief IA : touche ✨ Relief sur une photo ou dans un tiroir vidéo, puis penche le téléphone","🧠 L'IA (Depth Anything, libre) tourne dans le téléphone, hors ligne après un 1er téléchargement de 37 Mo","🎚️ Force du relief réglable"]],
@@ -1929,27 +1929,34 @@ function backStep(){ // true si quelque chose a été fermé ; false = on est à
   return false;
 }
 const backNeed=()=>!!(kbOpen()||document.querySelector(".cr,.vw,.mv,.tc")||panel||carEdit||editA!==null||openA!==null||openF||lots||tab!=="search"||$("q").value||fcat!==null||fsub!==null);
-// Chrome saute une entrée d'historique posée sans vrai geste (pour un doigt, le geste ne compte qu'au relevé) :
-// la garde se pose donc au relevé du doigt / au clic / à une touche. Quand Chrome le permet, un CloseWatcher
-// prend le Retour tant que quelque chose est ouvert ; à l'accueil il n'y en a plus : 1er Retour = message, 2e = quitter.
-(function(){const armed=()=>history.state&&history.state.kx===1;
-  try{if(!history.state||history.state.kx==null)history.replaceState({kx:0},"")}catch(e){}
-  let cw=null,quitT=null,gGood=false; // gGood : la garde actuelle a été posée par un vrai geste (Chrome ne la saute pas)
-  const cwSync=()=>{if(typeof CloseWatcher!=="function")return;
-    if(backNeed()&&!cw){try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;backStep();cwSync()}}catch(e){cw=null}}
-    else if(!backNeed()&&cw){const w=cw;cw=null;try{w.destroy()}catch(e){}}};
-  const gest=e=>{if(e.type==="keydown"&&e.key==="Escape")return;
-    if(e.type!=="pointerup"||e.pointerType!=="mouse"){if(!armed()||!gGood)try{history.pushState({kx:1},"");gGood=true}catch(x){}}
-    setTimeout(cwSync,60)};
-  ["pointerup","touchend","click","keydown"].forEach(t=>addEventListener(t,gest,true));
-  // Retour sécurisé : il ferme ce qui est ouvert ; à l'accueil, 1er appui = message, 2e appui dans les 2,5 s = quitter.
-  // Passé ce délai, la garde est reposée : un Retour isolé ne fait jamais sortir.
-  addEventListener("popstate",()=>{gGood=false;if(quitT){clearTimeout(quitT);quitT=null}
-    if(backStep()){try{history.pushState({kx:1},"")}catch(x){}cwSync();return}
-    toast("Appuie encore sur Retour pour quitter");
-    quitT=setTimeout(()=>{quitT=null;if(!armed())try{history.pushState({kx:1},"")}catch(x){}},2500)});
-  setInterval(cwSync,700); // une fenêtre fermée autrement (bouton, toucher) libère son CloseWatcher
-})();
+// Touche Retour (la même dans toutes les apps) : ferme ce qui est ouvert, revient à l'accueil, puis double appui pour quitter.
+// Deux gardes : un CloseWatcher (Chrome le donne même si on n'a encore rien touché) et une entrée d'historique posée au toucher.
+// Après un Retour, l'entrée est reprise avec history.forward() : la reposer sans vrai geste ferait que Chrome la saute.
+function retour(step,need,msg){
+  var ua=navigator.userAgent, android=/Android/.test(ua);
+  if(/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return; // pas de touche Retour sur iPhone
+  var armed=function(){ return !!(history.state&&history.state.garde===1); };
+  try{ if(!history.state||history.state.garde==null) history.replaceState({garde:0},""); }catch(e){}
+  var cw=null, quitT=null, again=false;
+  function drop(){ if(cw){ var w=cw; cw=null; w.onclose=null; try{ w.destroy(); }catch(e){} } }
+  function sync(){ if(typeof CloseWatcher!=="function") return;
+    var want=!quitT&&(android||need());
+    if(want&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=function(){ cw=null; if(!step()&&android) ask(); sync(); }; }catch(e){ cw=null; } }
+    else if(!want) drop(); }
+  function stay(){ clearTimeout(quitT); quitT=null; if(again&&!armed()) history.forward(); again=false; sync(); }
+  function ask(){ // à l'accueil : le prochain Retour, dans les 2,5 s, sort vraiment
+    msg(); clearTimeout(quitT); quitT=setTimeout(stay,2500); drop();
+    if(armed()){ again=true; history.back(); } }
+  function gest(e){ if(e.type==="keydown"&&e.key==="Escape") return;
+    if(quitT){ clearTimeout(quitT); quitT=null; again=false; }
+    if((e.type!=="pointerup"||e.pointerType!=="mouse")&&!armed()) try{ history.pushState({garde:1},""); }catch(x){}
+    setTimeout(sync,60); setTimeout(sync,700); }
+  ["pointerup","touchend","click","keydown"].forEach(function(t){ addEventListener(t,gest,true); });
+  addEventListener("popstate",function(e){ if(!e.state||e.state.garde!==0||quitT) return; // lien ouvert, reprise de la garde, ou sortie demandée
+    if(step()){ history.forward(); sync(); } else { ask(); again=true; } });
+  setTimeout(sync,50); // une fois toute la page lue
+}
+retour(backStep,backNeed,()=>toast("Appuie encore sur Retour pour quitter"));
 
 /* ---------- 🎡 roulette des Photos : tambour alu aux chiffres gravés (ou molette moletée seule), tourne à l'infini ----------
    La surface suit le doigt (chiffres croissants vers le haut : tirer vers le bas = étages suivants), un cran + « clac » à chaque étage, élan puis arrêt pile sur un étage.

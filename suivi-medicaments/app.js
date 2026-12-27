@@ -793,6 +793,35 @@ document.addEventListener("click", e => {
 }, true);
 addEventListener("keydown", e => { const id = popUp(); if (e.key === "Escape" && id && !document.querySelector("dialog:modal")) { closePop(); $(POPS[id]).focus(); } });
 addEventListener("resize", () => { const id = popUp(); if (id) placePop(id); });
+// Touche Retour (la même dans toutes les apps) : ferme ce qui est ouvert, revient à l'accueil, puis double appui pour quitter.
+// Deux gardes : un CloseWatcher (Chrome le donne même si on n'a encore rien touché) et une entrée d'historique posée au toucher.
+// Après un Retour, l'entrée est reprise avec history.forward() : la reposer sans vrai geste ferait que Chrome la saute.
+function retour(step,need,msg){
+  var ua=navigator.userAgent, android=/Android/.test(ua);
+  if(/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return; // pas de touche Retour sur iPhone
+  var armed=function(){ return !!(history.state&&history.state.garde===1); };
+  try{ if(!history.state||history.state.garde==null) history.replaceState({garde:0},""); }catch(e){}
+  var cw=null, quitT=null, again=false;
+  function drop(){ if(cw){ var w=cw; cw=null; w.onclose=null; try{ w.destroy(); }catch(e){} } }
+  function sync(){ if(typeof CloseWatcher!=="function") return;
+    var want=!quitT&&(android||need());
+    if(want&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=function(){ cw=null; if(!step()&&android) ask(); sync(); }; }catch(e){ cw=null; } }
+    else if(!want) drop(); }
+  function stay(){ clearTimeout(quitT); quitT=null; if(again&&!armed()) history.forward(); again=false; sync(); }
+  function ask(){ // à l'accueil : le prochain Retour, dans les 2,5 s, sort vraiment
+    msg(); clearTimeout(quitT); quitT=setTimeout(stay,2500); drop();
+    if(armed()){ again=true; history.back(); } }
+  function gest(e){ if(e.type==="keydown"&&e.key==="Escape") return;
+    if(quitT){ clearTimeout(quitT); quitT=null; again=false; }
+    if((e.type!=="pointerup"||e.pointerType!=="mouse")&&!armed()) try{ history.pushState({garde:1},""); }catch(x){}
+    setTimeout(sync,60); setTimeout(sync,700); }
+  ["pointerup","touchend","click","keydown"].forEach(function(t){ addEventListener(t,gest,true); });
+  addEventListener("popstate",function(e){ if(!e.state||e.state.garde!==0||quitT) return; // lien ouvert, reprise de la garde, ou sortie demandée
+    if(step()){ history.forward(); sync(); } else { ask(); again=true; } });
+  setTimeout(sync,50); // une fois toute la page lue
+}
+retour(() => { const d = [...document.querySelectorAll("dialog:modal")].pop(); if (d) { shutBox(d); return true; } if (popUp()) { closePop(); return true; } return false; },
+  () => !!(popUp() || document.querySelector("dialog:modal")), () => toast(t("Appuie encore sur Retour pour quitter")));
 $("versAll").onclick = () => { allVers = true; drawVersions(); };
 // Sections ouvertes ou fermées : gardé sur ce téléphone.
 const FOLD_KEY = "suivi-medicaments-plis", folds = [...document.querySelectorAll("details.fold")];

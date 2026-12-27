@@ -75,6 +75,7 @@ const TH = {
   "Dose": "ขนาดยา",
   "Retirer": "เอาออก",
   "Il faut au moins un médicament": "ต้องมียาอย่างน้อยหนึ่งอย่าง",
+  "Appuie encore sur Retour pour quitter": "กดย้อนกลับอีกครั้งเพื่อออก",
   "Tout replier": "ย่อทั้งหมด",
   "Tout ouvrir": "เปิดทั้งหมด",
   "Modifier": "แก้ไข",
