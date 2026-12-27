@@ -1578,7 +1578,7 @@ const THEME = { // v1.8 : même fond foncé pour tous, un accent par véhicule
   k:{txt:"#B3B8C2",grid:"rgba(255,255,255,.06)",tipBg:"#20242B",tipFg:"#EEF0F4",tipBd:"#E5484D",track:"#262A32",needle:"#EEF0F4",muted:"#8B92A0",bad:"#FF9F43",warn:"#F5D04C",acc:"#E5484D",fg:"#EEF0F4"}};
 let MODE=0; try{ const m=+localStorage.getItem("sv-mode"); if(m>0) MODE=m; }catch(e){}
 let T=THEME.k;
-const APP_VERSION="3.21";
+const APP_VERSION="3.22";
 const KEY="suivi-vehicules-v1";
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 let STATE={fills:[],tyres:[],ent:[],rates:{},range:[925,350],tank:[60,20],buy:[3500,10000],fixed:[{},{}],trip:null};
@@ -3690,6 +3690,7 @@ function renderMore(){
 
 // ---------- Quoi de neuf : la version en grand, une carte par version ; s'ouvre une fois après chaque mise à jour
 const CHANGELOG=[
+  ["3.22","27.12.2026","Touche Retour",["Retour ne ferme plus l'app d'un coup : il faut toujours deux appuis pour quitter"]],
   ["3.21","10.11.2026","Rien ne se perd à la sauvegarde",["Le lieu et « je ne sais plus » d'un plein restent après la fermeture de l'app et vont dans le zip","Les voyants de réserve sont rangés avec tes données et partent dans le zip","Le lien 📎 entre un document et son plein ou entretien revient quand tu restaures une sauvegarde"]],
   ["3.20","06.11.2026","Thèmes clairs : consigne à Chrome",["L'en-tête de la page dit à Chrome « page claire uniquement » pour Clair, Grimoire, Liseuse et Kindle, pour qu'il ne les assombrisse plus"]],
   ["3.19","06.11.2026","Disquette en deux temps",["La disquette prépare le zip, puis un bouton « Envoyer » ouvre le menu Partager (Android exige un toucher juste avant)","« Télécharger à la place » reste disponible"]],
@@ -3896,10 +3897,6 @@ function railDrop(){ const d=$("#rdrop"), b=document.querySelector('nav.tabs .in
     if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6 && Date.now()-t0<700){ const O=railOrder().filter(v=>v!=="veh"||vehTabs(MODE).length), i=O.indexOf(curView), j=i+(dx<0?1:-1); if(i>=0&&j>=0&&j<O.length) go(O[j],dx<0?1:-1); } },{passive:true});
 })();
 
-// touche Retour d'Android : ferme ce qui est ouvert, revient à l'écran d'avant, puis double appui pour quitter.
-// Chrome saute une entrée d'historique posée sans vrai geste (pour un doigt, le geste ne compte qu'au relevé) :
-// la garde se pose donc seulement au relevé du doigt / au clic / à une touche, jamais au chargement ni après un Retour.
-// En plus, quand Chrome le permet (CloseWatcher), les fenêtres, tuiles et menus ouverts se ferment avec Retour sans toucher à l'historique.
 function closeTop(){ // ferme ce qui est ouvert par-dessus l'écran ; true si quelque chose a été fermé
   if(window.Recherche&&Recherche.fermer()) return true;
   if(kpTarget){ closePad(); return true; }
@@ -3914,26 +3911,35 @@ function closeTop(){ // ferme ce qui est ouvert par-dessus l'écran ; true si qu
   if(dEdit&&!navStack.length){ dEdit=false; renderHome(); return true; }
   return false; }
 const hasTop=()=>!!((window.Recherche&&Recherche.ouvert())||kpTarget||docTopOpen()||$("#vmenu")||$("nav.tabs").classList.contains("open")||$("#sheet").classList.contains("on")||TV||tOpenIn||(VF&&curView==="more")||funEdit||(dEdit&&!navStack.length));
-(function(){ const armed=()=>history.state&&history.state.sv===1;
-  try{ if(!history.state||history.state.sv==null) history.replaceState({sv:0},""); }catch(e){}
-  let cw=null, quitT=null;
-  const backNav=()=>{ if(dEdit) dEdit=false; if(navStack.length){ go(navStack.pop(),-1,true); return true; } if(curView!=="home"){ go("home",-1,true); return true; } return false; };
-  const need=()=>hasTop()||curView!=="home"||navStack.length>0;
-  const cwSync=()=>{ if(typeof CloseWatcher!=="function") return; // Retour pris par Chrome sans consommer l'historique
-    if(need()&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=()=>{ cw=null; if(!closeTop()) backNav(); cwSync(); }; }catch(e){ cw=null; } }
-    else if(!need()&&cw){ const w=cw; cw=null; try{ w.destroy(); }catch(e){} } };
-  const gest=e=>{ if(e.type==="keydown"&&e.key==="Escape") return;
-    if(e.type!=="pointerup"||e.pointerType!=="mouse"){ if(!armed()) try{ history.pushState({sv:1},""); }catch(x){} }
-    setTimeout(cwSync,60); };
-  ["pointerup","touchend","click","keydown"].forEach(t=>addEventListener(t,gest,true));
-  addEventListener("popstate",()=>{ // la garde est consommée : elle sera reposée au prochain toucher
-    if(quitT){ clearTimeout(quitT); quitT=null; }
-    if(closeTop()||backNav()){ cwSync(); return; }
-    toast("Appuie encore sur Retour pour quitter");
-    quitT=setTimeout(()=>{ quitT=null; },2500);
-  });
-  setInterval(cwSync,700); // une fenêtre fermée autrement (bouton, toucher) libère son CloseWatcher
-})();
+// Touche Retour (la même dans toutes les apps) : ferme ce qui est ouvert, revient à l'accueil, puis double appui pour quitter.
+// Deux gardes : un CloseWatcher (Chrome le donne même si on n'a encore rien touché) et une entrée d'historique posée au toucher.
+// Après un Retour, l'entrée est reprise avec history.forward() : la reposer sans vrai geste ferait que Chrome la saute.
+function retour(step,need,msg){
+  var ua=navigator.userAgent, android=/Android/.test(ua);
+  if(/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return; // pas de touche Retour sur iPhone
+  var armed=function(){ return !!(history.state&&history.state.garde===1); };
+  try{ if(!history.state||history.state.garde==null) history.replaceState({garde:0},""); }catch(e){}
+  var cw=null, quitT=null, again=false;
+  function drop(){ if(cw){ var w=cw; cw=null; w.onclose=null; try{ w.destroy(); }catch(e){} } }
+  function sync(){ if(typeof CloseWatcher!=="function") return;
+    var want=!quitT&&(android||need());
+    if(want&&!cw){ try{ cw=new CloseWatcher(); cw.onclose=function(){ cw=null; if(!step()&&android) ask(); sync(); }; }catch(e){ cw=null; } }
+    else if(!want) drop(); }
+  function stay(){ clearTimeout(quitT); quitT=null; if(again&&!armed()) history.forward(); again=false; sync(); }
+  function ask(){ // à l'accueil : le prochain Retour, dans les 2,5 s, sort vraiment
+    msg(); clearTimeout(quitT); quitT=setTimeout(stay,2500); drop();
+    if(armed()){ again=true; history.back(); } }
+  function gest(e){ if(e.type==="keydown"&&e.key==="Escape") return;
+    if(quitT){ clearTimeout(quitT); quitT=null; again=false; }
+    if((e.type!=="pointerup"||e.pointerType!=="mouse")&&!armed()) try{ history.pushState({garde:1},""); }catch(x){}
+    setTimeout(sync,60); setTimeout(sync,700); }
+  ["pointerup","touchend","click","keydown"].forEach(function(t){ addEventListener(t,gest,true); });
+  addEventListener("popstate",function(e){ if(!e.state||e.state.garde!==0||quitT) return; // lien ouvert, reprise de la garde, ou sortie demandée
+    if(step()){ history.forward(); sync(); } else { ask(); again=true; } });
+  setTimeout(sync,50); // une fois toute la page lue
+}
+retour(()=>{ if(closeTop()) return true; if(dEdit) dEdit=false; if(navStack.length){ go(navStack.pop(),-1,true); return true; } if(curView!=="home"){ go("home",-1,true); return true; } return false; },
+  ()=>hasTop()||curView!=="home"||navStack.length>0, ()=>toast("Appuie encore sur Retour pour quitter"));
 
 // ---------- défilement par page : un glissé = une page entière (la hauteur de l'écran), et jamais une tuile coupée entre deux pages
 const PG={cur:0,n:1,H:0,top:0,anim:0,cb:[]};

@@ -1,0 +1,19 @@
+rules_version = '2';
+// Projet Firebase « atelier-sauvegardes » (Kardex + Planning Horaire). Copie sans l'adresse : ce dépôt est public.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function moi() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['MON-ADRESSE'];
+    }
+    // Une sauvegarde se crée, se relit et s'efface, mais ne se modifie jamais.
+    match /apps/{app}/sauvegardes/{id} {
+      allow read, create, delete: if moi() && app in ['kardex', 'planning'];
+    }
+    // Photos du Kardex : rangées une seule fois, en morceaux de moins de 1 Mo.
+    match /apps/kardex/photos/{id} {
+      allow read, create, delete: if moi();
+    }
+  }
+}
