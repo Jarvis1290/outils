@@ -28,6 +28,12 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   await login(A.p,'papa'); await until('papa relié, historique gardé',A.p,s=>s.linked&&s.takes.length==2&&Object.keys(s.known).length==4);
   await login(B.p,'maman'); await until('maman réunie sans doublon',B.p,s=>s.linked&&s.takes.length==2&&s.temps.length==2);
   await until('papa reçoit la mesure de maman',A.p,s=>s.temps.length==2);
+  { const vers=(p,mine)=>p.evaluate(m=>document.querySelector(m?'.person.mine .ver':'.person:not(.mine) .ver')?.textContent,mine), wait=async(n,f)=>{let v;for(let i=0;i<40;i++){v=await f();if(v[1])return ok(n,true);await A.p.waitForTimeout(150);}ok(n,false,v[0]);}, cur=await A.p.evaluate(()=>VERSIONS[0][0]);
+    const setV=v=>B.p.evaluate(v=>firebase.firestore().collection('foyer/principal/entrees').doc('_presence_'+firebase.auth().currentUser.uid).set({v:v??firebase.firestore.FieldValue.delete()},{merge:true}),v);
+    await wait('version de maman, à jour',async()=>{const v=await vers(A.p);return[v,v===`v${cur} · à jour`]});
+    await setV('4.2.1'); await wait('ancienne version signalée',async()=>{const v=await vers(A.p);return[v,v==='v4.2.1 · à mettre à jour']});
+    await setV(null); await wait('version inconnue signalée',async()=>{const v=await vers(A.p);return[v,v==='ancienne version · à mettre à jour']});
+    await setV('4.10.0'); await wait('la mienne est dépassée',async()=>{const v=await vers(A.p,true);return[v,v===`v${cur} · à mettre à jour`]}); await setV(cur); }
   await B.p.click('.take >> nth=0'); await until('prise reçue en direct, avec le nom',A.p,s=>s.takes.length==3&&s.takes.some(x=>x.by=='Maman'));
   ok('« par Maman » affiché',(await A.p.textContent('#hist')).includes('par Maman'));
   const txt=async(p,re)=>{for(let i=0;i<40;i++){const t=await p.textContent('#sharePeople');if(re.test(t))return t;await p.waitForTimeout(150)}return ''};
@@ -52,7 +58,7 @@ const rules=f=>fetch('http://localhost:8080/emulator/v1/projects/demo-suivi:secu
   await A.p.waitForTimeout(400); await A.p.screenshot({path:D+'share.png',fullPage:true}); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.6);save()}); await until('nettoyage',B.p,s=>s.temps.length==2);
   await A.p.evaluate(()=>addTemp(37.2,Date.now())); ok('chacun sa langue',!!await txt(B.p,/บันทึก 37\.2 °C เวลา/)&&!!await txt(A.p,/A noté 37,2 °C de/)); await A.p.evaluate(()=>{S.temps=S.temps.filter(x=>x.v!==37.2);save()}); await until('retrait',B.p,s=>s.temps.length==2);
   const nb=await A.p.textContent('#shareMine'); await A.p.click('#shareMine'); await until('lignes sans nom → papa, chez maman aussi',B.p,s=>[...s.takes,...s.temps].every(x=>x.by)&&s.takes.filter(x=>x.by=='Papa').length==2&&s.takes.filter(x=>x.by=='Maman').length==1);
-  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^24\.4 /.test(await A.p.textContent('#ver')),nb);
+  ok('bouton disparu, version affichée',/4 lignes/.test(nb)&&!(await A.p.isVisible('#shareMine'))&&/^4\.3\.0 /.test(await A.p.textContent('#ver')),nb);
   await A.p.waitForTimeout(300); await A.p.screenshot({path:D+'mine.png',fullPage:true});
   await A.p.evaluate(()=>{fMeds.open=true}); await A.p.click('.edit >> nth=0'); 
   await B.p.evaluate(()=>addTemp(39,Date.now())); await until('réception pendant une fenêtre ouverte',A.p,s=>s.temps.length==3);

@@ -1,4 +1,4 @@
-// Version 24 : médicaments repliés, fermeture après 5 minutes, récapitulatif, historique épuré, paillettes, loupe. Lancer : node tests/v24.test.js
+// Version 4 (ancienne 24) : médicaments repliés, fermeture après 5 minutes, récapitulatif, historique épuré, paillettes, loupe. Lancer : node tests/v24.test.js
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
 const T = Date.parse('2026-12-26T13:00:00+01:00'), H = 36e5, M = 6e4, K = 'suivi-medicaments'; let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'OK  ' : 'FAIL', n, c ? '' : x); };
 (async () => {

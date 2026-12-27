@@ -59,7 +59,7 @@
   const describe = ev => ev.x ? t(ev.act, { q: what(ev.x) }) : t("a fait {n} changements", { n: ev.n });
   // Texte du dernier changement ; « last » (français) reste lu et écrit pour un téléphone pas encore à jour.
   function lastText(p) { try { if (p.ev?.last === p.last) return describe(p.ev); } catch {} return p.last; }
-  const me = more => ({ k: "presence", name: S.me || user.email, email: user.email, ...more });
+  const me = more => ({ k: "presence", name: S.me || user.email, email: user.email, v: VERSIONS[0][0], ...more });
   // Les 5 dernières connexions : une nouvelle ligne si l'app n'était plus ouverte ici depuis 10 minutes.
   // Le téléphone retient lui-même l'ouverture, et l'envoie dès que le réseau est là : elle ne peut plus être ratée.
   const VU = "suivi-medicaments-vu"; let vu = {}; try { vu = JSON.parse(localStorage.getItem(VU)) ?? {}; } catch {}
@@ -154,6 +154,12 @@
     const l = user && ready && live && navigator.onLine ? people.filter(p => p.uid !== user.uid && open(p)) : [], html = l.map(p => `<span><i aria-hidden="true"></i>${esc(p.nick || p.name)}</span>`).join("");
     $("online").hidden = !l.length; $("online").setAttribute("aria-label", t("En ligne")); if ($("online").innerHTML !== html) $("online").innerHTML = html;
   }
+  // Version de l'app de chacun, comparée à la plus récente connue. Rien d'enregistré : son app date d'avant la 4.3.0.
+  const newer = (a, b) => { const p = a.split(".").map(Number), q = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((p[i] ?? 0) !== (q[i] ?? 0)) return (p[i] ?? 0) > (q[i] ?? 0); return false; };
+  function version(p) {
+    const v = p.uid === user.uid ? VERSIONS[0][0] : p.v, top = people.reduce((m, o) => o.v && newer(o.v, m) ? o.v : m, VERSIONS[0][0]), old = !v || newer(top, v);
+    return `<span class="ver num ${old ? "old" : ""}">${v ? "v" + v : t("ancienne version")} · ${t(old ? "à mettre à jour" : "à jour")}</span>`;
+  }
   function drawPeople() {
     drawOnline();
     if (document.activeElement?.id === "myName") return;   // on est en train d'écrire
@@ -162,7 +168,7 @@
     const list = user && ready ? [...people].sort((a, b) => (b.uid === user.uid) - (a.uid === user.uid)) : [];
     $("sharePeople").innerHTML = list.map(p => {
       const mine = p.uid === user.uid, on = !p.out && (mine ? live && navigator.onLine : open(p));
-      return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.nick || p.name)}</b>${mine ? " " + t("(toi)") : ""}
+      return `<div class="person ${mine ? "mine " : ""}${p.color ? "own " + p.color : ""}">${p.face ? `<span class="face">${p.face}</span>` : ""}<div class="grow"><span class="live ${on ? "on" : ""}"></span> <b>${esc(p.nick || p.name)}</b>${mine ? " " + t("(toi)") : ""} ${version(p)}
         <div>${p.out ? t("Déconnecté du partage") : on ? t(mine ? "Connecté" : "Connecté, app ouverte maintenant") : mine ? t("Hors ligne") : t("Connecté, vu {q}", { q: when(p.seen) })}</div>
         ${p.last ? `<div class="sub">${esc(lastText(p).replace(/^./, c => c.toUpperCase()))} (${when(p.lastAt)})</div>` : ""}${p.hist.length ? `<div class="sub" style="margin-top:8px">${t("Dernières connexions")}</div><ul class="visits num">${p.hist.map(h => `<li>${when(h, true)}</li>`).join("")}</ul>` : ""}</div>${mine ? `<button type="button" class="tune" aria-expanded="${tuning}" aria-label="${t("Mes réglages")}">${ICON.gear}</button>` : ""}${mine && tuning ? `<div class="picks"><form class="nameForm"><label>${t("Mon nom")}<input id="myName" maxlength="20" autocomplete="off" enterkeyhint="done" value="${esc(p.nick || p.name)}"></label><button class="btn main">${t("Enregistrer")}</button></form><div class="sub" style="margin-bottom:10px">${t("Compte : {e}", { e: esc(p.email) })}</div><div class="sub">${t("Ma couleur")}</div><div class="swatches">${Object.keys(PALETTE).map((c, i) => `<button type="button" class="${c} ${c === p.color ? "on" : ""}" data-c="${c}" aria-pressed="${c === p.color}" aria-label="${t("Couleur {n}", { n: i + 1 })}"><i>${c === p.color ? ICON.check : ""}</i></button>`).join("")}</div><div class="sub" style="margin-top:8px">${t("Mon émoticône")}</div><div class="swatches faces">${FACES.map(f => `<button type="button" class="${f === p.face ? "on" : ""}" data-f="${f}" aria-pressed="${f === p.face}">${f}</button>`).join("")}</div></div>` : ""}</div>`;
     }).join("") + (list.length === 1 ? `<p class="note">${t("Personne d'autre ne s'est encore connecté.")}</p>` : "");
@@ -283,7 +289,7 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), stop: readStop(x.s), saved: readSaved(x.b), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), v: /^\d{1,3}(\.\d{1,3}){0,2}$/.test(x.v) ? String(x.v) : "", stop: readStop(x.s), saved: readSaved(x.b), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
     error = ""; const recolored = [colorPeople(), mergeStop()].some(Boolean);
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));

@@ -1,5 +1,5 @@
 // Numéro affiché en bas de page. À augmenter à chaque publication, avec le même numéro dans sw.js.
-const VERSION = "24.4", VERSION_DATE = "2026-12-26T12:00";
+const [VERSION, VERSION_DATE] = VERSIONS[0];
 const HOUR = 3600000, DAY = 24 * HOUR, SOON = HOUR / 4, KEY = "suivi-medicaments";
 // Un groupe = une seule règle d'heures. Ses médicaments sont au choix : en donner un compte pour tout le groupe.
 const DEFAULT_MEDS = [
@@ -388,10 +388,10 @@ function render() {
   const start = win === 0 ? -Infinity : now - win * DAY, firstIn = Math.min(temps.find(x => x.at >= start)?.at ?? now, takes.find(x => x.at >= start)?.at ?? now);
   const from = Math.max(start, Math.min(firstIn, now - HOUR / 2)), cutStart = win && from - start > win * DAY * .08;
   const shown = temps.filter(x => x.at >= from && x.at <= end), shownT = takes.filter(x => x.at >= from);
-  const showAvg = !!S.lines, tr = trend(shown, shownT, from, end), some = shown.length || shownT.length;
+  const showAvg = !!S.lines, tr = trend(shown, temps, from, end), some = shown.length || shownT.length;
   for (const [id, on] of [["lineBtn", showAvg], ["textBtn", !S.hideText]]) { $(id).setAttribute("aria-pressed", on); $(id).firstElementChild.innerHTML = ICON.check; }
   $("curve").innerHTML = !shown.length && !shownT.length ? `<div class="empty">${t("Pas encore de mesure ni de prise sur cette période")}</div>` : (cutStart ? `<p class="note" style="margin:6px 0 0; text-align:center">${t("{p} demandés, relevés depuis {d}", { p: periodName(), d: (dayName(from) === dayName(now) ? "" : graphDay(from, from) + ", ") + clock(from) })}</p>` : "") + curveSvg(shown, shownT, from, end, showAvg ? tr : { segs: [], fit: null }, ahead(from, end, now)) +
-    `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="width:22px; background:linear-gradient(90deg,${[37, 38, 39, 40, 40.9].map(heat).join()})"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne entre prises")}</span>` : ""}${showAvg && tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>`;
+    `<div class="legend">${S.meds.map(m => `<span>${emo(m)} ${esc(t(m.name))}</span>`).join("")}<span><i style="width:22px; background:linear-gradient(90deg,${[37, 38, 39, 40, 40.9].map(heat).join()})"></i>${t("Température")}</span>${showAvg ? `<span><i class="dash"></i>${t("Moyenne 24 h (18 h à 18 h)")}</span>` : ""}${showAvg && tr.fit ? `<span><i class="dash dot2"></i>${t("Tendance")}</span>` : ""}</div>`;
   $("curveText").innerHTML = some && !S.hideText ? trendText(tr) : "";
   drawBadge(shownT);
 
@@ -453,17 +453,19 @@ function render() {
   ].filter(Boolean).join(" ");
 }
 
-// Moyenne de la température entre deux prises (tous médicaments), et pente générale (droite de tendance).
+// Moyenne de la température par tranche de 24 h, de 18 h à 18 h, et pente générale (droite de tendance).
 const pct = (a, b) => (b - a) / a * 100;
 const arrow = (a, b) => { const d = b - a; return Math.abs(d) < 0.1 ? { s: "≈", c: "var(--soft)", w: "stable" } : d < 0 ? { s: "▼", c: "#3F6E4E", w: "en baisse" } : { s: "▲", c: "#A8312A", w: "en hausse" }; };
 const pc = v => (v > 0 ? "+" : v < 0 ? "−" : "") + dec(Math.abs(v).toFixed(1)) + " %";
-function trend(pts, takes, from, to) {
-  const cuts = [from, ...takes.map(k => k.at), to], segs = [];
-  for (let i = 0; i < cuts.length - 1; i++) {
-    const a = cuts[i], b = cuts[i + 1], inn = pts.filter(p => p.at >= a && (p.at < b || (i === cuts.length - 2 && p.at <= b)));
-    segs.push({ a, b, take: i > 0 ? takes[i - 1] : null, avg: inn.length ? inn.reduce((s, p) => s + p.v, 0) / inn.length : null, n: inn.length });
+// all : toutes les mesures. La moyenne d'une tranche est la même quelle que soit la période affichée ; seul son trait est coupé au bord.
+function trend(pts, all, from, to) {
+  const d = new Date(from), segs = []; d.setHours(18, 0, 0, 0); if (d.getTime() > from) d.setDate(d.getDate() - 1);
+  const mean = (a, b) => { const l = all.filter(p => p.at >= a && p.at < b && p.at <= to); return { n: l.length, avg: l.length ? l.reduce((s, p) => s + p.v, 0) / l.length : null }; };
+  const first = new Date(d); first.setDate(first.getDate() - 1); let prev = mean(first.getTime(), d.getTime()).avg;
+  while (d.getTime() <= to) {
+    const s = d.getTime(); d.setDate(d.getDate() + 1); const e = d.getTime(), m = mean(s, e);
+    segs.push({ s, e, a: Math.max(s, from), b: Math.min(e, to), ...m, prev: m.avg != null ? prev : null, now: e > to }); prev = m.avg;
   }
-  segs.forEach((g, i) => { const prev = segs.slice(0, i).reverse().find(o => o.avg != null); g.prev = g.avg != null && prev ? prev.avg : null; });
   let fit = null;
   if (pts.length >= 3 && pts[pts.length - 1].at - pts[0].at >= HOUR) {
     const n = pts.length, mx = pts.reduce((s, p) => s + p.at, 0) / n, my = pts.reduce((s, p) => s + p.v, 0) / n;
@@ -472,16 +474,16 @@ function trend(pts, takes, from, to) {
   }
   return { segs, fit };
 }
+const gap = g => { const d = Math.round((g.avg - g.prev) * 10) / 10; return (d > 0 ? "+" : d < 0 ? "−" : "") + fmt(Math.abs(d)) + "°"; };
 function trendText(tr) {
   let s = "";
   if (tr.fit) { const f = tr.fit, a = arrow(f.v0, f.v1), d = f.v1 - f.v0;
     s += `<p class="trend"><b style="color:${a.c}">${a.s} ${t("Tendance " + a.w)}</b> : ${t("{d} °C sur la période ({p}), environ {r} °C par heure.", { d: (d >= 0 ? "+" : "−") + fmt(Math.abs(d)), p: pc(pct(f.v0, f.v1)), r: (d >= 0 ? "+" : "−") + fmt(Math.abs(f.perHour)) })}</p>`; }
-  const eff = tr.segs.filter(g => g.take && g.avg != null && g.prev != null).reverse().slice(0, 5);
-  if (eff.length) s += `<div class="effects"><div class="sub" style="margin:8px 0 4px">${t("Après chaque prise (moyenne avant → après)")}</div>` + eff.map(g => {
-    const m = medOf(g.take), a = arrow(g.prev, g.avg);
-    return `<div class="eff"><span>${emo(m)}</span><span class="grow">${esc(t(m.name))} ${clock(g.take.at)}</span><span class="t">${fmt(g.prev)} → ${fmt(g.avg)}</span><b style="color:${a.c}; min-width:74px; text-align:right">${a.s} ${pc(pct(g.prev, g.avg))}</b></div>`;
+  const days = tr.segs.filter(g => g.avg != null).reverse().slice(0, 7), h18 = LANG === "th" ? "18:00" : "18h", at = ms => graphDay(ms, ms) + " " + h18;
+  if (days.length) s += `<div class="effects"><div class="sub" style="margin:8px 0 4px">${t("Moyenne sur 24 h, de 18 h à 18 h")}</div>` + days.map(g => {
+    const a = g.prev != null ? arrow(g.prev, g.avg) : null;
+    return `<div class="eff"><span class="grow">${g.now ? t("Depuis {j}", { j: at(g.s) }) : at(g.s) + " → " + at(g.e)}<br><span class="sub">${tn(g.n, "{n} mesure", "{n} mesures")}</span></span><b class="t num">${fmt(g.avg)} °C</b><b class="num" style="color:${a?.c}; min-width:62px; text-align:right">${a ? a.s + " " + gap(g) : ""}</b></div>`;
   }).join("") + `</div>`;
-  else if (!tr.fit) s += `<p class="trend sub"><i>${t("Il faut des mesures avant et après une prise pour voir l'effet.")}</i></p>`;
   return s;
 }
 
@@ -549,11 +551,11 @@ function curveSvg(pts, takes, from, end, tr, soon) {   // end : maintenant ; to 
     // Prochaines prises : trait en tirets et dessin plus pâle.
     for (const o of next2) { const X = x(o.at); s += `<g class="soon"><line x1="${X}" x2="${X}" y1="${T}" y2="${A}" style="stroke:${m.color}" stroke-width="1.5" stroke-dasharray="3 4" opacity=".6"/><title>${t("Prochaine dose : {q}", { q: clock(o.at) })}</title>${icon(X, .55)}${under(X, clock(o.at) + (o.warn ? "⚠️" : ""), o.warn ? 23 : 16)}</g>`; }
   });
-  // Moyennes entre prises : trait fin (trait, point) à la hauteur de la moyenne, avec la variation en %.
+  // Moyennes de 18 h à 18 h : trait fin (trait, point) à la hauteur de la moyenne, avec sa valeur et l'écart avec la veille quand il y a la place.
   for (const g of tr.segs) if (g.avg != null) {
-    const xa = x(g.a) + 6, xb = x(g.b) - 6, Y = y(g.avg); if (xb - xa < 14) continue;
-    s += `<line x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="9 3.500 2 3.500" opacity=".75"><title>${t("Moyenne {v} °C", { v: fmt(g.avg) })}</title></line>`;
-    if (!long && g.prev != null && xb - xa > 50) { const a = arrow(g.prev, g.avg); s += `<text x="${(xa + xb) / 2}" y="${A - 3}" font-size="10" font-weight="700" text-anchor="middle" style="fill:${a.c}; paint-order:stroke; stroke:var(--box); stroke-width:4px">${a.s} ${pc(pct(g.prev, g.avg))}</text>`; }
+    const w = x(g.b) - x(g.a), m = Math.min(6, w * .12), xa = x(g.a) + m, xb = x(g.b) - m, Y = y(g.avg); if (w < 4) continue;
+    s += `<line class="avg" x1="${xa}" x2="${xb}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="1.8"${w > 30 ? ` stroke-dasharray="9 3.500 2 3.500"` : ""} opacity=".8"><title>${t("Moyenne {v} °C", { v: fmt(g.avg) })}</title></line>`;
+    if (w > 38) { const a = g.prev != null && w > 88 ? arrow(g.prev, g.avg) : null; s += `<text class="avgT" x="${(xa + xb) / 2}" y="${A - 4}" font-size="12" font-weight="700" text-anchor="middle" style="fill:var(--ink); paint-order:stroke; stroke:var(--box); stroke-width:4px">${fmt(g.avg)}°${a ? ` <tspan style="fill:${a.c}">${a.s} ${gap(g)}</tspan>` : ""}</text>`; }
   }
   if (tr.fit) s += `<line x1="${x(tr.fit.t0)}" x2="${x(tr.fit.t1)}" y1="${y(tr.fit.v0)}" y2="${y(tr.fit.v1)}" stroke="var(--ink)" stroke-width="3.5" stroke-dasharray="0 8" stroke-linecap="round" opacity=".85"><title>${t("Tendance")}</title></line>`;
   if (pts.length) {
