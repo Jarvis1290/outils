@@ -1,6 +1,7 @@
 // Numéros : 1er = grand changement, 2e = nouveauté, 3e = petite retouche.
 // Historique des versions, la plus récente en haut : [numéro, mise en ligne, changements en français, en thaï]. À compléter à chaque publication.
 const VERSIONS = [
+  ["4.5.0", "2026-12-28T20:30:00Z", ["Maladies : regroupe des jours sous un nom, par exemple « Grippe 2026 »", "Graphique : les jours regroupés ne comptent plus, sauf si on le demande"], ["การป่วย: รวมหลายวันไว้ในชื่อเดียว เช่น “ไข้หวัดใหญ่ 2026”", "กราฟ: ไม่นับวันที่รวมไว้แล้ว ยกเว้นเมื่อเลือกดู"]],
   ["4.4.0", "2026-12-27T22:00:00Z", ["Touche Retour : deux appuis pour quitter"], ["ปุ่มย้อนกลับ: กดสองครั้งเพื่อออก"]],
   ["4.3.1", "2026-12-27T21:18:00Z", ["Graphique : une seule prise à venir par médicament"], ["กราฟ: แสดงยาครั้งถัดไปเพียงครั้งเดียวต่อกลุ่ม"]],
   ["4.3.0", "2026-12-27T10:31:00Z", ["Graphique : moyennes sur 24 h, de 18 h à 18 h", "Partage : la version de chacun, à jour ou non", "Numéros de version plus simples"], ["กราฟ: ค่าเฉลี่ย 24 ชม. ตั้งแต่ 18:00 ถึง 18:00", "การแชร์: เห็นเวอร์ชันของแต่ละคน", "เลขเวอร์ชันอ่านง่ายขึ้น"]],

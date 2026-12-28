@@ -245,6 +245,14 @@ button.over{min-height:44px; background:var(--red); color:#fff;}
 .empty{color:var(--soft); font-size:14px; font-style:italic; text-align:center; padding:24px 0;}
 /* Historique */
 .days{margin-top:10px;}
+#illPick{display:flex; align-items:center; gap:10px; margin:10px 0 14px; font-weight:600; font-size:14px;} #illPick[hidden],.drum[hidden]{display:none;}
+#illSel{flex:1; min-width:0; min-height:48px; padding:0 10px; font:inherit; font-size:16px; border:var(--line); border-radius:var(--rs); background:#fff; color:var(--ink);}
+#illBtn{width:100%; margin-top:12px;} #illBtn[hidden]{display:none;}
+.illBox > summary{min-height:60px; padding:6px 0;} .illBox > summary .grow{font-weight:700; overflow-wrap:anywhere;} .illIn{margin-left:6px; padding-left:12px; border-left:3px solid var(--k,#3D5A80);}
+.illActs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 12px;} .dayBox[open] .dayBox:not([open]) > summary .arrow{transform:none;}
+.illTop{display:flex; align-items:center; justify-content:space-between; font-weight:600;}
+#illDays{max-height:42vh; overflow:auto; border:1px solid var(--rule); border-radius:var(--rs);} #illDays .toggle{width:100%; min-height:56px; padding:6px 12px; text-align:left; border-bottom:1px solid var(--rule);} #illDays .toggle:last-child{border-bottom:0;}
+#illDays i{flex:none;} #illDays .grow{flex:1;} .deg{padding:4px 8px; border-radius:var(--rs); font-size:15px;}
 .dayBox{border-top:1px solid var(--rule);}
 .dayBox summary{list-style:none; display:flex; align-items:center; gap:10px; min-height:50px; font-weight:600; cursor:pointer;}
 .dayBox summary::-webkit-details-marker{display:none;}
@@ -411,6 +419,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
 
   <details class="card fold" id="fCurve" open>
     <summary><svg width="26" height="26" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 64v144H32V48h176a16 16 0 0 1 16 16" opacity=".2"/><path d="M232 208a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V48a8 8 0 0 1 16 0v108.69l50.34-50.35a8 8 0 0 1 11.32 0L128 132.69L180.69 80H160a8 8 0 0 1 0-16h40a8 8 0 0 1 8 8v40a8 8 0 0 1-16 0V91.31l-58.34 58.35a8 8 0 0 1-11.32 0L96 123.31l-56 56V200h184a8 8 0 0 1 8 8"/></svg><h2>Graphique</h2><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></summary>
+    <label id="illPick" hidden><span>Afficher</span><select id="illSel"></select></label>
     <div class="drum" id="drum" role="slider" tabindex="0" aria-label="Période affichée"><div class="rg"></div><div class="lens"></div><div class="idx"></div></div>
     <div id="curve"></div>
     <div class="toggles"><button class="toggle" id="lineBtn"><i></i>Traits</button><button class="toggle" id="textBtn"><i></i>Texte</button></div>
@@ -423,6 +432,7 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
     <div class="tFilter" id="tFilter" hidden><div class="drum" id="tDrum" role="slider" tabindex="0" aria-label="Filtrer les températures"><div class="rg"></div><div class="lens"></div><div class="idx"></div></div><button id="tDir"><i></i><i></i></button></div>
     <p class="note num" id="tInfo" aria-live="polite" hidden></p>
     <div id="hist" class="days"></div>
+    <button class="btn" id="illBtn">Regrouper des jours</button>
   </details>
 
   <!-- Barre du bas. Paramètres et Versions s'ouvrent en bulle, collée au bouton touché. -->
@@ -486,6 +496,21 @@ dialog input,dialog select{display:block; width:100%; min-height:48px; font:inhe
       <button class="btn" value="cancel" formnovalidate>Annuler</button>
       <button class="btn main" value="ok">Enregistrer</button>
     </div>
+  </form>
+</dialog>
+<dialog id="illDlg" aria-labelledby="illTitle">
+  <form method="dialog" id="illForm" novalidate>
+    <h2 id="illTitle"></h2>
+    <label>Nom de la maladie<input id="illName" maxlength="40" autocomplete="off"></label>
+    <div class="illTop"><span>Coche les jours</span><button type="button" class="text" id="illAll"></button></div>
+    <div id="illDays"></div>
+    <p class="note">Ces jours ne comptent plus dans le graphique du moment. Le calcul des doses ne change pas.</p>
+    <p class="warn" id="illErr" role="alert" hidden></p>
+    <div class="pair">
+      <button class="btn" value="cancel" formnovalidate>Annuler</button>
+      <button class="btn main" value="ok">Enregistrer</button>
+    </div>
+    <button type="button" class="text center" id="illGone">Défaire le groupe</button>
   </form>
 </dialog>
 <dialog id="medDlg">
