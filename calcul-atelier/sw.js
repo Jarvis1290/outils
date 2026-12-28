@@ -2,7 +2,7 @@
 // Tout est gardé dans le téléphone dès la première ouverture : page, icônes, polices.
 // La page : réseau d'abord (nouvelle version au lancement suivant), mais si le réseau ne répond pas
 // en 4 s, la copie du téléphone s'ouvre tout de suite (mode avion, réseau faible).
-const CACHE = "calcul-atelier-v1.4.0";
+const CACHE = "calcul-atelier-v1.5.0";
 const PREFIX = "calcul-atelier-";
 const CORE = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./fonts/fonts.css", "./fonts/bitter.woff2", "./fonts/BarlowCondensed-latin-05ba48a1.woff2", "./fonts/BarlowCondensed-latin-0a7db401.woff2", "./fonts/BarlowCondensed-latin-ext-34541021.woff2", "./fonts/BarlowCondensed-latin-ext-352c6063.woff2", "./fonts/IBMPlexSans-latin-d8b4e62d.woff2", "./fonts/IBMPlexSans-latin-ext-69ec3099.woff2", "./fonts/JetBrainsMono-latin-4f27206c.woff2", "./fonts/JetBrainsMono-latin-ext-06ad3600.woff2", "./fonts/SairaStencilOne-latin.woff2", "./img/p-alesage-b.webp", "./img/p-alesage-p.webp", "./img/p-arbre-b.webp", "./img/p-arbre-p.webp", "./img/p-epaulement-b.webp", "./img/p-epaulement-p.webp", "./img/p-hauteur-b.webp", "./img/p-hauteur-p.webp", "./img/p-poche-b.webp", "./img/p-poche-p.webp", "./img/p-profondeur-b.webp", "./img/p-profondeur-p.webp", "./img/p-rainure-b.webp", "./img/p-rainure-p.webp", "./img/p-tenon-b.webp", "./img/p-tenon-p.webp", "./img/p-tourillon-b.webp", "./img/p-tourillon-p.webp", "./img/p-trou-b.webp", "./img/p-trou-p.webp", "./img/v-basse.webp", "./img/v-boulon.webp", "./img/v-chc.webp", "./img/v-ecrou.webp", "./img/v-fraisee.webp", "./img/v-h.webp", "./img/v-torx.webp"];
 const TIMEOUT = 4000;

@@ -256,7 +256,7 @@ button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .findr { transition: transform .12s, border-color .15s; }
 }
 @keyframes popin { from { transform: scale(.86); } }
-@keyframes secin { from { opacity: 0; transform: translateY(8px); } }
+@keyframes secin { from { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 8px)); } }
 @keyframes mboxin { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 @keyframes kpin { from { transform: translateY(100%); } }
 @keyframes kphit { 0% { background: var(--accent); color: var(--on); } }
@@ -582,13 +582,56 @@ header, .bnav { border-color: var(--ink); }
 #i-card.roue .isox input { padding: 8px 10px; min-width: 0; }
 #i-card.roue .isob { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #i-card.roue .isob .tbtn { font-size: 13px; padding: 4px 2px; }
-.whl { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--ink); }
-.drum .lb b { color: #3d4653; }
-.drum .lb.cur b { color: #12294a; }
+/* roulettes dessinées comme le plan : tambour gradué, repère jaune au milieu */
+.whl { border-radius: 5px; background: var(--bg); box-shadow: none; border: 1.5px solid var(--ink); }
+.whl .shade { background: linear-gradient(180deg, var(--panel) 0%, color-mix(in srgb, var(--panel) 72%, transparent) 16%, transparent 38%, transparent 62%, color-mix(in srgb, var(--panel) 72%, transparent) 84%, var(--panel) 100%); }
+.drum { background: linear-gradient(180deg, var(--panel) 0%, var(--p1) 50%, var(--panel) 100%); }
+.drum .rg { left: 0; right: 0; }
+.drum .lb { background: none; }
+.drum .lb b { font: 600 calc(var(--lh) * .66)/1 var(--f-num); letter-spacing: 0; color: var(--fg); text-shadow: none; -webkit-text-stroke: 0; }
+.drum .lb.cur b { font-size: calc(var(--lh) * .86); font-weight: 800; color: var(--accent); text-shadow: none; }
+.drum .lb.na b { opacity: .38; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.drum .lb::before, .drum .lb::after { top: 0; bottom: 0; height: auto; width: 15px; box-shadow: none; opacity: .75;
+  background: linear-gradient(var(--ink), var(--ink)) 0 50% / 15px 1.5px no-repeat, repeating-linear-gradient(180deg, var(--line) 0 1px, transparent 1px 20%) 0 0 / 8px 100% no-repeat; }
+.drum .lb::before { left: 0; } .drum .lb::after { right: 0; transform: scaleX(-1); }
+.drum .edge, .drum .spec { display: none; }
+.drum .idx { left: 20px; right: 20px; height: calc(var(--lh) + 2px); border: 1.5px solid var(--accent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 13%, transparent); box-shadow: none; }
+/* choix de la page : 2 boutons, ou le nom + une liste */
+.pickw { padding-top: 8px; }
+.pick2 { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; background: var(--panel); }
+.pick2 button { appearance: none; border: 0; background: none; color: var(--fg); min-height: 48px; padding: 4px 6px; font: 600 15px/1.2 var(--f-body); cursor: pointer; }
+.pick2 button + button { border-left: 1.5px solid var(--ink); }
+.pick2 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.pick2 button[aria-pressed="true"], .pick2 button[aria-pressed="true"] small { background: var(--accent); color: var(--on); }
+.pickn { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; background: var(--panel); }
+.pickn button { appearance: none; border: 0; background: none; color: var(--fg); min-height: 48px; padding: 0; cursor: pointer; }
+.pickn .pa { font: 600 28px/1 var(--f-body); } .pickn .pa:disabled { opacity: .3; }
+.pickn .pl { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 8px; border: solid var(--ink); border-width: 0 1.5px; font: 700 16.5px/1.15 var(--f-body); min-width: 0; }
+.pickn .pl i { font-style: normal; color: var(--accent); font-size: 18px; }
+.pickn svg { width: 36px; height: 27px; flex: none; }
+.pickn svg *, .plist svg * { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.pickn svg .f, .plist svg .f { fill: var(--p1); }
+.pickn svg .h, .pickn svg .h *, .plist svg .h, .plist svg .h * { stroke: var(--accent); stroke-width: 2.4; }
+.pmod { align-items: flex-end; } .pmod .mbox { max-width: 560px; }
+.pmod .norm { display: none; }
+.plist { display: grid; gap: 7px; padding-top: 12px; }
+.plist h4 { margin: 7px 0 0; font: 700 14px var(--f-body); color: var(--muted); } .plist h4:first-child { margin-top: 0; }
+.plist button { appearance: none; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 5px 12px; text-align: left; background: var(--panel); color: var(--fg); border: 1.5px solid var(--line); border-radius: 5px; cursor: pointer; font: 500 15px/1.2 var(--f-body); }
+.plist button[aria-current] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plist svg { width: 48px; height: 36px; flex: none; }
+.plist b { display: block; font-size: 16.5px; } .plist small { font-size: 13px; color: var(--muted); }
+main { touch-action: pan-y pinch-zoom; }
+/* Tolérances : place rendue aux roulettes */
+#i-card .kinds button { height: 50px; } #i-card .kinds button img { width: 52px; } #i-card .kinds button b { font-size: 18px; line-height: 1.1; }
+#i-card .iso-drums .sublbl { margin: 5px 0 2px; } #i-card.roue .cart.tolshow { margin-top: 7px; } #i-card.roue .isox label { gap: 2px; }
+#i-card.roue .cart .ts-main, #i-card.roue .ts-mid { padding-top: 3px; padding-bottom: 3px; } #i-card.roue .cart .ts-sum { padding: 4px 10px; }
+#i-card #ts-sk .sk { max-height: 17vh; margin: 2px auto; }
+@media (max-width: 700px) { #p-iso .card { padding-top: 9px; padding-bottom: 9px; } }
 body { margin: 0; }
 #i-card.roue .cart .ts-sum p b { font: inherit; font-weight: 700; }
-/* on voit toujours un bout de l'onglet suivant : la barre glisse de côté */
-@media (max-width: 700px) { .bnav .tab { flex: 1 0 calc(100vw / 6.5); } }
+/* 5 onglets de même largeur : tout se voit, rien ne glisse */
+@media (max-width: 700px) { .bnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; } .bnav .tab { font-size: 13px; } }
+@media (max-width: 340px) { .bnav .tab { font-size: 12px; } }
 .ggeo div { padding: 5px 4px; }
 .ggeo span { font-size: 12.5px; }
 .sk text.gr { font-size: 13px; }
@@ -611,10 +654,7 @@ body { margin: 0; }
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-corr" aria-selected="true" data-tab="corr"><svg class="ti" style="color:var(--c3)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176 128a48 48 0 1 1-48-48a48 48 0 0 1 48 48" opacity=".2"/><path d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32l-96 96a8 8 0 0 1-11.32-11.32l27.72-27.72a40 40 0 1 0 17.87 31.09a8 8 0 1 1 16-.9a56 56 0 1 1-22.38-41.65l22.75-22.75a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg>Corrections</button>
       <button class="tab" role="tab" id="t-iso" aria-selected="false" data-tab="iso"><svg class="ti" style="color:var(--c8)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66 90.34L90.34 229.66a8 8 0 0 1-11.31 0L26.34 177a8 8 0 0 1 0-11.31L165.66 26.34a8 8 0 0 1 11.31 0L229.66 79a8 8 0 0 1 0 11.34" opacity=".2"/><path d="m235.32 73.37l-52.69-52.68a16 16 0 0 0-22.63 0L20.68 160a16 16 0 0 0 0 22.63l52.69 52.68a16 16 0 0 0 22.63 0L235.32 96a16 16 0 0 0 0-22.63M84.68 224L32 171.31l32-32l26.34 26.35a8 8 0 0 0 11.32-11.32L75.31 128L96 107.31l26.34 26.35a8 8 0 0 0 11.32-11.32L107.31 96L128 75.31l26.34 26.35a8 8 0 0 0 11.32-11.32L139.31 64l32-32L224 84.69Z"/></svg>Tolérances</button>
-      <button class="tab" role="tab" id="t-gen" aria-selected="false" data-tab="gen"><svg class="ti" style="color:var(--c7)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 64v136H48a24 24 0 0 1 0-48h16V64Z" opacity=".2"/><path d="M232 56H72V40a8 8 0 0 0-8-8H48a32 32 0 0 0-32 32v112a32 32 0 0 0 32 32h184a8 8 0 0 0 8-8V64a8 8 0 0 0-8-8M32 64a16 16 0 0 1 16-16h8v96h-8a31.8 31.8 0 0 0-16 4.29Zm192 128H48a16 16 0 0 1 0-32h16a8 8 0 0 0 8-8V72h152Zm-120-56a8 8 0 0 0 0 16h16v8a8 8 0 0 0 16 0v-8h24v8a8 8 0 0 0 16 0v-8h16a8 8 0 0 0 0-16h-16v-16h16a8 8 0 0 0 0-16h-16v-8a8 8 0 0 0-16 0v8h-24v-8a8 8 0 0 0-16 0v8h-16a8 8 0 0 0 0 16h16v16Zm32-16h24v16h-24Z"/></svg>ISO 2768</button>
-      <button class="tab" role="tab" id="t-thr" aria-selected="false" data-tab="thr"><svg class="ti" style="color:var(--c2)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m219.84 73.16l-88-48.16a8 8 0 0 0-7.68 0l-88 48.18a8 8 0 0 0-4.16 7v95.64a8 8 0 0 0 4.16 7l88 48.18a8 8 0 0 0 7.68 0l88-48.18a8 8 0 0 0 4.16-7V80.18a8 8 0 0 0-4.16-7.02M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.06 48.06 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m95.68-93.85l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 224l-88-48.18V80.18L128 32l88 48.17v95.63Z"/></svg>Taraudage</button>
-      <button class="tab" role="tab" id="t-vis" aria-selected="false" data-tab="vis"><svg class="ti" style="color:var(--c4)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m227.57 88.43l-53.23 53.23a8 8 0 0 1-5.65 2.34H152a8 8 0 0 0-8 8v16.83a8 8 0 0 1-1.62 4.83l-8 8a8 8 0 0 1-11.32 0l-48.72-48.72a8 8 0 0 1 0-11.32l8-8a8 8 0 0 1 4.83-1.62H104a8 8 0 0 0 8-8V87.31a8 8 0 0 1 2.34-5.65l53.23-53.23a42.42 42.42 0 0 1 60 0a42.42 42.42 0 0 1 0 60" opacity=".2"/><path d="M205.66 50.32a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32-.01M248 58.41a50.13 50.13 0 0 1-14.77 35.66L180 147.3a15.86 15.86 0 0 1-11.31 4.7H152v16.83a16 16 0 0 1-3.25 9.66a8 8 0 0 1-.72.83l-8 8a16 16 0 0 1-22.62 0L98.7 168.6l-77 77.06a8 8 0 0 1-11.32-11.32l77.05-77.05l-18.7-18.71a16 16 0 0 1 0-22.63l8-8a8 8 0 0 1 .82-.72a16.14 16.14 0 0 1 9.62-3.23H104V87.3a15.92 15.92 0 0 1 4.68-11.3l53.24-53.23A50.43 50.43 0 0 1 248 58.41m-16 0a34.43 34.43 0 0 0-58.77-24.35L120 87.3V104a16 16 0 0 1-16 16H87.28L80 127.27L128.72 176l7.28-7.28V152a16 16 0 0 1 16-16h16.69l53.23-53.24A34.2 34.2 0 0 0 232 58.41"/></svg>Vis</button>
-      <button class="tab" role="tab" id="t-tq" aria-selected="false" data-tab="tq"><svg class="ti" style="color:var(--c6)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 96a64 64 0 0 1-94.94 56L73 217a24 24 0 0 1-34-34l65-56.06a64 64 0 0 1 80-90.29L144 80l5.66 26.34L176 112l43.35-40A63.8 63.8 0 0 1 224 96" opacity=".2"/><path d="M226.76 69a8 8 0 0 0-12.84-2.88l-40.3 37.19l-17.23-3.7l-3.7-17.23l37.19-40.3A8 8 0 0 0 187 29.24A72 72 0 0 0 88 96a72.3 72.3 0 0 0 6 28.94L33.79 177c-.15.12-.29.26-.43.39a32 32 0 0 0 45.26 45.26c.13-.13.27-.28.39-.42L131.06 162A72 72 0 0 0 232 96a71.6 71.6 0 0 0-5.24-27M160 152a56.14 56.14 0 0 1-27.07-7a8 8 0 0 0-9.92 1.77l-55.9 64.74a16 16 0 0 1-22.62-22.62L109.18 133a8 8 0 0 0 1.77-9.93a56 56 0 0 1 58.36-82.31l-31.2 33.81a8 8 0 0 0-1.94 7.1l5.66 26.33a8 8 0 0 0 6.14 6.14l26.35 5.66a8 8 0 0 0 7.1-1.94l33.81-31.2A56.06 56.06 0 0 1 160 152"/></svg>Couple</button>
+      <button class="tab" role="tab" id="t-vis" aria-selected="false" data-tab="vis"><svg class="ti" style="color:var(--c4)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m227.57 88.43l-53.23 53.23a8 8 0 0 1-5.65 2.34H152a8 8 0 0 0-8 8v16.83a8 8 0 0 1-1.62 4.83l-8 8a8 8 0 0 1-11.32 0l-48.72-48.72a8 8 0 0 1 0-11.32l8-8a8 8 0 0 1 4.83-1.62H104a8 8 0 0 0 8-8V87.31a8 8 0 0 1 2.34-5.65l53.23-53.23a42.42 42.42 0 0 1 60 0a42.42 42.42 0 0 1 0 60" opacity=".2"/><path d="M205.66 50.32a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32-.01M248 58.41a50.13 50.13 0 0 1-14.77 35.66L180 147.3a15.86 15.86 0 0 1-11.31 4.7H152v16.83a16 16 0 0 1-3.25 9.66a8 8 0 0 1-.72.83l-8 8a16 16 0 0 1-22.62 0L98.7 168.6l-77 77.06a8 8 0 0 1-11.32-11.32l77.05-77.05l-18.7-18.71a16 16 0 0 1 0-22.63l8-8a8 8 0 0 1 .82-.72a16.14 16.14 0 0 1 9.62-3.23H104V87.3a15.92 15.92 0 0 1 4.68-11.3l53.24-53.23A50.43 50.43 0 0 1 248 58.41m-16 0a34.43 34.43 0 0 0-58.77-24.35L120 87.3V104a16 16 0 0 1-16 16H87.28L80 127.27L128.72 176l7.28-7.28V152a16 16 0 0 1 16-16h16.69l53.23-53.24A34.2 34.2 0 0 0 232 58.41"/></svg>Vis et taraudage</button>
       <button class="tab" role="tab" id="t-trig" aria-selected="false" data-tab="trig"><svg class="ti" style="color:var(--c5)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200 168v32H72V72h32a96 96 0 0 1 96 96" opacity=".2"/><path d="M96 72a8 8 0 0 1 8-8a104.11 104.11 0 0 1 104 104a8 8 0 0 1-16 0a88.1 88.1 0 0 0-88-88a8 8 0 0 1-8-8m144 120H80V32a8 8 0 0 0-16 0v32H32a8 8 0 0 0 0 16h32v120a8 8 0 0 0 8 8h168a8 8 0 0 0 0-16"/></svg>Trigo</button>
       <button class="tab" role="tab" id="t-emu" aria-selected="false" data-tab="emu"><svg class="ti" style="color:var(--c1)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208 144a80 80 0 0 1-160 0c0-72 80-128 80-128s80 56 80 128" opacity=".2"/><path d="M174 47.75a254.2 254.2 0 0 0-41.45-38.3a8 8 0 0 0-9.18 0A254.2 254.2 0 0 0 82 47.75C54.51 79.32 40 112.6 40 144a88 88 0 0 0 176 0c0-31.4-14.51-64.68-42-96.25M128 216a72.08 72.08 0 0 1-72-72c0-57.23 55.47-105 72-118c16.53 13 72 60.75 72 118a72.08 72.08 0 0 1-72 72m55.89-62.66a57.6 57.6 0 0 1-46.56 46.55a9 9 0 0 1-1.33.11a8 8 0 0 1-1.32-15.89c16.57-2.79 30.63-16.85 33.44-33.45a8 8 0 0 1 15.78 2.68Z"/></svg>Émulsion</button>
     </div>
@@ -1075,7 +1115,7 @@ body { margin: 0; }
     <button type="button" class="kfn" data-k="clr" aria-label="Tout effacer">C</button><button type="button" data-k="0">0</button><button type="button" class="kfn" data-k="hide" aria-label="Fermer le pavé">▼</button><button type="button" class="kok" data-k="ok">Suiv. ✓</button>
   </div>
 </div>
-<nav class="bnav" aria-label="Onglets"><button class="tab" type="button" data-tab="corr" aria-selected="true"><svg style="color:var(--c3)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176 128a48 48 0 1 1-48-48a48 48 0 0 1 48 48" opacity=".2"/><path d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32l-96 96a8 8 0 0 1-11.32-11.32l27.72-27.72a40 40 0 1 0 17.87 31.09a8 8 0 1 1 16-.9a56 56 0 1 1-22.38-41.65l22.75-22.75a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg>Corriger</button><button class="tab" type="button" data-tab="iso" aria-selected="false"><svg style="color:var(--c8)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66 90.34L90.34 229.66a8 8 0 0 1-11.31 0L26.34 177a8 8 0 0 1 0-11.31L165.66 26.34a8 8 0 0 1 11.31 0L229.66 79a8 8 0 0 1 0 11.34" opacity=".2"/><path d="m235.32 73.37l-52.69-52.68a16 16 0 0 0-22.63 0L20.68 160a16 16 0 0 0 0 22.63l52.69 52.68a16 16 0 0 0 22.63 0L235.32 96a16 16 0 0 0 0-22.63M84.68 224L32 171.31l32-32l26.34 26.35a8 8 0 0 0 11.32-11.32L75.31 128L96 107.31l26.34 26.35a8 8 0 0 0 11.32-11.32L107.31 96L128 75.31l26.34 26.35a8 8 0 0 0 11.32-11.32L139.31 64l32-32L224 84.69Z"/></svg>Tolér.</button><button class="tab" type="button" data-tab="gen" aria-selected="false"><svg style="color:var(--c7)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232 64v136H48a24 24 0 0 1 0-48h16V64Z" opacity=".2"/><path d="M232 56H72V40a8 8 0 0 0-8-8H48a32 32 0 0 0-32 32v112a32 32 0 0 0 32 32h184a8 8 0 0 0 8-8V64a8 8 0 0 0-8-8M32 64a16 16 0 0 1 16-16h8v96h-8a31.8 31.8 0 0 0-16 4.29Zm192 128H48a16 16 0 0 1 0-32h16a8 8 0 0 0 8-8V72h152Zm-120-56a8 8 0 0 0 0 16h16v8a8 8 0 0 0 16 0v-8h24v8a8 8 0 0 0 16 0v-8h16a8 8 0 0 0 0-16h-16v-16h16a8 8 0 0 0 0-16h-16v-8a8 8 0 0 0-16 0v8h-24v-8a8 8 0 0 0-16 0v8h-16a8 8 0 0 0 0 16h16v16Zm32-16h24v16h-24Z"/></svg>2768</button><button class="tab" type="button" data-tab="thr" aria-selected="false"><svg style="color:var(--c2)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m219.84 73.16l-88-48.16a8 8 0 0 0-7.68 0l-88 48.18a8 8 0 0 0-4.16 7v95.64a8 8 0 0 0 4.16 7l88 48.18a8 8 0 0 0 7.68 0l88-48.18a8 8 0 0 0 4.16-7V80.18a8 8 0 0 0-4.16-7.02M128 168a40 40 0 1 1 40-40a40 40 0 0 1-40 40" opacity=".2"/><path d="M128 80a48 48 0 1 0 48 48a48.06 48.06 0 0 0-48-48m0 80a32 32 0 1 1 32-32a32 32 0 0 1-32 32m95.68-93.85l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 224l-88-48.18V80.18L128 32l88 48.17v95.63Z"/></svg>Taraud</button><button class="tab" type="button" data-tab="vis" aria-selected="false"><svg style="color:var(--c4)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m227.57 88.43l-53.23 53.23a8 8 0 0 1-5.65 2.34H152a8 8 0 0 0-8 8v16.83a8 8 0 0 1-1.62 4.83l-8 8a8 8 0 0 1-11.32 0l-48.72-48.72a8 8 0 0 1 0-11.32l8-8a8 8 0 0 1 4.83-1.62H104a8 8 0 0 0 8-8V87.31a8 8 0 0 1 2.34-5.65l53.23-53.23a42.42 42.42 0 0 1 60 0a42.42 42.42 0 0 1 0 60" opacity=".2"/><path d="M205.66 50.32a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32-.01M248 58.41a50.13 50.13 0 0 1-14.77 35.66L180 147.3a15.86 15.86 0 0 1-11.31 4.7H152v16.83a16 16 0 0 1-3.25 9.66a8 8 0 0 1-.72.83l-8 8a16 16 0 0 1-22.62 0L98.7 168.6l-77 77.06a8 8 0 0 1-11.32-11.32l77.05-77.05l-18.7-18.71a16 16 0 0 1 0-22.63l8-8a8 8 0 0 1 .82-.72a16.14 16.14 0 0 1 9.62-3.23H104V87.3a15.92 15.92 0 0 1 4.68-11.3l53.24-53.23A50.43 50.43 0 0 1 248 58.41m-16 0a34.43 34.43 0 0 0-58.77-24.35L120 87.3V104a16 16 0 0 1-16 16H87.28L80 127.27L128.72 176l7.28-7.28V152a16 16 0 0 1 16-16h16.69l53.23-53.24A34.2 34.2 0 0 0 232 58.41"/></svg>Vis</button><button class="tab" type="button" data-tab="tq" aria-selected="false"><svg style="color:var(--c6)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 96a64 64 0 0 1-94.94 56L73 217a24 24 0 0 1-34-34l65-56.06a64 64 0 0 1 80-90.29L144 80l5.66 26.34L176 112l43.35-40A63.8 63.8 0 0 1 224 96" opacity=".2"/><path d="M226.76 69a8 8 0 0 0-12.84-2.88l-40.3 37.19l-17.23-3.7l-3.7-17.23l37.19-40.3A8 8 0 0 0 187 29.24A72 72 0 0 0 88 96a72.3 72.3 0 0 0 6 28.94L33.79 177c-.15.12-.29.26-.43.39a32 32 0 0 0 45.26 45.26c.13-.13.27-.28.39-.42L131.06 162A72 72 0 0 0 232 96a71.6 71.6 0 0 0-5.24-27M160 152a56.14 56.14 0 0 1-27.07-7a8 8 0 0 0-9.92 1.77l-55.9 64.74a16 16 0 0 1-22.62-22.62L109.18 133a8 8 0 0 0 1.77-9.93a56 56 0 0 1 58.36-82.31l-31.2 33.81a8 8 0 0 0-1.94 7.1l5.66 26.33a8 8 0 0 0 6.14 6.14l26.35 5.66a8 8 0 0 0 7.1-1.94l33.81-31.2A56.06 56.06 0 0 1 160 152"/></svg>Couple</button><button class="tab" type="button" data-tab="trig" aria-selected="false"><svg style="color:var(--c5)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200 168v32H72V72h32a96 96 0 0 1 96 96" opacity=".2"/><path d="M96 72a8 8 0 0 1 8-8a104.11 104.11 0 0 1 104 104a8 8 0 0 1-16 0a88.1 88.1 0 0 0-88-88a8 8 0 0 1-8-8m144 120H80V32a8 8 0 0 0-16 0v32H32a8 8 0 0 0 0 16h32v120a8 8 0 0 0 8 8h168a8 8 0 0 0 0-16"/></svg>Trigo</button><button class="tab" type="button" data-tab="emu" aria-selected="false"><svg style="color:var(--c1)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208 144a80 80 0 0 1-160 0c0-72 80-128 80-128s80 56 80 128" opacity=".2"/><path d="M174 47.75a254.2 254.2 0 0 0-41.45-38.3a8 8 0 0 0-9.18 0A254.2 254.2 0 0 0 82 47.75C54.51 79.32 40 112.6 40 144a88 88 0 0 0 176 0c0-31.4-14.51-64.68-42-96.25M128 216a72.08 72.08 0 0 1-72-72c0-57.23 55.47-105 72-118c16.53 13 72 60.75 72 118a72.08 72.08 0 0 1-72 72m55.89-62.66a57.6 57.6 0 0 1-46.56 46.55a9 9 0 0 1-1.33.11a8 8 0 0 1-1.32-15.89c16.57-2.79 30.63-16.85 33.44-33.45a8 8 0 0 1 15.78 2.68Z"/></svg>Émulsion</button></nav>
+<nav class="bnav" aria-label="Onglets"><button class="tab" type="button" data-tab="corr" aria-selected="true"><svg style="color:var(--c3)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176 128a48 48 0 1 1-48-48a48 48 0 0 1 48 48" opacity=".2"/><path d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32l-96 96a8 8 0 0 1-11.32-11.32l27.72-27.72a40 40 0 1 0 17.87 31.09a8 8 0 1 1 16-.9a56 56 0 1 1-22.38-41.65l22.75-22.75a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg>Corriger</button><button class="tab" type="button" data-tab="iso" aria-selected="false"><svg style="color:var(--c8)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66 90.34L90.34 229.66a8 8 0 0 1-11.31 0L26.34 177a8 8 0 0 1 0-11.31L165.66 26.34a8 8 0 0 1 11.31 0L229.66 79a8 8 0 0 1 0 11.34" opacity=".2"/><path d="m235.32 73.37l-52.69-52.68a16 16 0 0 0-22.63 0L20.68 160a16 16 0 0 0 0 22.63l52.69 52.68a16 16 0 0 0 22.63 0L235.32 96a16 16 0 0 0 0-22.63M84.68 224L32 171.31l32-32l26.34 26.35a8 8 0 0 0 11.32-11.32L75.31 128L96 107.31l26.34 26.35a8 8 0 0 0 11.32-11.32L107.31 96L128 75.31l26.34 26.35a8 8 0 0 0 11.32-11.32L139.31 64l32-32L224 84.69Z"/></svg>Tolér.</button><button class="tab" type="button" data-tab="vis" aria-selected="false"><svg style="color:var(--c4)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="m227.57 88.43l-53.23 53.23a8 8 0 0 1-5.65 2.34H152a8 8 0 0 0-8 8v16.83a8 8 0 0 1-1.62 4.83l-8 8a8 8 0 0 1-11.32 0l-48.72-48.72a8 8 0 0 1 0-11.32l8-8a8 8 0 0 1 4.83-1.62H104a8 8 0 0 0 8-8V87.31a8 8 0 0 1 2.34-5.65l53.23-53.23a42.42 42.42 0 0 1 60 0a42.42 42.42 0 0 1 0 60" opacity=".2"/><path d="M205.66 50.32a8 8 0 0 1 0 11.32l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32-.01M248 58.41a50.13 50.13 0 0 1-14.77 35.66L180 147.3a15.86 15.86 0 0 1-11.31 4.7H152v16.83a16 16 0 0 1-3.25 9.66a8 8 0 0 1-.72.83l-8 8a16 16 0 0 1-22.62 0L98.7 168.6l-77 77.06a8 8 0 0 1-11.32-11.32l77.05-77.05l-18.7-18.71a16 16 0 0 1 0-22.63l8-8a8 8 0 0 1 .82-.72a16.14 16.14 0 0 1 9.62-3.23H104V87.3a15.92 15.92 0 0 1 4.68-11.3l53.24-53.23A50.43 50.43 0 0 1 248 58.41m-16 0a34.43 34.43 0 0 0-58.77-24.35L120 87.3V104a16 16 0 0 1-16 16H87.28L80 127.27L128.72 176l7.28-7.28V152a16 16 0 0 1 16-16h16.69l53.23-53.24A34.2 34.2 0 0 0 232 58.41"/></svg>Vis, taraud</button><button class="tab" type="button" data-tab="trig" aria-selected="false"><svg style="color:var(--c5)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200 168v32H72V72h32a96 96 0 0 1 96 96" opacity=".2"/><path d="M96 72a8 8 0 0 1 8-8a104.11 104.11 0 0 1 104 104a8 8 0 0 1-16 0a88.1 88.1 0 0 0-88-88a8 8 0 0 1-8-8m144 120H80V32a8 8 0 0 0-16 0v32H32a8 8 0 0 0 0 16h32v120a8 8 0 0 0 8 8h168a8 8 0 0 0 0-16"/></svg>Trigo</button><button class="tab" type="button" data-tab="emu" aria-selected="false"><svg style="color:var(--c1)" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208 144a80 80 0 0 1-160 0c0-72 80-128 80-128s80 56 80 128" opacity=".2"/><path d="M174 47.75a254.2 254.2 0 0 0-41.45-38.3a8 8 0 0 0-9.18 0A254.2 254.2 0 0 0 82 47.75C54.51 79.32 40 112.6 40 144a88 88 0 0 0 176 0c0-31.4-14.51-64.68-42-96.25M128 216a72.08 72.08 0 0 1-72-72c0-57.23 55.47-105 72-118c16.53 13 72 60.75 72 118a72.08 72.08 0 0 1-72 72m55.89-62.66a57.6 57.6 0 0 1-46.56 46.55a9 9 0 0 1-1.33.11a8 8 0 0 1-1.32-15.89c16.57-2.79 30.63-16.85 33.44-33.45a8 8 0 0 1 15.78 2.68Z"/></svg>Émulsion</button></nav>
 <footer class="wrap">Les valeurs ne sont jamais envoyées à la machine : vérifie le signe et recopie-les toi-même dans la table d'outils. Une correction négative fait enlever plus de matière. · v1.4.0</footer>
 
 <script>
@@ -1720,16 +1760,19 @@ if (typeof module !== "undefined") module.exports = Calc;
 
   /* Onglets */
   var tabs = document.querySelectorAll(".tab");
+  // 5 onglets : chacun regroupe une ou plusieurs pages, la dernière ouverte revient
+  var GROUP = { gen: "iso", thr: "vis", tq: "vis" };
+  function groupOf(name) { return GROUP[name] || name; }
+  function openGroup(g) { var l = load("grp." + g); showTab(l && groupOf(l) === g && $("p-" + l) ? l : g === "vis" ? "thr" : g); }
   function showTab(name) {
     tabs.forEach(function (t) {
-      var on = t.dataset.tab === name;
-      t.setAttribute("aria-selected", on ? "true" : "false");
-      $("p-" + t.dataset.tab).hidden = !on;
+      t.setAttribute("aria-selected", t.dataset.tab === groupOf(name) ? "true" : "false");
     });
-    store("tab", name);
+    document.querySelectorAll('section[role="tabpanel"]').forEach(function (p) { p.hidden = p.id !== "p-" + name; });
+    store("tab", name); store("grp." + groupOf(name), name);
     window.scrollTo(0, 0);
   }
-  tabs.forEach(function (t) { t.addEventListener("click", function () { showTab(t.dataset.tab); }); });
+  tabs.forEach(function (t) { t.addEventListener("click", function () { openGroup(t.dataset.tab); }); });
 
   /* Pièces 3D (img/p-…-b sur plan bleu, -p sur papier) : la zone usinée est en couleur, la cote est dessinée par-dessus */
   var PIC_DIM = { poche: [[128, 169], [269, 212], [86, 206], [228, 249]], alesage: [[170, 150], [280, 183], [102, 210], [212, 244]], rainure: [[137, 197], [208, 219], [137, 159], [208, 181]],
@@ -2182,7 +2225,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     }).join("") + '</div><h2 style="margin-top:18px">Saisie des chiffres (téléphone)</h2><div class="setopt" id="set-pad">' +
       '<button type="button" data-p="on" aria-pressed="' + (padPref === "on") + '">Pavé numérique de l\'app<small>gros chiffres, touche +/−, le clavier du téléphone ne s\'ouvre pas</small></button>' +
       '<button type="button" data-p="off" aria-pressed="' + (padPref === "off") + '">Clavier du téléphone<small>les barres du bas se cachent pendant la saisie</small></button></div>' +
-      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : cuves en acier, vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Émulsion : niveau du bac en 1/4, 1/3, 1/2, 2/3 ou 3/4, et le % à mettre reste entre un minimum et un maximum, jamais d\'eau pure.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
+      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.5.0</b><ul><li>En bas : 5 onglets au lieu de 8, tout se voit d\'un coup. Vis, taraudage et couple sont ensemble, les deux pages de tolérances aussi.</li><li>Trigo et Vis : touche le nom de la page pour ouvrir la liste, ou utilise les flèches.</li><li>Glisser à gauche ou à droite marche dans toute la page.</li><li>Tolérances : roulettes redessinées dans le style du plan.</li></ul><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : cuves en acier, vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Émulsion : niveau du bac en 1/4, 1/3, 1/2, 2/3 ou 3/4, et le % à mettre reste entre un minimum et un maximum, jamais d\'eau pure.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
   }
   $("b-set").addEventListener("click", function () {
     openTable("Paramètres", "", settingsHtml()); emuSetBind();
@@ -2285,9 +2328,9 @@ if (typeof module !== "undefined") module.exports = Calc;
   function openTable(title, norm, html) {
     lastFocus = document.activeElement;
     $("m-title").textContent = title; $("m-norm").innerHTML = norm ? "Norme : <b>" + norm + "</b>" : "";
-    $("m-body").innerHTML = html; $("modal").hidden = false; $("m-close").focus();
+    $("m-body").innerHTML = html; $("modal").classList.remove("pmod"); $("modal").hidden = false; $("m-close").focus();
   }
-  function closeTable() { $("modal").hidden = true; if (lastFocus) lastFocus.focus(); }
+  function closeTable() { $("modal").hidden = true; $("modal").classList.remove("pmod"); if (lastFocus) lastFocus.focus(); }
   $("m-close").addEventListener("click", closeTable);
   $("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeTable(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("modal").hidden) closeTable(); });
@@ -2767,11 +2810,11 @@ if (typeof module !== "undefined") module.exports = Calc;
   var DSTEP = 20; // degrés entre deux crans
   function makeDrum(el, labels, onPick) {
     var d = { n: labels.length, p: 0, vel: 0, drag: null, raf: 0, cur: -1, R: 0, lh: 0, tgt: null, ext: false };
-    el.innerHTML = '<div class="drum"><div class="rg"></div><i class="idx"></i><i class="edge l"></i><i class="edge r"></i><i class="spec"></i></div><div class="shade"></div><i class="notch l"></i><i class="notch r"></i>';
+    el.innerHTML = '<div class="drum"><div class="rg"></div><i class="idx"></i><i class="edge l"></i><i class="edge r"></i><i class="spec"></i></div><div class="shade"></div>';
     var rg = el.querySelector(".rg");
     d.build = function () {
       var H = el.clientHeight; if (!H) return false;
-      d.R = H * .62; d.lh = 2 * d.R * Math.tan(DSTEP * Math.PI / 360) + .5;
+      d.R = H * .74; d.lh = 2 * d.R * Math.tan(DSTEP * Math.PI / 360) + .5;
       el.querySelector(".drum").style.setProperty("--lh", d.lh + "px");
       rg.innerHTML = labels.map(function (t, i) { return '<div class="lb" data-i="' + i + '" style="transform:rotateX(' + (i * DSTEP) + 'deg) translateZ(' + d.R + 'px)"><b>' + t + '</b></div>'; }).join("");
       d.cur = -1; d.draw(true); if (d.onBuilt) d.onBuilt(); return true;
@@ -2939,31 +2982,74 @@ if (typeof module !== "undefined") module.exports = Calc;
     emu: [["Corriger le bac", "y-b"], ["Mélange", "x-v"]],
     tq: [["1. Choisir la vis", "t-head"], ["2. Couple", "t-res"]]
   };
-  var subCur = {};
+  var subCur = {}, curTab = "corr";
   Object.keys(SUBS).forEach(function (sec) {
     var S = $("p-" + sec), list = SUBS[sec], cards = list.map(function (x) { return $(x[1]).closest(".card"); });
     S.classList.add("onepage");
-    var nav = document.createElement("div"); nav.className = "seg subnav"; nav.setAttribute("role", "tablist");
-    nav.innerHTML = list.map(function (x, i) { return '<button type="button" data-i="' + i + '" aria-pressed="false">' + x[0] + '</button>'; }).join("");
-    S.insertBefore(nav, S.firstChild);
     function show(i, quiet) {
       subCur[sec] = i; store("sub." + sec, i);
       cards.forEach(function (c, j) { c.hidden = j !== i; if (j === i && !quiet) { c.classList.remove("cardin"); void c.offsetWidth; c.classList.add("cardin"); } });
-      nav.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); if (j === i) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2; });
+      drawPick();
       if (!quiet) { window.scrollTo(0, 0); fitLock(true); }
     }
-    nav.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(Number(b.dataset.i)); });
     S.subShow = show;
     var s0 = Number(load("sub." + sec)); show(s0 >= 0 && s0 < list.length ? s0 : 0, true);
   });
+  // Pages d'un onglet : [section, page, nom, ce qu'on y trouve, dessin, titre de la liste]. 2 pages : deux boutons. Plus : le nom, une liste, et les flèches.
+  function pageIco(d) { return '<svg viewBox="0 0 48 36" aria-hidden="true">' + d + '</svg>'; }
+  var HATCH = ' class="f"', HOTL = ' class="h"';
+  var PAGES = {
+    iso: [["iso", 0, "Ajustements", "H7, g6…"], ["gen", 0, "Générales", "ISO 2768"]],
+    emu: [["emu", 0, "Corriger le bac"], ["emu", 1, "Mélange"]],
+    vis: [
+      ["thr", 0, "Filetage", "perçage avant taraudage", '<path' + HATCH + ' d="M6 5h9l3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3v2H6zM42 5h-9l-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3v2h9z"/><path' + HOTL + ' d="M18 33h12"/>', "Taraudage"],
+      ["thr", 1, "Profondeur de perçage", "trou borgne", '<path' + HATCH + ' d="M6 4h11v19l7 6 7-6V4h11v29H6z"/><path' + HOTL + ' d="M24 5v20M21 22l3 4 3-4"/>'],
+      ["thr", 2, "Chanfrein d'entrée", "avant de tarauder", '<path' + HATCH + ' d="M6 6h6l7 7v18H6zM42 6h-6l-7 7v18h13z"/><path' + HOTL + ' d="M12 6l7 7M36 6l-7 7"/>'],
+      ["vis", 0, "Lamage CHC", "tête cylindrique noyée", '<path' + HATCH + ' d="M5 5h9v12h5v14H5zM43 5h-9v12h-5v14h14z"/><path' + HOTL + ' d="M14 17h20M14 17V6M34 17V6"/>', "Tête de vis"],
+      ["vis", 1, "Fraisure FHC", "tête fraisée", '<path' + HATCH + ' d="M5 5h6l9 9v17H5zM43 5h-6l-9 9v17h15z"/><path' + HOTL + ' d="M11 5h26"/>'],
+      ["tq", 0, "Choisir la vis", "tête, taille, classe", '<path' + HATCH + ' d="M24 4l12 7v14l-12 7-12-7V11z"/><circle' + HOTL + ' cx="24" cy="18" r="6"/>', "Couple de serrage"],
+      ["tq", 1, "Couple", "en N·m", '<path' + HATCH + ' d="M17 13l7-4 7 4v8l-7 4-7-4z"/><path' + HOTL + ' d="M9 23a16 16 0 1 1 30 0M39 23l-5-2M39 23l2-5"/>']
+    ],
+    trig: [
+      ["trig", 0, "Triangle", "côtés et angles", '<path' + HATCH + ' d="M6 31h36V7z"/><path' + HOTL + ' d="M17 31a11 11 0 0 0-2-6"/>'],
+      ["trig", 1, "Chanfrein", "largeur, angle, face", '<path' + HATCH + ' d="M6 7h22l13 13v11H6z"/><path' + HOTL + ' d="M28 7l13 13"/>'],
+      ["trig", 2, "Fraise à chanfreiner", "rayon à saisir", '<path' + HATCH + ' d="M19 4h10v7h9v3L24 31 10 14v-3h9z"/><path' + HOTL + ' d="M36 17l-6 7"/>'],
+      ["trig", 3, "Cercle de perçage", "trous en X et Y", '<circle' + HATCH + ' cx="24" cy="18" r="14"/><g' + HOTL + '><circle cx="33" cy="18" r="2.4"/><circle cx="28.500" cy="25.800" r="2.4"/><circle cx="19.500" cy="25.800" r="2.4"/><circle cx="15" cy="18" r="2.4"/><circle cx="19.500" cy="10.200" r="2.4"/><circle cx="28.500" cy="10.200" r="2.4"/></g>'],
+      ["trig", 4, "Rangée de trous", "lignes et grilles", '<rect' + HATCH + ' x="4" y="9" width="40" height="18" rx="1"/><g' + HOTL + '><circle cx="12" cy="18" r="3"/><circle cx="24" cy="18" r="3"/><circle cx="36" cy="18" r="3"/></g>']
+    ]
+  };
+  var pick = document.createElement("div"); pick.className = "wrap pickw"; pick.hidden = true; document.querySelector("main").parentNode.insertBefore(pick, document.querySelector("main"));
+  function pageAt() { var l = PAGES[groupOf(curTab)] || [], i = 0; l.forEach(function (x, j) { if (x[0] === curTab && x[1] === (subCur[curTab] || 0)) i = j; }); return i; }
+  function goPage(i) {
+    var x = (PAGES[groupOf(curTab)] || [])[i]; if (!x) return false;
+    var R = document.documentElement.style; R.setProperty("--fx", (i < pageAt() ? "-" : "") + "34px"); R.setProperty("--fy", "0px");
+    clearTimeout(goPage.t); goPage.t = setTimeout(function () { R.removeProperty("--fx"); R.removeProperty("--fy"); }, 320);
+    if (x[0] !== curTab) { if (SUBS[x[0]]) $("p-" + x[0]).subShow(x[1], true); showTab(x[0], true); } else $("p-" + x[0]).subShow(x[1]);
+    drawPick(); return true;
+  }
+  function drawPick() {
+    var l = typeof PAGES === "object" && PAGES[groupOf(curTab)]; if (!pick) return; pick.hidden = !l; if (!l) return;
+    var i = pageAt(), x = l[i], foc = pick.contains(document.activeElement) && document.activeElement.className;
+    pick.innerHTML = l.length === 2
+      ? '<div class="pick2" role="group">' + l.map(function (y, j) { return '<button type="button" data-p="' + j + '" aria-pressed="' + (j === i) + '">' + y[2] + (y[3] ? ' <small>' + y[3] + '</small>' : '') + '</button>'; }).join("") + '</div>'
+      : '<div class="pickn"><button type="button" class="pa" data-p="' + (i - 1) + '" aria-label="Page d\'avant"' + (i ? '' : ' disabled') + '>‹</button><button type="button" class="pl" aria-haspopup="dialog">' + pageIco(x[4]) + '<span>' + (x[0] === "tq" && !x[1] ? "Couple : la vis" : x[2]) + '</span><i>▾</i></button><button type="button" class="pa" data-p="' + (i + 1) + '" aria-label="Page d\'après"' + (i < l.length - 1 ? '' : ' disabled') + '>›</button></div>';
+    if (foc) { var f = pick.getElementsByClassName(foc)[0]; if (f && !f.disabled) f.focus({ preventScroll: true }); }
+  }
+  pick.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.p != null) { goPage(Number(b.dataset.p)); return; }
+    var l = PAGES[groupOf(curTab)], i = pageAt();
+    openTable(groupOf(curTab) === "trig" ? "Trigo" : "Vis et taraudage", "", '<div class="plist">' + l.map(function (x, j) { return (x[5] ? '<h4>' + x[5] + '</h4>' : '') + '<button type="button" data-p="' + j + '"' + (j === i ? ' aria-current="page"' : '') + '>' + pageIco(x[4]) + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join("") + '</div>');
+    $("modal").classList.add("pmod");
+  });
+  $("m-body").addEventListener("click", function (e) { var b = e.target.closest(".plist button"); if (b) { closeTable(); goPage(Number(b.dataset.p)); } });
 
   /* ---- Retour du téléphone : ferme ce qui est ouvert, revient en arrière, et 2 appuis pour quitter ---- */
-  var tabHist = [], curTab = "corr", _showTab = showTab;
+  var tabHist = [], _showTab = showTab;
   showTab = function (name, back) {
     if (name === "sur") name = "corr";
     if (!back && curTab && curTab !== name) { tabHist.push(curTab); if (tabHist.length > 20) tabHist.shift(); }
-    curTab = name; _showTab(name);
-    var nt = document.querySelector('.bnav [data-tab="' + name + '"]'); if (nt) { var nb = nt.parentNode; nb.scrollLeft = nt.offsetLeft - (nb.clientWidth - nt.offsetWidth) / 2; }
+    curTab = name; _showTab(name); drawPick();
     document.querySelectorAll('section[role="tabpanel"]').forEach(function (sec) { sec.hidden = sec.id !== "p-" + name; });
     $("b-find").setAttribute("aria-pressed", name === "find" ? "true" : "false");
     var p = $("p-" + name); if (p) { p.classList.remove("secin"); void p.offsetWidth; p.classList.add("secin"); }
@@ -3568,7 +3654,7 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
         var c = $("i-card");
         if (c && c.offsetParent) {
           document.documentElement.style.setProperty("--dh", "150px");
-          var av0 = window.innerHeight - navH - c.getBoundingClientRect().top - 8, over = c.offsetHeight - av0;
+          var av0 = window.innerHeight - navH - c.getBoundingClientRect().top - 6, over = c.offsetHeight - av0;
           var h = Math.max(84, Math.min(150, 150 - over));
           document.documentElement.style.setProperty("--dh", h + "px"); drLet.R = drIt.R = 0; drLet.draw(true); drIt.draw(true); drumsTo(false);
         }
@@ -3580,6 +3666,9 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
       if (!full && z > old && z - old < .08) z = old;
       z = Math.max(.6, Math.round(z * 100) / 100);
       if (z < .995) S.style.zoom = z;
+      for (var k = 0; k < 4 && z > .62; k++) { // le texte se replie autrement une fois resserré : on vérifie
+        if (S.getBoundingClientRect().height <= avail + 1) break; z = Math.round((z - .015) * 1000) / 1000; S.style.zoom = z;
+      }
       document.documentElement.classList.toggle("lock", curTab !== "find" && avail / r.height >= .6);
     });
   }
@@ -3596,7 +3685,7 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
   setTimeout(function () { fitLock(true); }, 120); setTimeout(function () { fitLock(true); }, 600);
   document.addEventListener("touchmove", function (e) {
     if (!document.documentElement.classList.contains("lock") || document.body.classList.contains("typing")) return;
-    if (e.target.closest && e.target.closest(".whl, .modal, .kpad, .isob")) return;
+    if (e.target.closest && e.target.closest(".whl, .modal, .kpad, .isob, .tabs")) return;
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
   setLock(); fitLock(true);
@@ -3606,7 +3695,7 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
     $("g-card").insertAdjacentHTML("afterbegin", '<h2 class="gtitle">Tolérances générales ISO 2768</h2>');
     var c1 = $("t-head").closest(".card");
     c1.insertAdjacentHTML("beforeend", '<button type="button" class="btn tqgo" style="margin-top:10px;background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700">Voir le couple ▶</button>');
-    c1.querySelector(".tqgo").addEventListener("click", function () { $("p-tq").subShow(1); });
+    c1.querySelector(".tqgo").addEventListener("click", function () { $("p-tq").subShow(1); drawPick(); });
     // Triangle : valeurs écrites directement sur le dessin
     var svg = document.querySelector("#p-trig svg.tri"); svg.classList.add("trisk");
     $("g-a").closest(".fields").classList.add("f3");
@@ -3643,23 +3732,19 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
     watch("g-res", drawTri); drawTri();
   })();
 
-  /* ---- V6 : glisser à gauche / à droite pour changer de page (Trigo, Taraud, Vis, Couple, Émulsion) ---- */
-  Object.keys(SUBS).forEach(function (sec) {
-    var S = $("p-" + sec), st = null;
-    S.addEventListener("pointerdown", function (e) {
-      if (e.target.closest("input, select, .emudrag, .whl, .tblpg, .modal")) return;
-      st = { x: e.clientX, y: e.clientY, t: Date.now() };
-    });
-    S.addEventListener("pointerup", function (e) {
+  /* ---- Glisser à gauche / à droite n'importe où dans la page : page suivante ou précédente du même onglet ---- */
+  (function () {
+    var M = document.querySelector("main"), st = null;
+    M.addEventListener("pointerdown", function (e) { st = e.isPrimary && PAGES[groupOf(curTab)] && !e.target.closest(".emudrag, .whl, .tblpg, .tblwrap, .modal, .isob") ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
+    M.addEventListener("pointerup", function (e) {
       if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t; st = null;
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || dt > 800) return;
-      var i = (subCur[sec] || 0) + (dx < 0 ? 1 : -1); if (i < 0 || i >= SUBS[sec].length) return;
-      S.subShow(i); clac();
-      var k = function (ev) { ev.stopPropagation(); ev.preventDefault(); S.removeEventListener("click", k, true); };
-      S.addEventListener("click", k, true); setTimeout(function () { S.removeEventListener("click", k, true); }, 350);
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4 || dt > 1200) return;
+      if (!goPage(pageAt() + (dx < 0 ? 1 : -1))) return; clac();
+      var k = function (ev) { ev.stopPropagation(); ev.preventDefault(); M.removeEventListener("click", k, true); };
+      M.addEventListener("click", k, true); setTimeout(function () { M.removeEventListener("click", k, true); }, 350);
     });
-    S.addEventListener("pointercancel", function () { st = null; });
-  });
+    M.addEventListener("pointercancel", function () { st = null; });
+  })();
   /* ---- Liste des trous par pages de 6 (flèches ou glisser) : toute la liste reste accessible sans défiler ---- */
   var tblPage = {};
   function pageTable(resId) {
