@@ -39,6 +39,7 @@ const GUIDE = {
       ["Trouver une ligne", { mots: ["Un autre jour | Touche la date pour ouvrir ou fermer ce jour.", "La roulette | Choisis tout, les médicaments, un seul groupe, ou les températures.", "La petite roulette | Avec « Température », choisis un chiffre. ▲ garde ce qui est au-dessus, ▼ ce qui est en dessous."] }],
       ["Corriger", { pas: ["Touche la ligne. Elle s'ouvre.", "Touche « Modifier ».", "Change l'heure, le médicament ou la température.", "Touche [[Enregistrer]]."] }],
       ["Supprimer", { pas: ["Touche la ligne. Elle s'ouvre.", "Touche « Supprimer », puis confirme."] }, "Avec le partage, la ligne disparaît sur tous les téléphones."],
+      ["Ranger une maladie passée", { pas: ["En bas de l'historique, touche [_Regrouper des jours_].", "Donne un nom, par exemple « Grippe 2026 ».", "Coche les jours, puis touche [[Enregistrer]]."] }, "Ces jours ne comptent plus dans le graphique du moment. Pour les revoir, choisis la maladie juste au-dessus du graphique. Rien n'est effacé, et le calcul des doses ne change pas."],
       ["Réagir", "Avec le partage, « Réagir » envoie un petit dessin, par exemple pour dire « vu ». Ça ne change rien aux doses."]]],
     ["people", "Partager avec la famille", "Les mêmes notes sur tous les téléphones", [
       ["Se connecter", { pas: ["Tout en bas de la page, touche « Paramètres », puis « Partage ».", "Touche [[Se connecter avec Google]].", "Choisis ton compte Google."] }, "Seules les adresses autorisées par l'administrateur peuvent entrer. Si ça ne marche pas, demande-lui."],
@@ -99,6 +100,7 @@ const GUIDE = {
       ["หารายการ", { mots: ["วันอื่น | แตะวันที่เพื่อเปิดหรือปิดวันนั้น", "วงล้อ | เลือกทั้งหมด ยา ยากลุ่มเดียว หรืออุณหภูมิ", "วงล้อเล็ก | ที่ “อุณหภูมิ” เลือกตัวเลข ▲ เก็บค่าที่สูงกว่า ▼ เก็บค่าที่ต่ำกว่า"] }],
       ["แก้ไข", { pas: ["แตะรายการ รายการจะเปิดออก", "แตะ “แก้ไข”", "เปลี่ยนเวลา ยา หรืออุณหภูมิ", "แตะ [[บันทึก]]"] }],
       ["ลบ", { pas: ["แตะรายการ รายการจะเปิดออก", "แตะ “ลบ” แล้วยืนยัน"] }, "ถ้าแชร์ข้อมูลอยู่ รายการจะหายไปจากโทรศัพท์ทุกเครื่อง"],
+      ["รวมวันที่ป่วยครั้งก่อน", { pas: ["ด้านล่างของประวัติ แตะ [_รวมวันที่ป่วย_]", "ใส่ชื่อ เช่น “ไข้หวัดใหญ่ 2026”", "เลือกวัน แล้วแตะ [[บันทึก]]"] }, "กราฟของช่วงนี้จะไม่นับวันเหล่านี้ ถ้าต้องการดูอีกครั้ง เลือกชื่อการป่วยเหนือกราฟ ไม่มีข้อมูลถูกลบ และการคำนวณยาไม่เปลี่ยน"],
       ["กดรีแอ็กชัน", "เมื่อแชร์ข้อมูล “กดรีแอ็กชัน” จะส่งรูปเล็ก ๆ เช่น บอกว่าเห็นแล้ว ไม่มีผลต่อการให้ยา"]]],
     ["people", "แชร์กับครอบครัว", "ข้อมูลเดียวกันในโทรศัพท์ทุกเครื่อง", [
       ["เข้าสู่ระบบ", { pas: ["ด้านล่างสุดของหน้า แตะ “ตั้งค่า” แล้วเปิด “แชร์ข้อมูล”", "แตะ [[เข้าสู่ระบบด้วย Google]]", "เลือกบัญชี Google ของคุณ"] }, "เข้าได้เฉพาะอีเมลที่ผู้ดูแลอนุญาต ถ้าเข้าไม่ได้ ให้ถามผู้ดูแล"],

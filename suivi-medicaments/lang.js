@@ -265,6 +265,16 @@ const TH = {
   "Les {n} lignes sans nom sont à moi": "{n} รายการที่ไม่มีชื่อเป็นของฉัน", "La ligne sans nom est à moi": "รายการที่ไม่มีชื่อเป็นของฉัน",
   "Mettre ton nom ({p}) et ta couleur sur les lignes sans nom ({n}) ?": "ใส่ชื่อคุณ ({p}) และสีของคุณในรายการที่ไม่มีชื่อ ({n}) ใช่ไหม?",
   "C'est à ton nom": "ใส่ชื่อคุณแล้ว",
+  // Maladies
+  "Afficher": "แสดง", "En ce moment": "ช่วงนี้", "Tout, maladies comprises": "ทั้งหมด รวมการป่วยทุกครั้ง", "Voir le graphique": "ดูกราฟ",
+  "Regrouper des jours": "รวมวันที่ป่วย", "Modifier la maladie": "แก้ไขการป่วย", "Nom de la maladie": "ชื่อการป่วย", "Grippe {y}": "ไข้หวัดใหญ่ {y}",
+  "Coche les jours": "เลือกวัน", "Tout cocher": "เลือกทั้งหมด", "Tout décocher": "ไม่เลือกเลย",
+  "Ces jours ne comptent plus dans le graphique du moment. Le calcul des doses ne change pas.": "กราฟของช่วงนี้จะไม่นับวันเหล่านี้ การคำนวณยาไม่เปลี่ยน",
+  "Défaire le groupe": "ยกเลิกการรวม", "Défaire": "ยกเลิกการรวม", "Jours remis à leur place": "นำวันกลับมาแล้ว",
+  "Défaire « {m} » ?\nLes jours reviennent dans l'historique et dans le graphique. Aucune note n'est effacée.": "ยกเลิกการรวม “{m}” ใช่ไหม?\nวันเหล่านี้จะกลับไปอยู่ในประวัติและกราฟ ไม่มีข้อมูลถูกลบ",
+  "Donne un nom à la maladie.": "กรุณาใส่ชื่อการป่วย", "Coche au moins un jour.": "กรุณาเลือกอย่างน้อย 1 วัน", "{m} : {n} jour rangé": "{m}: รวมแล้ว {n} วัน", "{m} : {n} jours rangés": "{m}: รวมแล้ว {n} วัน",
+  "Tous les jours sont déjà rangés.\nPour en changer un, ouvre sa maladie dans l'historique et touche « Modifier ».": "ทุกวันถูกรวมไว้แล้ว\nถ้าต้องการเปลี่ยน ให้เปิดการป่วยนั้นในประวัติ แล้วแตะ “แก้ไข”",
+  "Aujourd'hui est rangé dans « {m} ». Choisis-la juste au-dessus pour voir la courbe.": "วันนี้อยู่ใน “{m}” เลือกชื่อนี้ด้านบนเพื่อดูกราฟ",
 };
 // Mode d'emploi : [titre, lignes]
 const LANG_KEY = "suivi-medicaments-langue";

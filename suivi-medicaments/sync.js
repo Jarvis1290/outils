@@ -80,11 +80,13 @@
   const readStop = s => Object.fromEntries(Object.entries(s && typeof s === "object" ? s : {}).filter(([k, x]) => /^\w{1,20}$/.test(k) && x && typeof x.v === "boolean" && Number.isFinite(x.at)).map(([k, x]) => [k, { v: x.v, at: x.at, k: x.k === "s" ? "s" : "", by: String(x.by ?? "").slice(0, 40) }]));
   const canStop = () => !S.linked || !!role;
   function sendStop() { if (user && ready && S.stop && canStop()) col.doc(PRES + user.uid).set({ s: S.stop }, { merge: true }).catch(fail); }
-  function mergeStop() {   // le plus récent gagne ; un choix fait hors ligne part au retour du réseau
-    const all = {}; for (const p of people) for (const [k, x] of Object.entries(p.stop)) if (!all[k] || x.at > all[k].at) all[k] = x;
-    const mine = S.stop ?? {}, late = Object.entries(mine).some(([k, x]) => !all[k] || x.at > all[k].at), out = { ...mine }; let changed = false;
+  // Les maladies (jours regroupés) voyagent de la même façon.
+  function sendIlls() { if (user && ready && S.ills) col.doc(PRES + user.uid).set({ m: S.ills }, { merge: true }).catch(fail); }
+  function mergeLast(key, send) {   // le plus récent gagne ; un choix fait hors ligne part au retour du réseau
+    const all = {}; for (const p of people) for (const [k, x] of Object.entries(p[key])) if (!all[k] || x.at > all[k].at) all[k] = x;
+    const mine = S[key] ?? {}, late = Object.entries(mine).some(([k, x]) => !all[k] || x.at > all[k].at), out = { ...mine }; let changed = false;
     for (const [k, x] of Object.entries(all)) if (!mine[k] || x.at > mine[k].at) { out[k] = x; changed = true; }
-    if (changed) S.stop = out; if (late) setTimeout(sendStop); return changed;
+    if (changed) S[key] = out; if (late) setTimeout(send); return changed;
   }
   function colorPeople() {
     const used = new Set(), map = {};
@@ -194,10 +196,10 @@
   // Après 3 jours, il en reste une par jour (la dernière), pendant 92 jours. Les 30 derniers jours sauvegardés restent toujours.
   const SAVED = "suivi-medicaments-sauvegarde", CLEANED = "suivi-medicaments-menage", saves = () => firebase.firestore().collection("foyer/principal/sauvegardes"), canSave = () => ready && (role === "owner" || role === "member");
   let saving = false, list = null, moreDays = false; const openDays = new Map();   // jour -> ouvert ou fermé à la main
-  const content = () => { const last = l => [...l].sort((a, b) => a.at - b.at).slice(-3500); return { k: "save", at: stampNow(), by: S.me ?? "", nT: S.takes.length, nM: S.temps.length, data: JSON.stringify({ meds: S.meds, takes: last(S.takes), temps: last(S.temps) }) }; };
+  const content = () => { const last = l => [...l].sort((a, b) => a.at - b.at).slice(-3500); return { k: "save", at: stampNow(), by: S.me ?? "", nT: S.takes.length, nM: S.temps.length, data: JSON.stringify({ meds: S.meds, takes: last(S.takes), temps: last(S.temps), ills: S.ills }) }; };
   // Empreinte du contenu, la même sur tous les téléphones : rangée dans la présence, elle évite de refaire une copie identique.
   const print = () => {
-    const rows = [...S.takes, ...S.temps].map(x => [x.id, x.at, x.v, x.med, x.prod, x.dose, x.by].join("|")).sort().concat(S.meds.map(m => [m.id, m.every, m.max, ...m.products.map(p => p.name + "/" + p.dose)].join("|")).sort()).join("\n");
+    const rows = [...S.takes, ...S.temps].map(x => [x.id, x.at, x.v, x.med, x.prod, x.dose, x.by].join("|")).sort().concat(S.meds.map(m => [m.id, m.every, m.max, ...m.products.map(p => p.name + "/" + p.dose)].join("|")).sort(), Object.entries(S.ills ?? {}).map(([id, x]) => id + "|" + x.at).sort()).join("\n");
     let h = 5381, k = 52711; for (let i = 0; i < rows.length; i++) { const c = rows.charCodeAt(i); h = Math.imul(h, 33) ^ c; k = Math.imul(k, 31) + c | 0; } return (h >>> 0).toString(36) + (k >>> 0).toString(36);
   };
   const readSaved = b => b && Number.isFinite(b.t) ? { t: b.t, g: String(b.g ?? "") } : null;
@@ -289,9 +291,9 @@
     if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return draw();
     const remote = new Map(); people = [];
     snap.forEach(d => { const x = d.data();
-      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), v: /^\d{1,3}(\.\d{1,3}){0,2}$/.test(x.v) ? String(x.v) : "", stop: readStop(x.s), saved: readSaved(x.b), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
+      if (d.id.startsWith(PRES)) { people.push({ uid: d.id.slice(PRES.length), name: String(x.name || "?"), email: String(x.email || ""), on: !!x.on, out: !!x.out, seen: x.seen?.toMillis?.() ?? 0, last: x.last ? String(x.last) : "", ev: x.ev, lastAt: x.lastAt?.toMillis?.() ?? 0, c: x.c, face: FACES.includes(x.e) ? x.e : "", nick: String(x.nick ?? "").slice(0, 20), v: /^\d{1,3}(\.\d{1,3}){0,2}$/.test(x.v) ? String(x.v) : "", stop: readStop(x.s), ills: cleanIlls(x.m), saved: readSaved(x.b), likes: Object.fromEntries(Object.entries(x.r ?? {}).filter(([, r]) => REACTIONS.includes(r))), hist: Array.isArray(x.hist) ? x.hist.filter(Number.isFinite).slice(0, 5) : [] }); return; }
       const t = clean(d.id, x); if (t) remote.set(d.id, t); });
-    error = ""; const recolored = [colorPeople(), mergeStop()].some(Boolean);
+    error = ""; const recolored = [colorPeople(), mergeLast("stop", sendStop), mergeLast("ills", sendIlls)].some(Boolean);
     const before = S.known ?? {}, ids = new Set([...Object.keys(before), ...remote.keys()]), changed = [...ids].filter(id => before[id] !== remote.get(id));
     if (ready && !changed.length && !pending().size) { recolored ? save(true) : draw(); return autoSave(); }   // seule la présence a bougé
     // Ce qui a changé ailleurs que sur ce téléphone.
@@ -356,7 +358,7 @@
     if (was && navigator.onLine) await Promise.race([col.doc(PRES + user.uid).set(me({ on: false, out: true, seen: stampNow() }), { merge: true }).catch(() => {}), new Promise(r => setTimeout(r, 2000))]);
     await firebase.auth().signOut();
   };
-  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, canStop, sendStop, backup, listSaves, tooOld };
+  window.Sync = { push, draw, on: () => !!S.linked, isNew: id => fresh.has(id), canLike: () => !!(user && ready), myLike, like, medLock, canStop, sendStop, sendIlls, backup, listSaves, tooOld };
   if (document.visibilityState === "visible") noteOpen();
   window.addEventListener("online", () => { draw(); if (user && ready && !role) findRole(user); if (document.visibilityState === "visible") beat(true); }); window.addEventListener("offline", draw);
   card.hidden = false;

@@ -60,6 +60,11 @@ header.hd.scrolled{border-bottom-color:var(--line)}
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg-2);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 .chip[aria-pressed="true"]{border-color:var(--c,var(--acc));color:var(--fg);background:color-mix(in srgb,var(--c,var(--acc)) 20%,var(--card))}
+#chips .chip,#catchips .chip{min-height:48px;font-size:13px}
+/* rien de choisi : les 6 thèmes d'un coup d'œil ; sinon une seule ligne */
+#chips.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+#chips.six .chip{flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:6px 4px;white-space:normal;text-align:center;line-height:1.2}#chips.six .chip span{font-size:18px}
+#chips.six [data-h=""]{display:none}
 .chips.sub .chip{font-size:11.5px;padding:5px 10px}
 
 #bandeau:empty,#pTop:empty{display:none}
@@ -701,6 +706,7 @@ html[data-theme=kindle] .whl .shade{opacity:.35}
       <button class="clr" id="clr" type="button" hidden>Effacer</button>
     </label>
     <div class="chips" id="chips"></div>
+    <div class="chips" id="catchips" hidden></div>
     <div class="chips sub" id="subchips" hidden></div>
   </header>
 
@@ -976,10 +982,10 @@ const Sauvegarde = (() => {
 </script>
 <script src="nuage.js"></script>
 <script>
-const CATS=[[1, "Divers", "#db0fca"], [2, "Stock de Fraise", "#DDD9C3"], [4, "Tournage", "#DBEEF4"], [6, "Taraud & Alésoirs", "#E6E0EC"], [10, "Outils rotatifs", "#B7DEE8"], [13, "VIS/RONDELLES Inox", "#00B0F0"], [14, "VIS/RONDELLES Acier", "#58B600"], [15, "Visseries (bois/Torx/etc…)", "#FFFF00"], [99, "Fraiseuses", "#0C4DE4"], [100, "Consommable de montage", "#9F0EE1"], [101, "Machine à Batterie", "#09DC2C"], [102, "Machine 220V", "#3A8830"], [103, "Levage", "#08f7e7"], [105, "Pneumatique", "#3EB3D0"], [106, "Percages/Foret", "#8662ea"], [107, "Cliquets", "#ff0080"], [108, "Outils à mains", "#00FA79"], [109, "Metrologie d'atelier", "#E4F21C"]];
+const CATS=[[1, "Divers", "#db0fca"], [2, "Fraises", "#DDD9C3"], [4, "Tournage", "#DBEEF4"], [6, "Tarauds, alésoirs, Helicoil", "#E6E0EC"], [10, "Outils rotatifs", "#B7DEE8"], [13, "Vis inox", "#00B0F0"], [14, "Vis acier", "#58B600"], [15, "Bois et autres vis", "#FFFF00"], [16, "Goupilles, rivets, ressorts", "#C77B4A"], [99, "Étaux, mors, fraiseuses", "#0C4DE4"], [100, "Colles, scotch, joints", "#9F0EE1"], [101, "Machines à batterie", "#09DC2C"], [102, "Machines 220V", "#3A8830"], [103, "Levage", "#08f7e7"], [105, "Pneumatique", "#3EB3D0"], [106, "Mèches et forets", "#8662ea"], [107, "Clés et douilles", "#ff0080"], [108, "Outils à main", "#00FA79"], [109, "Mesure", "#E4F21C"]];
 const ARTS=[[119, "Laboratoire", 1, 1], [415, "M6", 13, 39], [416, "M6", 14, 49], [417, "Loupe", 1, 32], [418, "Fraises Inox", 2, 2], [419, "Fraises à Rayon", 2, 2], [420, "Fraise en \"T\"", 2, 2], [421, "Fraises Aluminium", 2, 3], [422, "Chargeur Batteries", 102, 24], [423, "M5", 14, 48], [424, "Matériel de Tournage", 4, 14], [425, "Plaquettes", 4, 6], [426, "M10", 14, 51], [427, "M12", 14, 52], [428, "M14", 14, 52], [429, "M16", 14, 28], [430, "M24", 14, 28], [431, "M8", 14, 50], [433, "Rondelles M8", 14, 53], [434, "M4", 14, 47], [435, "M3", 14, 46], [436, "M1 à M2.5", 14, 45], [437, "Plateau magnétique", 99, 15], [438, "Matériel fraiseuses", 99, 15], [439, "Equerre de fraisage", 99, 36], [440, "M5", 13, 37], [441, "M8", 13, 40], [442, "M10", 13, 41], [443, "M4", 13, 38], [444, "M4 Poulets", 13, 38], [445, "Péteuse", 105, 11], [446, "Outils pneumatiques", 105, 11], [447, "Reserve scotch", 100, 25], [448, "DMU 50", 99, 25], [449, "M12", 13, 42], [450, "M14", 13, 42], [451, "Fils ressort Inox", 13, 42], [452, "Billes INOX", 13, 42], [453, "Goupilles Inox", 100, 42], [454, "Ressorts Inox", 100, 42], [455, "M2 à M3", 13, 29], [456, "NEF 400", 4, 54], [457, "Tasseau FP4", 99, 54], [458, "Dremel® 12V", 101, 20], [459, "Dremel 220V😂", 102, 20], [460, "Thermogun", 102, 20], [462, "Crayon électrique", 102, 20], [463, "Fer à souder", 102, 24], [464, "Rivet pop", 100, 33], [465, "Tubtara", 100, 33], [466, "Tarauds M2 à M10", 6, 21], [467, "Queues de cochon🐷", 6, 21], [468, "Scotch doubles face", 100, 56], [469, "Mini-Grip", 100, 56], [470, "Rubalise", 100, 56], [471, "Elastique", 100, 56], [472, "Clinquant", 100, 58], [473, "Cuivre Béryllium", 100, 58], [474, "O-ring", 100, 30], [475, "Brides métalliques", 100, 30], [476, "Joints", 100, 30], [477, "Span-Set® ", 103, 27], [478, "Torx", 15, 44], [479, "Vis à bois", 15, 44], [480, "Clous", 15, 44], [482, "M7", 15, 26], [483, "Goupilles Acier", 15, 55], [484, "Rivets", 15, 55], [485, "Bouterolle", 15, 55], [486, "cordes", 100, 56], [487, "Ficelles", 100, 56], [488, "Visseuses Makita", 101, 13], [489, "Meuleuse", 101, 13], [490, "Scie sabre", 102, 13], [491, "Perforateur + Aspir.", 101, 13], [492, "Sauteuse", 101, 13], [493, "Talkie-Walkie", 101, 24], [494, "Vis Amercaines", 15, 26], [495, "Spécial", 15, 26], [496, "Niveau à bulle", 109, 32], [498, "Mètre à ruban", 109, 32], [499, "Chevillière", 109, 32], [500, "Fil à plomb", 109, 32], [501, "Règle 1000mm", 109, 32], [502, "Règle 1500mm", 109, 32], [503, "Camera-Thermo", 109, 32], [504, "Mèches laiton", 106, 23], [505, "Mèche longue", 106, 23], [506, "Métrique fin", 6, 17], [507, "Tarauds spéciaux", 6, 17], [508, "Tarauds", 6, 17], [509, "Alesoirs:...", 6, 22], [510, "Fraise pivots/Stock", 106, 22], [511, "Mèches à centrer", 106, 22], [512, "Vérins", 103, 27], [513, "Anneau de levage", 103, 27], [514, "Patins", 103, 27], [515, "Cordes", 103, 27], [516, "Levage palonnier", 103, 16], [517, "Patins Vert", 103, 16], [518, "Grandes sangles Span", 103, 16], [519, "Mèche NC", 106, 5], [520, "Courte de Ø1 à Ø10", 106, 5], [521, "Long de Ø1 à Ø13", 106, 4], [522, "Cles à Cliquets", 107, 7], [523, " Cles à œil", 107, 7], [524, "Cles à fourche", 107, 7], [525, "Cles dynamométriques", 107, 8], [526, "Douilles 3/4", 107, 8], [527, "Soldes de Vis", 15, 57], [528, "Rondelles ressort", 15, 57], [529, "Bellevilles", 15, 57], [530, "Seeger", 15, 57], [531, "Insert métrique", 15, 57], [532, "Pistolet silicone", 1, 31], [534, "Lève panneau", 103, 31], [535, "Fraise scie", 2, 18], [536, "Fraise Modulaire", 2, 18], [537, "Fraise Rayon", 2, 18], [538, "Fraise de forme", 2, 18], [539, "Fraise surfacer", 2, 18], [540, "Fraise Bricolage", 2, 60], [541, "Fraise scies", 2, 10], [542, "Helicoil", 100, 24], [543, "Brides électro", 100, 24], [544, "Camera Snake ", 109, 32], [545, "Seringue 500ml", 1, 59], [546, "Visseuse Placo DEWAL", 101, 13], [547, "Fein", 1, 12], [548, "Agrafeuse", 1, 12], [549, " Grignoteuse Bosch®", 1, 12], [550, "Emporte-pièces ", 1, 12], [551, "Chalumeau", 1, 12], [552, "Coupe sangle", 1, 34], [553, "Extracteur", 1, 34], [554, "Sandow", 1, 34], [555, "Arraches à billes", 1, 34], [556, "Fraise à étage", 2, 10], [557, "Fraise cloche", 2, 10], [558, "Fraise 3 tailles", 2, 10], [559, "Rodoirs", 1, 10], [560, "Tournevis", 108, 19], [561, "Clés à fourche", 108, 19], [562, "Imbus", 108, 19], [563, "Antigel", 1, 19], [564, "Pierres&limes💎", 108, 19], [565, "Ciseaux", 1, 19], [566, "Pince Monseigneur", 108, 59], [567, "Talurit", 108, 59], [568, "Pince pour cables", 108, 59], [569, "Ventouse de levage", 1, 59], [570, "Grande Hilti®", 102, 35], [571, "Hilti:accesoires", 102, 35], [572, "Tampons perceuse Hil", 102, 43], [573, " Perforateur Hitachi", 102, 9], [574, "Perceuses 220V", 102, 9], [575, "Mèche à Béton", 1, 9], [577, "Perceuse angulaire", 102, 9], [578, "Tampon chimique", 1, 9], [579, "Tête à aléser", 99, 15], [580, "Brut posage", 99, 36], [581, "Tire-fils", 1, 32], [582, "Makita", 102, 9], [583, "Multimètres ", 109, 32], [584, "Mèche pour pneu", 1, 16], [585, "Marteau pneumatique ", 105, 11], [586, "Meuleuse à air", 105, 11], [587, "Pistolet AVEX", 1, 11], [588, "Dynafile", 1, 11], [589, "Edalco", 4, 14], [590, "Pistolet SIKA", 105, 31], [591, "Scotch aluminium ", 100, 56], [592, "Niveau laser", 109, 32], [593, "Mètre laser", 109, 32], [594, "Taraud UNC", 6, 17], [596, "Micro-foret Ø0 à Ø1", 106, 5], [597, "etau", 99, 25], [598, "Mors Gressel Haut", 99, 25], [599, "Mors schunk", 99, 25], [600, "Mors Lang", 99, 25], [601, "Cliquets americains", 107, 31], [602, "Tournevis à choc", 108, 8], [603, "Colles", 100, 34], [604, "loctite", 100, 34]];
 
-const APP_VERSION="2.4.0",LS="kardex-v1",EXPORT_DAY="2026-10-29";
+const APP_VERSION="2.5.0",LS="kardex-v1",EXPORT_DAY="2026-10-29";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nc=ch=>ch.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -992,8 +998,8 @@ const IC_CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="current
 
 /* ---------- données ---------- */
 const cat={};CATS.forEach(([id,name,color])=>cat[id]={id,name:name.trim(),color});
-// catégories rangées par thème, puis de A à Z dans chaque thème (les noms ne changent pas)
-const THEMES=[["⚙️","Usinage",[99,10,106,2,6,4]],["🔩","Visserie",[14,13,15]],["🔧","Outillage & machines",[107,102,101,109,108,105]],["📦","Atelier & divers",[100,1,103]]];
+// catégories rangées par thème, puis de A à Z dans chaque thème
+const THEMES=[["⚙️","Fraisage et tournage",[2,99,4,10]],["🌀","Perçage et filetage",[106,6]],["🔩","Visserie",[14,13,16,15]],["🔌","Machines",[101,102,105]],["🔧","Outils à main",[107,108,109]],["📦","Atelier",[103,100,1]]];
 // « Outils rotatifs » n'a plus d'article : cachée, sauf si le téléphone en a rangé un dedans
 const CACHE10=(()=>{try{return !/"c":10[,}]/.test(localStorage.getItem("kardex-v1")||"")}catch(e){return true}})();
 const THEME_GROUPS=(()=>{const seen=new Set(CACHE10?[10]:[]),g=THEMES.map(([e,n,ids])=>({e,n,ids:ids.filter(id=>cat[id]&&!seen.has(id)&&seen.add(id))}));
@@ -1006,6 +1012,8 @@ const tagsParse=v=>{const o=[],k=new Set();String(v||"").split("#").forEach(x=>{
 const tagsStr=l=>l.map(t=>"#"+t).join(" ");
 const tagHas=(a,t)=>tg(a).some(x=>norm(x)===norm(t));
 // 2.4.0 : noms plus clairs et catégories corrigées [numéro, nouveau nom, nouvelle catégorie].
+// 2.5.0 : la catégorie 16 (goupilles, rivets, ressorts) est nouvelle ; ces articles y passent.
+const VERS16=[451,453,454,464,465,483,484,485];
 // Seulement si l'article n'a jamais été modifié à la main et porte encore son nom d'origine. ARTS garde les noms d'origine.
 const RENOM=(()=>{const o={},n=(id,nom,c)=>o[id]={nom,c};
   ARTS.forEach(([id,name,c])=>{if((c===13||c===14)&&/^(Rondelles )?M\d/.test(name))n(id,name+(c===13?" inox":" acier"))});
@@ -1020,7 +1028,9 @@ function renommer(s,neuf){let k=0;const t=now(),reste=[];
     if(a.name!==o[1]||a.c!==o[2]||a.mod){if(a.name===o[1]&&a.mod&&r.nom)reste.push(a.name.trim());continue}
     const d=[];if(r.nom){d.push(`Nom : ${a.name.trim()} → ${r.nom}`);a.name=r.nom}if(r.c){d.push(`${cat[a.c].name} → ${cat[r.c].name}`);a.c=r.c}
     if(!neuf)(a.hist=a.hist||[]).push({t,k:"modif",w:"Rangé par la mise à jour",d:d.join(" · ")});k++}
-  if(k&&!neuf){if((s.journal||[]).length)s.journal.push({t,k:"modif",w:`${k} articles renommés ou rangés`,d:"mise à jour 2.4.0"+(reste.length?` · modifiés par toi, laissés : ${reste.join(", ")}`:"")});RENOMME+=k}
+  for(const id of VERS16){const a=(s.arts||{})[id],o=ORIG[id],r=RENOM[id]||{};if(!a||a.mod||a.name!==(r.nom||o[1])||a.c!==(r.c||o[2]))continue;
+    if(!neuf)(a.hist=a.hist||[]).push({t,k:"modif",w:"Rangé par la mise à jour",d:`${cat[a.c].name} → ${cat[16].name}`});a.c=16;k++}
+  if(k&&!neuf){if((s.journal||[]).length)s.journal.push({t,k:"modif",w:`${k} articles renommés ou rangés`,d:"mise à jour "+APP_VERSION+(reste.length?` · modifiés par toi, laissés : ${reste.join(", ")}`:"")});RENOMME+=k}
   return s}
 function migrate(s){renommer(s);Object.values(s.arts||{}).forEach(a=>{if(!Array.isArray(a.tags))a.tags=a.sub?[a.sub]:[];delete a.sub});if(!s.fill||typeof s.fill!=="object")s.fill={};return s}
 // remplissage du tiroir : 0, 25, 50, 75 ou 100 %
@@ -1134,12 +1144,16 @@ function kxAnimTick(){if(!kxA)return;const k=kxK();
   if(k>=60){kxA=null;return}requestAnimationFrame(kxAnimTick)}
 
 /* ---------- état de l'écran : un seul élément ouvert à la fois ---------- */
-let fcat=null,fsub=null,lots=false,openA=null,editA=null,openF=null,panel=null;const sel=new Set();
+let fth=null,fcat=null,fsub=null,lots=false,openA=null,editA=null,openF=null,panel=null;const sel=new Set();
 // panel : "set" | "journal" | "add" | "lotFloor" | "lotCat" | null ; openF : {f, where:"top"|"kx"|"res"}
 
 function chips(){
-  $("chips").innerHTML=`<button class="chip" type="button" aria-pressed="${fcat===null}" data-c="">Tout</button>`+
-    THEME_GROUPS.map(g=>`<span class="cth">${g.e} ${esc(g.n)}</span>`+g.ids.map(id=>{const c=cat[id];return `<button class="chip" type="button" style="--c:${c.color}" aria-pressed="${fcat===id}" data-c="${id}"><i></i>${esc(c.name)}</button>`}).join("")).join("");
+  // d'abord les 6 thèmes ; les catégories du thème choisi viennent dessous
+  if(fcat!==null)fth=THEME_GROUPS.findIndex(g=>g.ids.includes(fcat));if(fth===-1)fth=null;
+  $("chips").innerHTML=`<button class="chip" type="button" aria-pressed="${fth===null&&fcat===null}" data-h="">Tout</button>`+
+    THEME_GROUPS.map((g,i)=>`<button class="chip" type="button" aria-pressed="${fth===i}" data-h="${i}"><span aria-hidden="true">${g.e}</span> ${esc(g.n)}</button>`).join("");
+  $("catchips").hidden=fth===null;
+  $("catchips").innerHTML=fth===null?"":`<button class="chip" type="button" aria-pressed="${fcat===null}" data-c="">Tout le thème</button>`+THEME_GROUPS[fth].ids.map(id=>{const c=cat[id];return `<button class="chip" type="button" style="--c:${c.color}" aria-pressed="${fcat===id}" data-c="${id}"><i></i>${esc(c.name)}</button>`}).join("");
   $("subchips").hidden=fcat===null&&fsub===null;
   if(fcat!==null||fsub!==null){const c=fcat!==null?cat[fcat].color:"var(--acc)",subs=subsOf(fcat);
     if(fsub&&!subs.some(t=>norm(t)===norm(fsub)))subs.unshift(fsub);
@@ -1147,7 +1161,8 @@ function chips(){
       subs.map(s=>`<button class="chip" type="button" style="--c:${c}" aria-pressed="${fsub!==null&&fsub!==""&&norm(fsub)===norm(s)}" data-s="${esc(s)}">#${esc(s)}</button>`).join("")+
       `<button class="chip" type="button" style="--c:${c}" aria-pressed="${fsub===""}" data-s="__none">Sans #</button>`}
 }
-$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;fcat=b.dataset.c?+b.dataset.c:null;fsub=null;chips();render()};
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;fth=b.dataset.h?+b.dataset.h:null;fcat=null;fsub=null;chips();render()};
+$("catchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;fcat=b.dataset.c?+b.dataset.c:null;fsub=null;chips();render()};
 $("subchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const s=b.dataset.s;fsub=s===""?null:s==="__none"?"":s;chips();render()};
 
 const tagHtml=a=>tg(a).map(t=>`<span class="htg" data-act="tagf" data-t="${esc(t)}" title="Voir les articles #${esc(t)}">#${esc(t)}</span>`).join("");
@@ -1186,7 +1201,7 @@ function tagPut(i,t){const v=i.value,end=/\s$/.test(v),m=v.match(/#([^#]*)$/);le
   if(tagsParse(base).some(x=>norm(x)===norm(t)))return;
   i.value=(base.trim()?base.trim()+" ":"")+"#"+t+" ";i.dispatchEvent(new Event("input",{bubbles:true}))}
 function formHtml(a){
-  const isNew=!a;a=a||{name:addPre?addPre.name:"",floor:addPre?addPre.f:openF?openF.f:1,c:fcat??1,tags:fsub?[fsub]:[]};addPre=null;
+  const isNew=!a;a=a||{name:addPre?addPre.name:"",floor:addPre?addPre.f:openF?openF.f:1,c:fcat??(fth!==null?THEME_GROUPS[fth].ids[0]:1),tags:fsub?[fsub]:[]};addPre=null;
   return `<form class="form" id="fEdit" data-new="${isNew?1:0}">
     <label for="eName">Nom<input id="eName" required maxlength="60" value="${esc(a.name)}" placeholder="ex. Vis M6 inox"></label>
     <div class="two"><label for="eFloor">Étage<input id="eFloor" type="number" inputmode="numeric" min="1" max="60" required value="${a.floor}"></label>
@@ -1222,7 +1237,8 @@ function fpModal(){let m=$("fpm");const on=tab==="tiles"&&!lots&&openF&&openF.wh
 /* ---------- rendu ---------- */
 function render(){
   const raw=$("q").value,q=norm(raw);$("clr").hidden=!raw;
-  const active=!!q||fcat!==null||fsub!==null||lots;
+  $("chips").classList.toggle("six",!q&&fth===null&&fcat===null&&fsub===null&&!lots);
+  const active=!!q||fth!==null||fcat!==null||fsub!==null||lots;
   $("cnt").textContent=`${all().length} articles`;
   $("bandeau").innerHTML=window.Nuage&&Nuage.recent()?"":Sauvegarde.bandeau();
   renderPanel();
@@ -1236,7 +1252,7 @@ function render(){
   if(tab==="photos"){$("pg").innerHTML=carHtml();carSetup()}else $("pg").innerHTML="";
   if(active&&S||L){
     let {res,fuzzy,toks}=q?search(raw):{res:all().map(a=>({a,s:0})),fuzzy:false,toks:[]};
-    res=res.filter(({a})=>(fcat===null||a.c===fcat)&&(fsub===null||(fsub===""?!tg(a).length:tagHas(a,fsub))));
+    res=res.filter(({a})=>(fcat===null?fth===null||THEME_GROUPS[fth].ids.includes(a.c):a.c===fcat)&&(fsub===null||(fsub===""?!tg(a).length:tagHas(a,fsub))));
     // les étages les plus utilisés d'abord, puis la pertinence
     res.sort((x,y)=>fUse(y.a.floor)-fUse(x.a.floor)||y.s-x.s||(st.uses.arts[y.a.id]||0)-(st.uses.arts[x.a.id]||0)||x.a.floor-y.a.floor);
     const tl=TRIS[P().liste]?P().liste:"az",tir=tl[0]==="t",inv=tl==="za"||tl==="tz",tete=a=>tir?`Tiroir ${a.floor}`:lettre(a);
@@ -1272,6 +1288,7 @@ function fitScreen(){requestAnimationFrame(()=>{
 addEventListener("resize",()=>{if(tab!=="search")fitScreen()});
 /* ---------- 📜 notes de version : « Quoi de neuf » une fois après chaque mise à jour + historique dans Paramètres ---------- */
 const NOTES=[
+ ["2.5.0","28.12.2026",["🗂️ 6 grands thèmes en haut : touche un thème, puis une de ses catégories","🏷️ Catégories renommées, plus simples : « Vis acier », « Vis inox », « Mèches et forets », « Mesure »…","🔩 Nouvelle catégorie : goupilles, rivets et ressorts, au même endroit"]],
  ["2.4.0","28.12.2026",["🏷️ Noms plus clairs : « M5 inox » et « M5 acier », cordes, clés à fourche et fraises à rayon avec leur tiroir, fautes corrigées","🗂️ Articles rangés dans la bonne catégorie : ciseaux, Helicoil, goupilles inox, chargeur…","✋ Les tiroirs, tes photos et les articles que tu avais modifiés ne bougent pas"]],
  ["2.3.0","27.12.2026",["🗄️ Liste : tri par tiroir, de 1 à 60 ou de 60 à 1, en plus de l’ordre alphabétique","↩️ Retour : il faut toujours deux appuis pour quitter","🔇 Paramètres : « Son » coupe tout d’un coup, le clac et les bips du décompte vidéo","☁️ Sauvegarde en ligne : connecte-toi une fois dans Paramètres, ensuite tout part tout seul, photos comprises"]],
  ["2.2.0","27.12.2026",["💾 Une seule sauvegarde : articles, réglages et photos dans le même fichier","🔤 Onglet Liste : tous les articles de A à Z ou de Z à A, avec la recherche et les catégories","📖 Thème Kindle : papier et encre (le thème sombre reste dans Paramètres)","⚠️ Mémoire du téléphone pleine : l’app te prévient et peut faire de la place"]],
@@ -1466,7 +1483,7 @@ document.addEventListener("click",e=>{
   if(act==="edit"){if(!ED)return;panel=null;const id=+b.closest(".item").dataset.a;editA=editA===id?null:id;render();return}
   if(act==="del"){if(b.dataset.sure){const a=st.arts[editA];snapshot([a.id],`suppression de ${a.name.trim()}`);delete st.arts[a.id];log("suppr",`${a.name.trim()} supprimé`,`était à l'étage ${a.floor}`);save();openA=editA=null;carEdit=null;render();toast("Supprimé",5000,true)}
     else{b.dataset.sure=1;b.textContent="Sûr ? Re-toucher pour supprimer"}return}
-  if(act==="topart"){const a=st.arts[+b.dataset.a];if(!a)return;fcat=null;fsub=null;chips();$("q").value=a.name.trim();wq=$("q").value.toLowerCase();openA=a.id;editA=null;openF=null;panel=null;render();pgTop();return}
+  if(act==="topart"){const a=st.arts[+b.dataset.a];if(!a)return;fth=fcat=null;fsub=null;chips();$("q").value=a.name.trim();wq=$("q").value.toLowerCase();openA=a.id;editA=null;openF=null;panel=null;render();pgTop();return}
   if(act==="floor"){const f=+b.dataset.f,w=b.dataset.w;
     if(lots&&w==="kx"){const it=byFloor(f),allIn=it.length&&it.every(a=>sel.has(a.id));it.forEach(a=>allIn?sel.delete(a.id):sel.add(a.id));render();return}
     openF=openF&&openF.f===f&&openF.where===w?null:{f,where:w};openA=null;panel=null;editA=null;render();return}
@@ -1495,7 +1512,7 @@ document.addEventListener("click",e=>{
   if(act==="fill"){if(!ED)return;const f=+b.dataset.f,v=+b.dataset.v;st.fill=st.fill||{};const old=fillOf(f);
     if(old===v)delete st.fill[f];else st.fill[f]=v;
     log("place",`Étage ${f} : remplissage ${old===v?"effacé":FILL_LAB[v]}`,old!=null&&old!==v?`avant : ${FILL_LAB[old]}`:"");save();render();return}
-  if(act==="tagf"){e.stopPropagation();fsub=b.dataset.t;fcat=null;openA=null;editA=null;openF=null;carEdit=null;panel=null;
+  if(act==="tagf"){e.stopPropagation();fsub=b.dataset.t;fth=fcat=null;openA=null;editA=null;openF=null;carEdit=null;panel=null;
     if(lots)setLots(false);if(tab!=="search"&&tab!=="liste"){tab="search";try{localStorage.setItem("kardex-onglet",tab)}catch(x){}}
     $("q").value="";chips();render();pgTop();toast(`#${b.dataset.t}`);return}
   if(act==="catpick"){const l=$(b.dataset.in+"L");if(l){l.hidden=!l.hidden;b.setAttribute("aria-expanded",String(!l.hidden));if(!l.hidden)l.scrollIntoView({block:"nearest",behavior:"smooth"})}return}
@@ -1956,11 +1973,11 @@ function backStep(){ // true si quelque chose a été fermé ; false = on est à
   if(editA!==null){editA=null;render();return true}
   if(openA!==null||openF){openA=null;openF=null;render();return true}
   if(lots){setLots(false);return true}
-  if((tab==="search"||tab==="liste")&&($("q").value||fcat!==null||fsub!==null)){$("q").value="";fcat=null;fsub=null;chips();render();return true}
+  if((tab==="search"||tab==="liste")&&($("q").value||fth!==null||fcat!==null||fsub!==null)){$("q").value="";fth=fcat=null;fsub=null;chips();render();return true}
   if(tab!=="search"){tab="search";try{localStorage.setItem("kardex-onglet",tab)}catch(e){}render();pgTop();return true}
   return false;
 }
-const backNeed=()=>!!(kbOpen()||document.querySelector(".cr,.vw,.mv,.tc")||panel||carEdit||editA!==null||openA!==null||openF||lots||tab!=="search"||$("q").value||fcat!==null||fsub!==null);
+const backNeed=()=>!!(kbOpen()||document.querySelector(".cr,.vw,.mv,.tc")||panel||carEdit||editA!==null||openA!==null||openF||lots||tab!=="search"||$("q").value||fth!==null||fcat!==null||fsub!==null);
 // Touche Retour (la même dans toutes les apps) : ferme ce qui est ouvert, revient à l'accueil, puis double appui pour quitter.
 // Deux gardes : un CloseWatcher (Chrome le donne même si on n'a encore rien touché) et une entrée d'historique posée au toucher.
 // Après un Retour, l'entrée est reprise avec history.forward() : la reposer sans vrai geste ferait que Chrome la saute.
