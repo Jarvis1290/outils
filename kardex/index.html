@@ -770,7 +770,7 @@ html[data-theme=kindle] .whl .shade{opacity:.35}
 /* === SAUVEGARDE ATELIER v2 — début (copie identique dans chaque app, source : /mnt/project-files/sauvegarde-drive) === */
 /* Sauvegarde Drive commune aux apps d'atelier.
    - 💾 Sauvegarder : fichier .txt daté (App_AAAA-MM-JJ_HHhMM.txt) → menu Partager d'Android (Drive), sinon téléchargement.
-     v2 (choix d'Adi 6b) : chaque fichier contient TOUT l'historique des sauvegardes de l'app (le dernier fichier suffit).
+     v2 (choix 6b) : chaque fichier contient TOUT l'historique des sauvegardes de l'app (le dernier fichier suffit).
      Historique gardé dans le téléphone (<cle>-historique), une entrée par sauvegarde dont les données ont changé.
    - v3 (Kardex) : les photos suivent dans le même fichier, après le texte, sous forme de .zip (renommé en .zip, le fichier s'ouvre aussi).
      Le .txt reste obligatoire : Chrome n'accepte pas les .zip dans le menu Partager, et rien au-dessus de 50 Mo.
@@ -1045,7 +1045,7 @@ function fresh(){
 let st=fresh();
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.arts)st=s}catch(e){}
 st.params={...PARAMS0,...(st.params||{})};migrate(st);
-if(!st.params.v21){st.params.v21=1;st.params.sens="portrait";st.params.relief=true} // v2.1 : portrait partout (choix d'Adi)
+if(!st.params.v21){st.params.v21=1;st.params.sens="portrait";st.params.relief=true} // v2.1 : portrait partout
 const P=()=>st.params;
 const save=()=>{VOC=null;let ok=true;try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){ok=false}memBar(!ok);return ok};
 // mémoire du téléphone pleine : le message reste tant que les changements ne sont pas gardés

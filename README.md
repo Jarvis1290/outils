@@ -1,6 +1,6 @@
 # Outils d'atelier
 
-Petites apps (PWA) d'Adi, publiées avec GitHub Pages :
+Petites apps (PWA) publiées avec GitHub Pages :
 **https://jarvis1290.github.io/outils/**
 
 | App | Dossier | Adresse |
