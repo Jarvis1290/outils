@@ -15,7 +15,7 @@ window.Nuage = (() => {
   };
   const LIE = "atelier-nuage"; // « ce téléphone est connecté » : partagé par les deux apps, comme la connexion Google
   const MORCEAU = 900000, JOUR = 864e5, ATTENTE = 5 * 60e3, PLACE = 1024 ** 3;
-  let C = null, E = {}, user = null, sdk = null, pret = false, occupe = false, erreur = "", etape = "", boite = null, liste = null;
+  let C = null, E = {}, user = null, sdk = null, pret = false, occupe = false, erreur = "", etape = "", bilan = "", boite = null, liste = null;
   const p2 = n => String(n).padStart(2, "0");
   const ech = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dateFr = t => { const d = new Date(t); return `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
@@ -100,8 +100,10 @@ window.Nuage = (() => {
   }
 
   // ---- ménage, une fois par jour : tout pendant 2 jours, puis une par jour pendant 2 mois, puis une par mois pendant 1 an ; la dernière de chaque téléphone reste toujours ----
+  const plusRiche = l => l.filter(x => x.n > 0).sort((a, b) => b.n - a.n || b.t.localeCompare(a.t))[0];
   function aGarder(l, maintenant) {
-    const vus = new Set(), der = new Set(), ok = new Set();
+    const vus = new Set(), der = new Set(), ok = new Set(), riche = plusRiche(l);
+    if (riche) ok.add(riche.id); // celle qui connaît le plus de photos ne part jamais : si un téléphone perd les siennes, elles restent en ligne
     [...l].sort((a, b) => b.t.localeCompare(a.t)).forEach(x => {
       const age = maintenant - Date.parse(x.t); let garde = age < 2 * JOUR;
       if (!der.has(x.dev)) { der.add(x.dev); garde = true; }
@@ -113,7 +115,7 @@ window.Nuage = (() => {
   }
   async function menage() {
     if (Date.now() - (E.men || 0) < JOUR) return;
-    const l = (await lister("sauvegardes", ["t", "dev", "refs"])).map(x => ({ id: x.id, t: x.f.t.stringValue, dev: x.f.dev.stringValue, refs: (x.f.refs?.arrayValue?.values || []).map(v => v.stringValue) }));
+    const l = (await lister("sauvegardes", ["t", "dev", "refs", "n"])).map(x => ({ id: x.id, n: +x.f.n?.integerValue || 0, t: x.f.t.stringValue, dev: x.f.dev.stringValue, refs: (x.f.refs?.arrayValue?.values || []).map(v => v.stringValue) }));
     const ok = aGarder(l, Date.now());
     for (const x of l) if (!ok.has(x.id)) await effacer("sauvegardes", x.id);
     if (C.photos && ok.size) { // une photo ne part que si plus aucune sauvegarde gardée ne la connaît, et jamais avant 7 jours
@@ -123,14 +125,19 @@ window.Nuage = (() => {
     E.men = Date.now(); garder();
   }
 
-  const MOTS = { 401: "Connexion expirée. Reconnecte-toi.", 403: "Ce compte Google n'a pas accès. Connecte-toi avec le bon compte.", 429: "Limite gratuite du jour atteinte. Ça reprendra demain tout seul.", gros: "Données trop grosses pour la sauvegarde en ligne. Utilise le fichier Drive." };
-  const dire = e => { console.warn("nuage", e.code || e.name); return MOTS[e.code] || (navigator.onLine ? "Envoi interrompu. Ça réessaiera tout seul." : "Pas de réseau. Ça partira dès qu'il revient."); };
+  const MOTS = { 401: "Connexion expirée. Reconnecte-toi.", 403: "Ce compte Google n'a pas accès. Connecte-toi avec le bon compte.", 429: "Limite gratuite du jour atteinte. Ça reprendra demain tout seul.", place: "Mémoire du téléphone pleine. Fais de la place, puis touche « Récupérer les photos ».", gros: "Données trop grosses pour la sauvegarde en ligne. Utilise le fichier Drive." };
+  const dire = e => { console.warn("nuage", e.code || e.name); return MOTS[e.code] || (navigator.onLine ? (/^Télé|^Rech|Garde/.test(etape) ? "Téléchargement interrompu. Réessaie, ça reprend où ça s'est arrêté." : "Envoi interrompu. Ça réessaiera tout seul.") : "Pas de réseau. Ça partira dès qu'il revient."); };
+  const perdu = () => !!(C.photos && E.nb > 0 && C.photos.signe() === "");
   async function sync(main) {
     if (!user || occupe) return;
     if (!navigator.onLine) { if (main) { erreur = "Pas de réseau. Ça partira dès qu'il revient."; dessiner(); } return; }
     if (C.photos && C.photos.signe() == null) { if (!main) setTimeout(() => sync(), 5000); return; } // photos pas encore lues
     if (!main && C.vide(C.lire()) && !signePh()) return; // téléphone neuf : on n'envoie pas une app vide
-    occupe = true; erreur = ""; etape = "Envoi…"; dessiner();
+    if (perdu()) { // les photos ont disparu de ce téléphone : on n'envoie pas une sauvegarde sans photos à leur place
+      if (!main) { dessiner(); return; }
+      if (!confirm(`Ce téléphone n'a plus aucune photo, alors qu'il en avait ${E.nb}.\n\nPour les retrouver : Annuler, puis « Récupérer les photos ».\n\nSauvegarder quand même sans photos ?`)) return;
+    }
+    occupe = true; erreur = ""; bilan = ""; etape = "Envoi…"; dessiner();
     try {
       const ph = await fiches(); garder();
       if (main || change()) await envoyer(ph);
@@ -141,6 +148,40 @@ window.Nuage = (() => {
     occupe = false; etape = ""; dessiner();
   }
 
+  // ---- photos : va chercher en ligne celles qui manquent dans le téléphone, n'en efface aucune ----
+  async function lireUne(id) {
+    const f = (await api("GET", "sauvegardes/" + id)).fields; let u = deb64(f.z.bytesValue);
+    if (f.gz.booleanValue) u = await flux(u, new DecompressionStream("gzip"));
+    return JSON.parse(new TextDecoder().decode(u));
+  }
+  async function ramener(l) {
+    const la = new Set((await C.photos.fiches()).map(q => q.id)), a = l.filter(q => !la.has(q.id)); let n = 0, rate = 0;
+    try {
+      for (const q of a) {
+        etape = `Photos : ${n + rate + 1} sur ${a.length}… Garde l'app ouverte.`; dessiner(); let b;
+        try {
+          const bouts = []; let k = 1;
+          for (let i = 0; i < k; i++) { const d = (await api("GET", `photos/${q.sha}_${i}`, null, 180000)).fields; k = +d.k.integerValue; bouts.push(deb64(d.b.bytesValue)); }
+          b = new Blob(bouts, { type: q.type || "image/jpeg" }); if (await sha(await b.arrayBuffer()) !== q.sha) throw Object.assign(new Error("abîmée"), { code: 404 });
+        } catch (e) { if (e.code !== 404) throw e; rate++; continue; }
+        try { await C.photos.ajouter(q, b); n++; } catch (e) { throw Object.assign(new Error("place"), { code: "place" }); }
+      }
+    } finally { if (n) C.photos.fini(n); }
+    const s = x => x > 1 ? "s" : "";
+    return { n, rate, dit: a.length ? `${n} photo${s(n)} remise${s(n)}${rate ? `, ${rate} jamais arrivée${s(rate)} en ligne (essaie avec le fichier Drive)` : ""}` : `les ${l.length} photos sont déjà dans ce téléphone` };
+  }
+  async function recuperer() {
+    if (occupe) return;
+    occupe = true; erreur = ""; bilan = ""; etape = "Recherche des photos…"; dessiner();
+    try {
+      await charger(); const x = plusRiche(liste);
+      if (!x) bilan = "Aucune photo n'est en ligne. Essaie avec ton dernier fichier Drive : Importer, plus bas.";
+      else { const r = await ramener((await lireUne(x.id)).photos || []); bilan = `Sauvegarde du ${dateFr(x.t)} : ${r.dit}.`; }
+      C.message(bilan);
+    } catch (e) { erreur = e.code ? dire(e) : "Téléchargement interrompu. Réessaie."; C.message(erreur, true); }
+    occupe = false; etape = ""; dessiner();
+  }
+
   // ---- remettre une sauvegarde ----
   async function charger() {
     liste = (await lister("sauvegardes", ["t", "r", "v", "sur", "n"])).map(x => ({ id: x.id, t: x.f.t.stringValue, r: x.f.r?.stringValue || "", sur: x.f.sur?.stringValue || "", n: +x.f.n?.integerValue || 0 })).sort((a, b) => b.t.localeCompare(a.t));
@@ -148,25 +189,16 @@ window.Nuage = (() => {
   async function remettre(x) {
     if (occupe) return;
     if (!confirm(`Remettre la sauvegarde du ${dateFr(x.t)} ?\n(${x.r})\n\nTes données actuelles seront gardées dans « Copies avant import ».${C.photos ? " Aucune photo n'est effacée." : ""}`)) return;
-    occupe = true; erreur = ""; etape = "Téléchargement…"; dessiner(); let fini = "";
+    occupe = true; erreur = ""; bilan = ""; etape = "Téléchargement…"; dessiner();
     try {
-      const f = (await api("GET", "sauvegardes/" + x.id)).fields; let u = deb64(f.z.bytesValue);
-      if (f.gz.booleanValue) u = await flux(u, new DecompressionStream("gzip"));
-      const p = JSON.parse(new TextDecoder().decode(u)), non = C.valider(p.donnees); if (non) throw Object.assign(new Error(non), { code: "abime" });
+      const p = await lireUne(x.id), non = C.valider(p.donnees); if (non) throw Object.assign(new Error(non), { code: "abime" });
       if (!C.remplacer(p.donnees, "sauvegarde en ligne du " + dateFr(x.t))) { occupe = false; etape = ""; dessiner(); return; }
-      let n = 0, rate = 0; const la = C.photos ? new Set((await C.photos.fiches()).map(q => q.id)) : null, a = la ? (p.photos || []).filter(q => !la.has(q.id)) : [];
-      for (const q of a) {
-        etape = `Photos : ${n + rate + 1} sur ${a.length}…`; dessiner();
-        try {
-          const bouts = []; let k = 1;
-          for (let i = 0; i < k; i++) { const d = (await api("GET", `photos/${q.sha}_${i}`, null, 180000)).fields; k = +d.k.integerValue; bouts.push(deb64(d.b.bytesValue)); }
-          const b = new Blob(bouts, { type: q.type || "image/jpeg" }); if (await sha(await b.arrayBuffer()) !== q.sha) throw new Error("abîmée");
-          await C.photos.ajouter(q, b); n++;
-        } catch (e) { if (e.code && e.code !== 404) throw e; rate++; }
+      bilan = "Sauvegarde remise."; let rate = 0;
+      if (C.photos) {
+        if ((p.photos || []).length) { const r = await ramener(p.photos); rate = r.rate; bilan = `Sauvegarde remise : ${r.dit}.`; }
+        else bilan = "Sauvegarde remise. Elle ne contient aucune photo" + (plusRiche(liste || []) ? " : touche « Récupérer les photos »." : ".");
       }
-      if (n) C.photos.fini(n);
-      fini = "Sauvegarde remise" + (n ? ` · ${n} photo${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}` : "") + (rate ? `, ${rate} manquante${rate > 1 ? "s" : ""}` : "");
-      C.message(fini, !!rate);
+      C.message(bilan, !!rate);
     } catch (e) { erreur = e.code === "abime" ? "Sauvegarde illisible : rien n'a été changé." : e.code ? dire(e) : "Téléchargement interrompu. Réessaie."; C.message(erreur, true); }
     occupe = false; etape = ""; dessiner();
   }
@@ -199,8 +231,10 @@ window.Nuage = (() => {
     else {
       h += `<div class="sv-info">Dernière : <b>${E.t ? dateFr(E.t) : "pas encore"}</b>${occupe ? "" : E.t && !change() ? " · à jour" : " · des changements à envoyer"}</div>`;
       if (C.photos && E.nb != null) h += `<div class="sv-info">Photos : <b>${E.la} sur ${E.nb}</b> en ligne · ${mo(E.oct || 0)} sur 1 Go${E.att === "wifi" ? ". Le reste attend le Wi-Fi, ou touche Sauvegarder." : E.att === "plein" ? ". Place gratuite pleine : les autres restent dans le fichier Drive." : ""}</div>`;
+      if (perdu()) h += `<div class="sv-info nu-err">Ce téléphone n'a plus ses photos (il en avait ${E.nb}). Touche « Récupérer les photos ».</div>`;
+      if (bilan) h += `<div class="sv-info" role="status"><b>${ech(bilan)}</b></div>`;
       if (etape) h += `<div class="sv-info" role="status">${ech(etape)}</div>`; if (erreur) h += `<div class="sv-info nu-err">${ech(erreur)}</div>`;
-      h += `<div class="sv-btns"><button type="button" class="sv-btn sv-save" data-nu="save"${occupe ? " disabled" : ""}>Sauvegarder maintenant</button></div>
+      h += `<div class="sv-btns"><button type="button" class="sv-btn sv-save" data-nu="save"${occupe ? " disabled" : ""}>Sauvegarder maintenant</button>${C.photos ? `<button type="button" class="sv-btn" data-nu="ph"${occupe ? " disabled" : ""}>Récupérer les photos</button>` : ""}</div>
         <details class="sv-copies"${ouvert ? " open" : ""}><summary>Remettre une sauvegarde</summary>${!liste ? `<div class="sv-aide">${navigator.onLine ? "Chargement…" : "Il faut du réseau."}</div>` : !liste.length ? `<div class="sv-aide">Aucune pour l'instant.</div>`
         : `<select class="sv-choix" aria-label="Sauvegarde à remettre">${liste.map(x => `<option value="${x.id}">${dateFr(x.t)} · ${ech(x.sur)} · ${ech(x.r)}${C.photos ? ` · ${x.n} photo${x.n > 1 ? "s" : ""}` : ""}</option>`).join("")}</select><div class="sv-btns" style="margin-top:8px"><button type="button" class="sv-btn" data-nu="rem"${occupe ? " disabled" : ""}>Remettre celle-ci</button></div>`}</details>
         <div class="sv-aide">Compte : ${ech(user.email)} <button type="button" class="nu-lien" data-nu="out">Se déconnecter</button></div>`;
@@ -211,7 +245,7 @@ window.Nuage = (() => {
     if (det) { det.ontoggle = voir; if (ouvert) voir(); }
     boite.onclick = e => {
       const b = e.target.closest("[data-nu]"); if (!b) return; const a = b.dataset.nu;
-      if (a === "in") connecter(); else if (a === "save") sync(true);
+      if (a === "in") connecter(); else if (a === "save") sync(true); else if (a === "ph") recuperer();
       else if (a === "rem") { const x = liste.find(y => y.id === boite.querySelector("select").value); if (x) remettre(x); }
       else if (a === "out" && confirm("Se déconnecter de la sauvegarde en ligne ?\n\nÇa vaut pour Kardex et Planning sur ce téléphone. Rien n'est effacé, mais plus rien ne part tout seul.")) firebase.auth().signOut();
     };
