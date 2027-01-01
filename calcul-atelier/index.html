@@ -629,6 +629,40 @@ main { touch-action: pan-y pinch-zoom; }
 @media (max-width: 700px) { #p-iso .card { padding-top: 9px; padding-bottom: 9px; } }
 body { margin: 0; }
 #i-card.roue .cart .ts-sum p b { font: inherit; font-weight: 700; }
+/* Choisir un jeu */
+.pick2.p3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#j-card { max-width: 640px; margin: 0 auto; padding: 10px; }
+.jtop { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+.jdia { display: flex !important; flex-direction: row !important; align-items: center; gap: 4px !important; border: 1.5px solid var(--line); border-radius: 5px; background: var(--panel-2); padding-left: 9px; font: 700 18px var(--f-num) !important; color: var(--fg) !important; }
+.jdia input { border: 0; background: none; padding: 6px 4px; min-width: 0; width: 100%; min-height: 48px; font: 700 18px var(--f-num); }
+.jleg { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 8px 2px 5px; }
+.jleg i { width: 15px; height: 15px; flex: none; } .jleg em { margin-left: auto; font-style: normal; color: var(--muted); }
+.jleg .ha { border: 1.5px solid var(--ink); background: repeating-linear-gradient(45deg, var(--p1) 0 3px, var(--ink) 3px 4.5px); }
+.jleg .pl { margin-left: 8px; background: linear-gradient(90deg, var(--ok) 33%, var(--warn) 33% 66%, var(--bad) 66%); }
+#j-gr { touch-action: none; -webkit-tap-highlight-color: transparent; cursor: pointer; border-radius: 4px; -webkit-user-select: none; user-select: none; }
+#j-gr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#j-gr svg { display: block; width: 100%; height: auto; }
+#j-gr text { font: 500 13px var(--f-num); fill: var(--muted); } #j-gr text.b { font-weight: 700; fill: var(--fg); } #j-gr text.z { font-weight: 700; fill: var(--pt); }
+#j-gr .cod { display: flex; font: 700 13px/24px var(--f-num); } #j-gr .cod span { flex: none; font-weight: 500; color: var(--muted); }
+#j-gr .cod b { flex: 1 1 0; min-width: 0; text-align: center; border-radius: 3px; white-space: nowrap; }
+#j-gr .cod b.on { background: var(--ink); color: var(--panel) !important; }
+.jz { --z: var(--ok); } .jz.i { --z: var(--warn); } .jz.s { --z: var(--bad); }
+.jcarte { margin-top: 8px; border: 2px solid var(--z); border-radius: 4px; background: var(--panel-2); padding: 7px 9px; }
+.jcarte .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .jcarte .nm b { font: 800 19px/1.2 var(--f-display); color: var(--z); } .jcarte .nm span { font-size: 14px; text-align: right; }
+.jdeux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+.jdeux div { background: var(--panel); border: 1.5px solid transparent; border-radius: 4px; padding: 5px 8px; min-width: 0; } .jdeux div.faire { border-color: var(--accent); }
+.jdeux small { display: block; font-size: 13px; color: var(--muted); } .jdeux b { display: block; font: 800 20px/1.25 var(--f-num); } .jdeux span { font-size: 14px; }
+.jcarte p { margin: 0; font-size: 14.5px; } .jcarte p.w { color: var(--warn); font-weight: 600; }
+.jbas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; margin-top: 8px; } .jbas label { font-size: 13px; gap: 2px; } .jbas input { min-width: 0; min-height: 48px; padding: 8px 10px; } .jbas .tbtn { min-height: 48px; }
+.jerr { margin: 12px 2px; }
+.jtab { display: grid; gap: 0; padding-top: 8px; }
+.jtab .h, .jtab button { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px 66px; align-items: center; gap: 4px; }
+.jtab .h { font-size: 13px; color: var(--muted); padding: 0 6px 4px 16px; } .jtab .h span + span, .jtab button > b, .jtab button > i { text-align: center; } .jtab .h span:last-child { text-align: right; }
+.jtab button { appearance: none; min-height: 48px; padding: 3px 6px 3px 9px; border: 0; border-left: 7px solid var(--z); border-top: 1px solid var(--line); background: none; color: var(--fg); text-align: left; cursor: pointer; font: 500 13px/1.3 var(--f-body); }
+.jtab button[aria-current] { background: var(--panel-2); } .jtab button:focus-visible { outline-offset: -2px; }
+.jtab button span b { font-size: 15px; display: block; line-height: 1.2; } .jtab button span { color: var(--muted); } .jtab button span b { color: var(--fg); }
+.jtab button > b { font: 700 16px var(--f-num); } .jtab button > i { font: 700 16px var(--f-num); color: var(--z); } .jtab button em { font: 500 13.5px/1.3 var(--f-num); text-align: right; }
+@media (max-width: 340px) { #j-gr .cod, #j-gr text { font-size: 11.5px; } .pick2.p3 button { font-size: 14px; } .jdeux span { font-size: 13px; } .jdeux { gap: 6px; } .jtop { grid-template-columns: minmax(0, 1fr) 80px; } #j-side button { font-size: 14px; } }
 /* 5 onglets de même largeur : tout se voit, rien ne glisse */
 @media (max-width: 700px) { .bnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: hidden; } .bnav .tab { font-size: 13px; } }
 @media (max-width: 340px) { .bnav .tab { font-size: 12px; } }
@@ -800,6 +834,26 @@ body { margin: 0; }
         <p class="norm" id="i-norm"></p>
       </div>
       <div class="card" id="i-res" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- CHOISIR UN JEU : du très libre au pressé fort, avec les deux normes et les cotes -->
+  <section id="p-jeu" role="tabpanel" hidden>
+    <div class="card" id="j-card">
+      <div class="jtop">
+        <div class="pick2" id="j-side" role="group" aria-label="Pièce déjà faite"><button type="button" data-s="hole">Trou déjà fait</button><button type="button" data-s="shaft">Arbre déjà fait</button></div>
+        <label class="jdia"><span aria-hidden="true">Ø</span><input id="j-nom" inputmode="decimal" value="20" aria-label="Ø nominal en mm"></label>
+      </div>
+      <p class="jerr" id="j-err" hidden></p>
+      <div id="j-ok">
+        <div class="jleg"><i class="ha"></i>Trou (femelle)<i class="pl"></i>Arbre (mâle)<em>mm</em></div>
+        <div id="j-gr" role="slider" tabindex="0" aria-label="Ajustement, du plus libre au plus serré" aria-valuemin="1" aria-valuemax="11"></div>
+        <div id="j-res" aria-live="polite"></div>
+      </div>
+      <div class="jbas">
+        <label><span id="j-mes-l">Trou mesuré</span><input id="j-mes" inputmode="decimal" placeholder="facultatif"></label>
+        <button type="button" class="tbtn" id="j-tab">Petit tableau</button>
+      </div>
     </div>
   </section>
 
@@ -1761,7 +1815,7 @@ if (typeof module !== "undefined") module.exports = Calc;
   /* Onglets */
   var tabs = document.querySelectorAll(".tab");
   // 5 onglets : chacun regroupe une ou plusieurs pages, la dernière ouverte revient
-  var GROUP = { gen: "iso", thr: "vis", tq: "vis" };
+  var GROUP = { gen: "iso", jeu: "iso", thr: "vis", tq: "vis" };
   function groupOf(name) { return GROUP[name] || name; }
   function openGroup(g) { var l = load("grp." + g); showTab(l && groupOf(l) === g && $("p-" + l) ? l : g === "vis" ? "thr" : g); }
   function showTab(name) {
@@ -2225,7 +2279,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     }).join("") + '</div><h2 style="margin-top:18px">Saisie des chiffres (téléphone)</h2><div class="setopt" id="set-pad">' +
       '<button type="button" data-p="on" aria-pressed="' + (padPref === "on") + '">Pavé numérique de l\'app<small>gros chiffres, touche +/−, le clavier du téléphone ne s\'ouvre pas</small></button>' +
       '<button type="button" data-p="off" aria-pressed="' + (padPref === "off") + '">Clavier du téléphone<small>les barres du bas se cachent pendant la saisie</small></button></div>' +
-      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.5.0</b><ul><li>En bas : 5 onglets au lieu de 8, tout se voit d\'un coup. Vis, taraudage et couple sont ensemble, les deux pages de tolérances aussi.</li><li>Trigo et Vis : touche le nom de la page pour ouvrir la liste, ou utilise les flèches.</li><li>Glisser à gauche ou à droite marche dans toute la page.</li><li>Tolérances : roulettes redessinées dans le style du plan.</li></ul><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : cuves en acier, vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Émulsion : niveau du bac en 1/4, 1/3, 1/2, 2/3 ou 3/4, et le % à mettre reste entre un minimum et un maximum, jamais d\'eau pure.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
+      '<p class="note">Les réponses du pas à pas restent en mémoire pour la cote en cours.</p>' + emuSetHtml() + '<h2 style="margin-top:18px">Notes de version</h2><div class="notes"><b>1.6.0</b><ul><li>Tolérances : nouvelle page « Choisir un jeu ». Trou ou arbre déjà fait, du très libre au pressé fort : les deux normes, les cotes et le montage.</li><li>Glisse le doigt sur le dessin pour comparer, ou ouvre le petit tableau.</li><li>Pièce déjà mesurée : tape sa cote, l\'app recalcule celle de l\'autre.</li></ul><b>1.5.0</b><ul><li>En bas : 5 onglets au lieu de 8, tout se voit d\'un coup. Vis, taraudage et couple sont ensemble, les deux pages de tolérances aussi.</li><li>Trigo et Vis : touche le nom de la page pour ouvrir la liste, ou utilise les flèches.</li><li>Glisser à gauche ou à droite marche dans toute la page.</li><li>Tolérances : roulettes redessinées dans le style du plan.</li></ul><b>1.4.0</b><ul><li>Nouveau style « plan d\'atelier » : plan bleu ou papier ancien (Paramètres, Thème).</li><li>Dessins refaits : cuves en acier, vis en 3D avec leur filetage, une pièce par forme dans Corriger, coupes propres avec les cotes à côté.</li><li>Tolérances : image du trou et de l\'arbre, dessin avec le mini et le maxi.</li><li>Émulsion : niveau du bac en 1/4, 1/3, 1/2, 2/3 ou 3/4, et le % à mettre reste entre un minimum et un maximum, jamais d\'eau pure.</li><li>Paramètres : le son peut être coupé.</li></ul><b>1.3.1 (page de test)</b><ul><li>Couleurs pleines partout : plus aucune transparence dans les dessins ni les encadrés.</li><li>Bac d\'émulsion : graduations 25 / 50 / 75 sorties du bac, en gris, lisibles ; volume écrit en foncé sur le liquide.</li><li>Triangle : la valeur calculée s\'écrit aussi en orange dans les cases vides.</li><li>Paramètres : concentration voulue (7 %), facteur de l\'huile et bacs des machines. Émulsion : on choisit la machine et le remplissage en %, les litres sont indicatifs.</li><li>Émulsion, Corriger le bac : l\'app calcule à quel % d\'huile préparer l\'appoint pour remplir le bac jusqu\'en haut et arriver pile à la cible (litres d\'huile et d\'eau donnés).</li><li>Menus déroulants maison partout : la liste s\'ouvre sous la case, on touche, ça se referme (plus de fenêtre du téléphone). Traitements écrits dans leur couleur : or, argent, nickel, zinc, chrome.</li><li>Pièces 3D (Quelle forme, perçages, vis) : plus d\'ombres noires, faces internes en gris clair, la partie concernée entièrement en couleur.</li></ul><b>1.3</b><ul><li>Tolérances : roulettes Lettre et Qualité IT, grand affichage de la cote avec ses écarts, résumé et tranche ISO sur la même page.</li><li>ISO 2768 sur sa propre page.</li><li>Nouvelle page Couple de serrage (M3 à M20, 8.8 / 10.9 / 12.9).</li><li>Recherche (loupe en haut) : M8, 20 H7, 45… ouvre la bonne page déjà remplie.</li><li>Une chose par page (petits boutons en haut) dans Trigo, Taraudage, Vis et Émulsion.</li><li>Dessins qui suivent les chiffres : chanfrein, fraise à chanfreiner, filetage, profondeur de perçage, chanfrein d\'entrée, lamage, fraisure, bacs d\'émulsion.</li><li>Quelle forme : une grande pièce 3D à la fois, flèches ou glisser, avec explication.</li><li>Tolérances et ISO 2768 : une seule carte chacune, page verrouillée (rien ne défile)</li><li>Tolérances : tout sur un seul écran (milieu, écarts, ajustement, cote mesurée).</li><li>Dessins en 3D écorchés : filetage, profondeur, chanfrein d\'entrée, lamage, fraisure, chanfrein, fraise à chanfreiner.</li><li>Couple : têtes de vis seules en 3D, en grand. ISO 2768 : résultats en haut, réglages en bas, panneau d\'info.</li><li>Lamage et fraisure : vis en acier, pièce hachurée. Onglet Surépaisseur retiré.</li><li>Rangée de trous, et symbole d\'origine pièce sur les dessins de trous ; chiffres plus grands.</li><li>Retour du téléphone : revient en arrière dans l\'app, 2 appuis pour quitter. Effets d\'appui, vibration, pavé numérique animé.</li></ul><b>1.2.1</b><ul><li>Fonctionne hors ligne. Zoom limité à 2×.</li></ul></div>';
   }
   $("b-set").addEventListener("click", function () {
     openTable("Paramètres", "", settingsHtml()); emuSetBind();
@@ -2995,11 +3049,11 @@ if (typeof module !== "undefined") module.exports = Calc;
     S.subShow = show;
     var s0 = Number(load("sub." + sec)); show(s0 >= 0 && s0 < list.length ? s0 : 0, true);
   });
-  // Pages d'un onglet : [section, page, nom, ce qu'on y trouve, dessin, titre de la liste]. 2 pages : deux boutons. Plus : le nom, une liste, et les flèches.
+  // Pages d'un onglet : [section, page, nom, ce qu'on y trouve, dessin, titre de la liste]. 2 ou 3 pages : des boutons. Plus : le nom, une liste, et les flèches.
   function pageIco(d) { return '<svg viewBox="0 0 48 36" aria-hidden="true">' + d + '</svg>'; }
   var HATCH = ' class="f"', HOTL = ' class="h"';
   var PAGES = {
-    iso: [["iso", 0, "Ajustements", "H7, g6…"], ["gen", 0, "Générales", "ISO 2768"]],
+    iso: [["iso", 0, "Ajustements"], ["jeu", 0, "Choisir un jeu"], ["gen", 0, "Générales"]],
     emu: [["emu", 0, "Corriger le bac"], ["emu", 1, "Mélange"]],
     vis: [
       ["thr", 0, "Filetage", "perçage avant taraudage", '<path' + HATCH + ' d="M6 5h9l3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3v2H6zM42 5h-9l-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3v2h9z"/><path' + HOTL + ' d="M18 33h12"/>', "Taraudage"],
@@ -3030,8 +3084,8 @@ if (typeof module !== "undefined") module.exports = Calc;
   function drawPick() {
     var l = typeof PAGES === "object" && PAGES[groupOf(curTab)]; if (!pick) return; pick.hidden = !l; if (!l) return;
     var i = pageAt(), x = l[i], foc = pick.contains(document.activeElement) && document.activeElement.className;
-    pick.innerHTML = l.length === 2
-      ? '<div class="pick2" role="group">' + l.map(function (y, j) { return '<button type="button" data-p="' + j + '" aria-pressed="' + (j === i) + '">' + y[2] + (y[3] ? ' <small>' + y[3] + '</small>' : '') + '</button>'; }).join("") + '</div>'
+    pick.innerHTML = l.length <= 3
+      ? '<div class="pick2' + (l.length === 3 ? " p3" : "") + '" role="group">' + l.map(function (y, j) { return '<button type="button" data-p="' + j + '" aria-pressed="' + (j === i) + '">' + y[2] + (y[3] ? ' <small>' + y[3] + '</small>' : '') + '</button>'; }).join("") + '</div>'
       : '<div class="pickn"><button type="button" class="pa" data-p="' + (i - 1) + '" aria-label="Page d\'avant"' + (i ? '' : ' disabled') + '>‹</button><button type="button" class="pl" aria-haspopup="dialog">' + pageIco(x[4]) + '<span>' + (x[0] === "tq" && !x[1] ? "Couple : la vis" : x[2]) + '</span><i>▾</i></button><button type="button" class="pa" data-p="' + (i + 1) + '" aria-label="Page d\'après"' + (i < l.length - 1 ? '' : ' disabled') + '>›</button></div>';
     if (foc) { var f = pick.getElementsByClassName(foc)[0]; if (f && !f.disabled) f.focus({ preventScroll: true }); }
   }
@@ -3044,6 +3098,105 @@ if (typeof module !== "undefined") module.exports = Calc;
   });
   $("m-body").addEventListener("click", function (e) { var b = e.target.closest(".plist button"); if (b) { closeTable(); goPage(Number(b.dataset.p)); } });
 
+  /* ---- Choisir un jeu : on part de la pièce déjà faite et de ce qu'on veut sentir au montage ---- */
+  // nom, trou et arbre quand le trou est fait (alésage normal), trou et arbre quand l'arbre est fait (arbre normal), montage
+  var JEUX = [["Très libre", "H9", "d9", "D10", "h9", "À la main"], ["Libre, ça tourne", "H8", "e8", "E8", "h6", "À la main"], ["Tournant graissé", "H8", "f7", "F8", "h6", "À la main"],
+    ["Glissant précis", "H7", "g6", "G7", "h6", "À la main"], ["Glissant juste", "H7", "h6", "H7", "h6", "À la main"], ["Incertain léger", "H7", "js6", "JS7", "h6", "À la main"],
+    ["Léger maillet", "H7", "k6", "K7", "h6", "Au maillet"], ["Chassé, démontable", "H7", "m6", "M7", "h6", "Au maillet"], ["Chassé dur", "H7", "n6", "N7", "h6", "Petite presse"],
+    ["Pressé", "H7", "p6", "P7", "h6", "À la presse"], ["Pressé fort", "H7", "s6", "S7", "h6", "Presse ou à chaud"]];
+  var JK = { j: ["var(--ok)", "JEU", "Jeu"], i: ["var(--warn)", "INCERTAIN", "Du serrage au jeu"], s: ["var(--bad)", "SERRÉ", "Serrage"] };
+  var jSide = load("jeu.side") === "shaft" ? "shaft" : "hole", jSel = Number(load("jeu.sel") || 3), jRows = null;
+  if (!(jSel >= 0 && jSel < JEUX.length)) jSel = 3;
+  if (load("jeu.nom")) $("j-nom").value = load("jeu.nom");
+  function jKind(a, b) { return a >= 0 ? "j" : b <= 0 ? "s" : "i"; }
+  function jCalc() {
+    var d = num($("j-nom").value), sh = jSide === "shaft"; if (isNaN(d)) return { error: "Saisis le Ø nominal." };
+    var l = [], err = null;
+    JEUX.forEach(function (x) {
+      var h = Calc.iso(d, x[sh ? 3 : 1]), b = Calc.iso(d, x[sh ? 4 : 2]); if (h.error || b.error) { err = err || h.error || b.error; return; }
+      var a = h.lo - b.up, c = h.up - b.lo; l.push({ n: x[0], m: x[5], F: x[sh ? 3 : 1], M: x[sh ? 4 : 2], h: h, b: b, min: a, max: c, k: jKind(a, c) });
+    });
+    return err ? { error: err } : { d: d, l: l };
+  }
+  function jPick(i, bruit) { i = Math.max(0, Math.min(JEUX.length - 1, i)); if (i === jSel) return; jSel = i; store("jeu.sel", i); if (bruit) { clac(); buzz(6); } jMark(); jCard(); }
+  // abscisse : les 11 choix ; ordonnée : écart en mm autour du Ø nominal
+  function drawJeu() {
+    var r = jCalc(), G = $("j-gr"); jRows = r.error ? null : r;
+    document.querySelectorAll("#j-side button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.s === jSide ? "true" : "false"); });
+    $("j-mes-l").textContent = jSide === "hole" ? "Trou mesuré" : "Arbre mesuré";
+    $("j-err").hidden = !r.error; $("j-ok").hidden = !!r.error; $("j-err").textContent = r.error || "";
+    if (r.error) return;
+    var l = r.l, W = Math.max(240, G.clientWidth || 360), H = Math.max(105, Math.min(270, window.innerHeight - 575)), x0 = W < 300 ? 42 : 47, cw = (W - x0) / l.length, top = 19;
+    var hi = 0, lo = 0; l.forEach(function (x) { hi = Math.max(hi, x.h.up, x.b.up); lo = Math.min(lo, x.h.lo, x.b.lo); });
+    var mg = (hi - lo) * .04, y = function (v) { return top + 2 + (hi + mg - v) / (hi - lo + 2 * mg) * (H - top - 2); };
+    var p = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), st = [1, 2, 5, 10].map(function (k) { return k * p; }).filter(function (k) { return (hi - lo) / k <= 5; })[0], o = "", v, i, j;
+    for (i = 0; i < l.length; i = j) { // zones de couleur
+      for (j = i; j < l.length && l[j].k === l[i].k; j++);
+      var c = JK[l[i].k], zx = ' x="' + n1(x0 + i * cw) + '" width="' + n1((j - i) * cw) + '" y="0"';
+      o += '<rect' + zx + ' height="' + H + '" fill="' + c[0] + '" opacity=".14"/><rect' + zx + ' height="' + top + '" fill="' + c[0] + '"/>' + ((j - i) * cw > c[1].length * 9 + 4 ? '<text class="z" text-anchor="middle" x="' + n1(x0 + (i + j) / 2 * cw) + '" y="14.5">' + c[1] + '</text>' : '');
+    }
+    for (v = Math.ceil(lo / st) * st; v <= hi + .001; v += st) {
+      if (Math.abs(v) < st / 2) continue;
+      o += '<path d="M' + x0 + ' ' + n1(y(v)) + 'H' + W + '" stroke="var(--line)" opacity=".4"/>';
+      if (Math.abs(y(v) - y(0)) > 15 && y(v) > top + 6) o += '<text text-anchor="end" x="' + (x0 - 4) + '" y="' + n1(y(v) + 4.5) + '">' + (v > 0 ? "+" : "−") + fmt(Math.abs(v) / 1000, st % 10 ? 3 : 2) + '</text>';
+    }
+    o += '<rect class="jcur" y="' + (top + 1) + '" width="' + n1(cw - 2) + '" height="' + (H - top - 2) + '" rx="3" fill="var(--ink)" fill-opacity=".15" stroke="var(--ink)" stroke-width="2"/>';
+    l.forEach(function (x, i) {
+      var X = x0 + i * cw + 3, w = (cw - 7) / 2;
+      o += '<rect x="' + n1(X) + '" y="' + n1(y(x.h.up)) + '" width="' + n1(w) + '" height="' + n1(Math.max(2, y(x.h.lo) - y(x.h.up))) + '" fill="url(#j-ha)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<rect x="' + n1(X + w + 1) + '" y="' + n1(y(x.b.up)) + '" width="' + n1(w) + '" height="' + n1(Math.max(2, y(x.b.lo) - y(x.b.up))) + '" fill="' + JK[x.k][0] + '"/>';
+    });
+    o += '<path d="M' + x0 + ' ' + n1(y(0)) + 'H' + W + '" stroke="var(--ink)" stroke-width="2"/><text class="b" text-anchor="end" x="' + (x0 - 4) + '" y="' + n1(y(0) + 4.5) + '">Ø ' + f2(r.d, 2) + '</text>';
+    function cod(n, k) { return '<div class="cod"><span style="width:' + x0 + 'px">' + n + '</span>' + l.map(function (x) { return '<b' + (k === "M" ? ' style="color:' + JK[x.k][0] + '"' : '') + '>' + x[k] + '</b>'; }).join("") + '</div>'; }
+    G.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><pattern id="j-ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--p1)"/><path d="M0 0V5" stroke="var(--ink)" stroke-width="1.6"/></pattern></defs>' + o + '</svg>' + cod("Trou", "F") + cod("Arbre", "M");
+    G.dataset.x0 = x0 / W; G.dataset.w = W; jMark(); jCard();
+  }
+  function jMark() {
+    var G = $("j-gr"), c = G.querySelector(".jcur"); if (!c || !jRows) return;
+    var W = G.querySelector("svg").viewBox.baseVal.width, x0 = Number(G.dataset.x0) * W; c.setAttribute("x", n1(x0 + jSel * (W - x0) / JEUX.length + 1));
+    G.querySelectorAll(".cod").forEach(function (r) { r.querySelectorAll("b").forEach(function (b, i) { b.className = i === jSel ? "on" : ""; }); });
+    var x = jRows.l[jSel]; G.setAttribute("aria-valuenow", jSel + 1); G.setAttribute("aria-valuetext", x.n + ", " + x.F + " " + x.M);
+  }
+  function jSg(v) { return Math.abs(v) < .05 ? "0" : dev(v); }
+  function jCard() {
+    if (!jRows) return; var x = jRows.l[jSel], d = jRows.d, hole = jSide === "hole", mes = num($("j-mes").value), D = f2(d, 3), a = x.min, b = x.max, note = "";
+    var C = { h: [d + x.h.lo / 1000, d + x.h.up / 1000], b: [d + x.b.lo / 1000, d + x.b.up / 1000] }, fait = hole ? "h" : "b", autre = hole ? "b" : "h", mOk = false;
+    if (!isNaN(mes)) {
+      var ech = (x.h.it + x.b.it) / 1000;
+      if (Math.abs(mes - (C[fait][0] + C[fait][1]) / 2) > Math.max(.2, ech * 4)) note = '<p class="w">' + f2(mes, 3) + ' est trop loin de Ø ' + D + ' : vérifie la mesure.</p>';
+      else { // même position au milieu de la tolérance, décalée sur la cote réelle ; arrondi au micron
+        mOk = true; var dec = mes - (C[fait][0] + C[fait][1]) / 2, dans = mes >= C[fait][0] - 1e-9 && mes <= C[fait][1] + 1e-9;
+        C[autre] = C[autre].map(function (v) { return Math.round((v + dec) * 1000) / 1000; });
+        a = Math.round((hole ? mes - C.b[1] : C.h[0] - mes) * 1e4) / 10; b = Math.round((hole ? mes - C.b[0] : C.h[1] - mes) * 1e4) / 10;
+        if (!dans) note = '<p class="w">' + (hole ? "Trou" : "Arbre") + ' hors ' + (hole ? x.F : x.M) + ', mais le jeu reste bon avec ces cotes.</p>';
+      }
+    }
+    var k = jKind(a, b);
+    function bloc(t, code, c, q) { var me = mOk && q === fait; return '<div' + (q === autre ? ' class="faire"' : '') + '><small>' + t + (q === autre ? ' à faire' : '') + '</small><b>' + D + ' ' + code + '</b><span>' + (me ? 'mesuré ' + mm4(mes) : mm4(c[0]) + ' à ' + mm4(c[1])) + '</span></div>'; }
+    $("j-res").innerHTML = '<div class="jcarte jz ' + x.k + '"><div class="nm"><b>' + x.n + '</b><span>' + x.m + '</span></div><div class="jdeux">' + bloc("Femelle · trou", x.F, C.h, "h") + bloc("Mâle · arbre", x.M, C.b, "b") + '</div>' +
+      '<p>' + JK[k][2] + ' : <b>' + jSg(a) + ' à ' + jSg(b) + ' mm</b></p>' + note + '</div>';
+  }
+  (function () {
+    var G = $("j-gr"), on = false;
+    function at(e) { var r = G.getBoundingClientRect(), x0 = Number(G.dataset.x0) * r.width, x = e.clientX - r.left - x0; if (x < -8) return; jPick(Math.floor(Math.max(0, x) / (r.width - x0) * JEUX.length), true); }
+    G.addEventListener("pointerdown", function (e) { on = true; try { G.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    G.addEventListener("pointermove", function (e) { if (on) at(e); });
+    ["pointerup", "pointercancel"].forEach(function (t) { G.addEventListener(t, function () { on = false; }); });
+    G.addEventListener("keydown", function (e) { var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (k) { e.preventDefault(); jPick(jSel + k, true); } });
+    document.querySelectorAll("#j-side button").forEach(function (b) { b.addEventListener("click", function () { if (jSide === b.dataset.s) return; jSide = b.dataset.s; store("jeu.side", jSide); $("j-mes").value = ""; clac(); drawJeu(); }); });
+    $("j-nom").addEventListener("input", function () { store("jeu.nom", this.value); $("j-mes").value = ""; drawJeu(); });
+    $("j-mes").addEventListener("input", jCard);
+    $("j-tab").addEventListener("click", function () {
+      var r = jCalc(); if (r.error) { toast(r.error); return; }
+      openTable("Jeux et serrages, Ø\u00a0" + f2(r.d, 3), NORMS.YEARS.iso286, '<div class="jtab"><div class="h"><span>' + (jSide === "hole" ? "Trou" : "Arbre") + ' déjà fait</span><span>Trou</span><span>Arbre</span><span>Jeu (mm)</span></div>' +
+        r.l.map(function (x, i) { return '<button type="button" class="jz ' + x.k + '" data-j="' + i + '"' + (i === jSel ? ' aria-current="true"' : '') + '><span><b>' + x.n + '</b>' + x.m + '</span><b>' + x.F + '</b><i style="font-style:normal">' + x.M + '</i><em style="font-style:normal">' + jSg(x.min) + '<br>' + jSg(x.max) + '</em></button>'; }).join("") + '</div><p class="hint">+ : jeu, − : serrage. Touche une ligne pour la voir sur le dessin. Les noms sont des repères d\'atelier, pas des mots de la norme.</p>');
+    });
+    $("m-body").addEventListener("click", function (e) { var b = e.target.closest(".jtab button"); if (b) { closeTable(); jPick(Number(b.dataset.j), true); } });
+    // la page s'est resserrée ou élargie : le dessin reprend la largeur, les textes gardent leur taille
+    if (window.ResizeObserver) new ResizeObserver(function () { var c = G.clientWidth; if (c > 240 && Math.abs(c - Number(G.dataset.w)) > 5) requestAnimationFrame(drawJeu); }).observe(G);
+    var w = window.innerWidth, h = window.innerHeight; window.addEventListener("resize", function () { if (curTab !== "jeu" || (Math.abs(innerWidth - w) < 2 && Math.abs(innerHeight - h) < 90)) return; w = innerWidth; h = innerHeight; drawJeu(); });
+  })();
+
   /* ---- Retour du téléphone : ferme ce qui est ouvert, revient en arrière, et 2 appuis pour quitter ---- */
   var tabHist = [], _showTab = showTab;
   showTab = function (name, back) {
@@ -3054,6 +3207,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     $("b-find").setAttribute("aria-pressed", name === "find" ? "true" : "false");
     var p = $("p-" + name); if (p) { p.classList.remove("secin"); void p.offsetWidth; p.classList.add("secin"); }
     if (name === "iso") requestAnimationFrame(function () { drumsTo(false); });
+    if (name === "jeu") drawJeu();
   };
   function backNeed() {
     return !!((window.ddOpen && ddOpen()) || kpTarget || !$("modal").hidden || (curTab === "corr" && isWiz() && wizStep > 1) || (subCur[curTab] > 0) || curTab !== "corr");
@@ -3558,9 +3712,11 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
     if (n) {
       var L = Number(n[1]);
       R.push(["Tolérances", "Ø " + f2(L, 3) + " " + $("i-code").value, "ISO 286", function () { goFill("iso", null, function () { $("i-nom").value = String(L).replace(".", ","); fire("i-nom"); }); }]);
+      R.push(["Choisir un jeu", "Ø " + f2(L, 3), "du glissant au pressé", function () { goFill("jeu", null, function () { $("j-nom").value = String(L).replace(".", ","); fire("j-nom"); }); }]);
       var g = NORMS.iso2768(L, "m");
       R.push(["ISO 2768", "Cote " + f2(L, 3) + " mm, classe m", g.error ? "hors tableau" : "± " + f2(g.lin, 2), function () { goFill("gen", null, function () { $("n-len").value = String(L).replace(".", ","); fire("n-len"); }); }]);
     }
+    if (/^(jeu|ajust|gliss|incert|chass|press|serr|mail|tourn|libre)/i.test(q)) R.push(["Tolérances", "Choisir un jeu", "du glissant au pressé", function () { goFill("jeu", null, function () {}); }]);
     if (!q) { o.innerHTML = '<p class="hint">Tape une taille de vis (M8, M5 × 0,5), une tolérance (20 H7) ou une cote (45).</p>'; return; }
     if (!R.length) { o.innerHTML = '<p class="hint">Rien trouvé pour « ' + escapeHtml(q) + ' ». Essaie M8, 20 H7 ou 45.</p>'; return; }
     o.innerHTML = '<div class="findl">' + R.map(function (x, i) { return '<button type="button" class="findr" data-i="' + i + '"><small>' + x[0] + '</small><b>' + x[1] + '</b><span>' + x[2] + '</span><i aria-hidden="true">›</i></button>'; }).join("") + '</div>';
@@ -3735,7 +3891,7 @@ retour(backStep, backNeed, function () { toast("Appuie encore sur Retour pour qu
   /* ---- Glisser à gauche / à droite n'importe où dans la page : page suivante ou précédente du même onglet ---- */
   (function () {
     var M = document.querySelector("main"), st = null;
-    M.addEventListener("pointerdown", function (e) { st = e.isPrimary && PAGES[groupOf(curTab)] && !e.target.closest(".emudrag, .whl, .tblpg, .tblwrap, .modal, .isob") ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
+    M.addEventListener("pointerdown", function (e) { st = e.isPrimary && PAGES[groupOf(curTab)] && !e.target.closest(".emudrag, .whl, .tblpg, .tblwrap, .modal, .isob, #j-gr") ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
     M.addEventListener("pointerup", function (e) {
       if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t; st = null;
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4 || dt > 1200) return;
