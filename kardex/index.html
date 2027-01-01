@@ -985,7 +985,7 @@ const Sauvegarde = (() => {
 const CATS=[[1, "Divers", "#db0fca"], [2, "Fraises", "#DDD9C3"], [4, "Tournage", "#DBEEF4"], [6, "Tarauds, alésoirs, Helicoil", "#E6E0EC"], [10, "Outils rotatifs", "#B7DEE8"], [13, "Vis inox", "#00B0F0"], [14, "Vis acier", "#58B600"], [15, "Bois et autres vis", "#FFFF00"], [16, "Goupilles, rivets, ressorts", "#C77B4A"], [99, "Étaux, mors, fraiseuses", "#0C4DE4"], [100, "Colles, scotch, joints", "#9F0EE1"], [101, "Machines à batterie", "#09DC2C"], [102, "Machines 220V", "#3A8830"], [103, "Levage", "#08f7e7"], [105, "Pneumatique", "#3EB3D0"], [106, "Mèches et forets", "#8662ea"], [107, "Clés et douilles", "#ff0080"], [108, "Outils à main", "#00FA79"], [109, "Mesure", "#E4F21C"]];
 const ARTS=[[119, "Laboratoire", 1, 1], [415, "M6", 13, 39], [416, "M6", 14, 49], [417, "Loupe", 1, 32], [418, "Fraises Inox", 2, 2], [419, "Fraises à Rayon", 2, 2], [420, "Fraise en \"T\"", 2, 2], [421, "Fraises Aluminium", 2, 3], [422, "Chargeur Batteries", 102, 24], [423, "M5", 14, 48], [424, "Matériel de Tournage", 4, 14], [425, "Plaquettes", 4, 6], [426, "M10", 14, 51], [427, "M12", 14, 52], [428, "M14", 14, 52], [429, "M16", 14, 28], [430, "M24", 14, 28], [431, "M8", 14, 50], [433, "Rondelles M8", 14, 53], [434, "M4", 14, 47], [435, "M3", 14, 46], [436, "M1 à M2.5", 14, 45], [437, "Plateau magnétique", 99, 15], [438, "Matériel fraiseuses", 99, 15], [439, "Equerre de fraisage", 99, 36], [440, "M5", 13, 37], [441, "M8", 13, 40], [442, "M10", 13, 41], [443, "M4", 13, 38], [444, "M4 Poulets", 13, 38], [445, "Péteuse", 105, 11], [446, "Outils pneumatiques", 105, 11], [447, "Reserve scotch", 100, 25], [448, "DMU 50", 99, 25], [449, "M12", 13, 42], [450, "M14", 13, 42], [451, "Fils ressort Inox", 13, 42], [452, "Billes INOX", 13, 42], [453, "Goupilles Inox", 100, 42], [454, "Ressorts Inox", 100, 42], [455, "M2 à M3", 13, 29], [456, "NEF 400", 4, 54], [457, "Tasseau FP4", 99, 54], [458, "Dremel® 12V", 101, 20], [459, "Dremel 220V😂", 102, 20], [460, "Thermogun", 102, 20], [462, "Crayon électrique", 102, 20], [463, "Fer à souder", 102, 24], [464, "Rivet pop", 100, 33], [465, "Tubtara", 100, 33], [466, "Tarauds M2 à M10", 6, 21], [467, "Queues de cochon🐷", 6, 21], [468, "Scotch doubles face", 100, 56], [469, "Mini-Grip", 100, 56], [470, "Rubalise", 100, 56], [471, "Elastique", 100, 56], [472, "Clinquant", 100, 58], [473, "Cuivre Béryllium", 100, 58], [474, "O-ring", 100, 30], [475, "Brides métalliques", 100, 30], [476, "Joints", 100, 30], [477, "Span-Set® ", 103, 27], [478, "Torx", 15, 44], [479, "Vis à bois", 15, 44], [480, "Clous", 15, 44], [482, "M7", 15, 26], [483, "Goupilles Acier", 15, 55], [484, "Rivets", 15, 55], [485, "Bouterolle", 15, 55], [486, "cordes", 100, 56], [487, "Ficelles", 100, 56], [488, "Visseuses Makita", 101, 13], [489, "Meuleuse", 101, 13], [490, "Scie sabre", 102, 13], [491, "Perforateur + Aspir.", 101, 13], [492, "Sauteuse", 101, 13], [493, "Talkie-Walkie", 101, 24], [494, "Vis Amercaines", 15, 26], [495, "Spécial", 15, 26], [496, "Niveau à bulle", 109, 32], [498, "Mètre à ruban", 109, 32], [499, "Chevillière", 109, 32], [500, "Fil à plomb", 109, 32], [501, "Règle 1000mm", 109, 32], [502, "Règle 1500mm", 109, 32], [503, "Camera-Thermo", 109, 32], [504, "Mèches laiton", 106, 23], [505, "Mèche longue", 106, 23], [506, "Métrique fin", 6, 17], [507, "Tarauds spéciaux", 6, 17], [508, "Tarauds", 6, 17], [509, "Alesoirs:...", 6, 22], [510, "Fraise pivots/Stock", 106, 22], [511, "Mèches à centrer", 106, 22], [512, "Vérins", 103, 27], [513, "Anneau de levage", 103, 27], [514, "Patins", 103, 27], [515, "Cordes", 103, 27], [516, "Levage palonnier", 103, 16], [517, "Patins Vert", 103, 16], [518, "Grandes sangles Span", 103, 16], [519, "Mèche NC", 106, 5], [520, "Courte de Ø1 à Ø10", 106, 5], [521, "Long de Ø1 à Ø13", 106, 4], [522, "Cles à Cliquets", 107, 7], [523, " Cles à œil", 107, 7], [524, "Cles à fourche", 107, 7], [525, "Cles dynamométriques", 107, 8], [526, "Douilles 3/4", 107, 8], [527, "Soldes de Vis", 15, 57], [528, "Rondelles ressort", 15, 57], [529, "Bellevilles", 15, 57], [530, "Seeger", 15, 57], [531, "Insert métrique", 15, 57], [532, "Pistolet silicone", 1, 31], [534, "Lève panneau", 103, 31], [535, "Fraise scie", 2, 18], [536, "Fraise Modulaire", 2, 18], [537, "Fraise Rayon", 2, 18], [538, "Fraise de forme", 2, 18], [539, "Fraise surfacer", 2, 18], [540, "Fraise Bricolage", 2, 60], [541, "Fraise scies", 2, 10], [542, "Helicoil", 100, 24], [543, "Brides électro", 100, 24], [544, "Camera Snake ", 109, 32], [545, "Seringue 500ml", 1, 59], [546, "Visseuse Placo DEWAL", 101, 13], [547, "Fein", 1, 12], [548, "Agrafeuse", 1, 12], [549, " Grignoteuse Bosch®", 1, 12], [550, "Emporte-pièces ", 1, 12], [551, "Chalumeau", 1, 12], [552, "Coupe sangle", 1, 34], [553, "Extracteur", 1, 34], [554, "Sandow", 1, 34], [555, "Arraches à billes", 1, 34], [556, "Fraise à étage", 2, 10], [557, "Fraise cloche", 2, 10], [558, "Fraise 3 tailles", 2, 10], [559, "Rodoirs", 1, 10], [560, "Tournevis", 108, 19], [561, "Clés à fourche", 108, 19], [562, "Imbus", 108, 19], [563, "Antigel", 1, 19], [564, "Pierres&limes💎", 108, 19], [565, "Ciseaux", 1, 19], [566, "Pince Monseigneur", 108, 59], [567, "Talurit", 108, 59], [568, "Pince pour cables", 108, 59], [569, "Ventouse de levage", 1, 59], [570, "Grande Hilti®", 102, 35], [571, "Hilti:accesoires", 102, 35], [572, "Tampons perceuse Hil", 102, 43], [573, " Perforateur Hitachi", 102, 9], [574, "Perceuses 220V", 102, 9], [575, "Mèche à Béton", 1, 9], [577, "Perceuse angulaire", 102, 9], [578, "Tampon chimique", 1, 9], [579, "Tête à aléser", 99, 15], [580, "Brut posage", 99, 36], [581, "Tire-fils", 1, 32], [582, "Makita", 102, 9], [583, "Multimètres ", 109, 32], [584, "Mèche pour pneu", 1, 16], [585, "Marteau pneumatique ", 105, 11], [586, "Meuleuse à air", 105, 11], [587, "Pistolet AVEX", 1, 11], [588, "Dynafile", 1, 11], [589, "Edalco", 4, 14], [590, "Pistolet SIKA", 105, 31], [591, "Scotch aluminium ", 100, 56], [592, "Niveau laser", 109, 32], [593, "Mètre laser", 109, 32], [594, "Taraud UNC", 6, 17], [596, "Micro-foret Ø0 à Ø1", 106, 5], [597, "etau", 99, 25], [598, "Mors Gressel Haut", 99, 25], [599, "Mors schunk", 99, 25], [600, "Mors Lang", 99, 25], [601, "Cliquets americains", 107, 31], [602, "Tournevis à choc", 108, 8], [603, "Colles", 100, 34], [604, "loctite", 100, 34]];
 
-const APP_VERSION="2.5.1",LS="kardex-v1",EXPORT_DAY="2026-10-29";
+const APP_VERSION="2.6.0",LS="kardex-v1",EXPORT_DAY="2026-10-29";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nc=ch=>ch.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -1288,6 +1288,7 @@ function fitScreen(){requestAnimationFrame(()=>{
 addEventListener("resize",()=>{if(tab!=="search")fitScreen()});
 /* ---------- 📜 notes de version : « Quoi de neuf » une fois après chaque mise à jour + historique dans Paramètres ---------- */
 const NOTES=[
+ ["2.6.0","30.12.2026",["📷 Un casier : vraie photo, dans la meilleure qualité de l’appareil, au lieu d’une image de la vidéo","✨ Relief : s’il rate une fois, il réessaie tout seul","🔍 Relief en grand : deux doigts ou double appui pour zoomer, et il se recentre tout seul","🎬 Tiroirs filmés plus légers (les anciens ne changent pas)","💾 Mémoire pleine : un film non gardé ne laisse plus rien derrière lui"]],
  ["2.5.1","28.12.2026",["📷 Photos : une photo abîmée ne cache plus toutes les autres","☁️ Paramètres : nouveau bouton « Récupérer les photos » de la sauvegarde en ligne","☁️ Si les photos disparaissent du téléphone, la sauvegarde en ligne les garde et te prévient","🔒 Le bouton cadenas n’est plus tout noir"]],
  ["2.5.0","28.12.2026",["🗂️ 6 grands thèmes en haut : touche un thème, puis une de ses catégories","🏷️ Catégories renommées, plus simples : « Vis acier », « Vis inox », « Mèches et forets », « Mesure »…","🔩 Nouvelle catégorie : goupilles, rivets et ressorts, au même endroit"]],
  ["2.4.0","28.12.2026",["🏷️ Noms plus clairs : « M5 inox » et « M5 acier », cordes, clés à fourche et fraises à rayon avec leur tiroir, fautes corrigées","🗂️ Articles rangés dans la bonne catégorie : ciseaux, Helicoil, goupilles inox, chargeur…","✋ Les tiroirs, tes photos et les articles que tu avais modifiés ne bougent pas"]],
@@ -1562,7 +1563,7 @@ function toast(t,ms=2400,withUndo=false){document.querySelectorAll(".toast").for
 /* ---------- 📷 photos des étages : pleine qualité, dans le téléphone (IndexedDB), comprises dans la sauvegarde ---------- */
 const PHDB="kardex-photos";let PH=[],phPret=false;const phUrl=new Map();
 function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open(PHDB,1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
-async function idbDo(mode,fn){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction("photos",mode);const s=tx.objectStore("photos");const r=fn(s);tx.oncomplete=()=>{db.close();ok(r&&r.result)};tx.onerror=tx.onabort=()=>{db.close();ko(tx.error||new Error("photos"))}})}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction("photos",mode);const s=tx.objectStore("photos");let r;try{r=fn(s)}catch(e){try{tx.abort()}catch(x){}db.close();return ko(e)}tx.oncomplete=()=>{db.close();ok(r&&r.result)};tx.onerror=tx.onabort=()=>{db.close();ko(tx.error||new Error("photos"))}})}
 let phRate=0;
 // une par une : une photo abîmée est laissée de côté, elle ne cache plus toutes les autres
 async function phLoad(){try{const l=[];let rate=0;for(const id of await idbDo("readonly",s=>s.getAllKeys())){
@@ -2079,8 +2080,10 @@ async function capPhoto(f){const r=await tvCapture(f,"photo");if(!r)return;
   if(r.photo)phAdd(f,[new File([r.photo],`casier-etage-${f}.jpg`,{type:"image/jpeg"})],true)}
 
 /* ---------- ✨ v2.1 relief dans Photos : calculé tout seul (une fois, gardé), affiché en direct sur la grande photo ---------- */
-var relQ=[],relBusy=false,relErr=null,RL={cv:null,r:null,id:null,ready:false,tok:0,raf:0,tx:0,ty:0,cx:0,cy:0,g0:null,gyro:false,on:false,wt:0,last:""};
-function relWant(id){if(!P().relief||relErr||!id)return;const m=PH.find(x=>x.id===id);if(!m||m.dp||m.mos||m.part||relQ.includes(id))return;relQ.push(id);relTag(id,"✨ …");relGo()}
+var relQ=[],relBusy=false,relKo=new Map(),RL={cv:null,r:null,id:null,ready:false,tok:0,raf:0,tx:0,ty:0,cx:0,cy:0,g0:null,gyro:false,on:false,wt:0,last:""};
+function relWant(id){if(!P().relief||!id)return;const m=PH.find(x=>x.id===id);if(!m||m.dp||m.mos||m.part||relQ.includes(id))return;
+  const k=relKo.get(id);if(k&&(k.n>=3||Date.now()<k.t))return; // raté : nouvel essai plus tard, 3 fois au plus
+  relQ.push(id);relTag(id,"✨ …");relGo()}
 function relTag(id,t){document.querySelectorAll(`[data-rl="${id}"]`).forEach(x=>{x.textContent=t||"";x.hidden=!t||!P().relief})}
 async function relGo(){if(relBusy)return;relBusy=true;
   while(relQ.length){const id=relQ[0];
@@ -2088,21 +2091,28 @@ async function relGo(){if(relBusy)return;relBusy=true;
       if(p&&!p.depth){const depth=await iaDepth(p.blob,q=>relTag(id,`✨ ${Math.round(q*100)} %`));const p2=await phGet(id);
         if(!p2||p2.blob.size!==p.blob.size){relQ.shift();continue} // photo changée entre-temps : on refera
         await idbDo("readwrite",x=>x.put({...p2,depth}))}
-      const m=PH.find(x=>x.id===id);if(m)m.dp=!!p;relTag(id,p?"✨":"");if(tab==="photos")relAttach()}
-    catch(e){relErr=e.message||String(e);relTag(id,"");relQ.length=0;toast("✨ Relief pas fait : "+relErr,5000);break}
+      const m=PH.find(x=>x.id===id);if(m)m.dp=!!p;relKo.delete(id);relTag(id,p?"✨":"");if(tab==="photos")relAttach()}
+    catch(e){const n=(relKo.get(id)?.n||0)+1;relKo.set(id,{n,t:Date.now()+15000});relTag(id,"");
+      if(n===1)toast("✨ Relief pas encore fait, je réessaie tout seul",4000);
+      if(n===3)toast("✨ Relief pas fait : "+(e.message||e),6000);else setTimeout(()=>{if(tab==="photos")relAttach()},15500)}
     relQ.shift()}
   relBusy=false}
+addEventListener("online",()=>{relKo.clear();if(tab==="photos")relAttach()});
 const relCur=()=>document.querySelector(`.sl[data-f="${carF}"] .big img[data-orig]`);
 function relDetach(){clearTimeout(RL.wt);if(RL.cv){RL.cv.classList.remove("on");RL.cv.remove()}cancelAnimationFrame(RL.raf);RL.raf=0}
+// inclinaison du téléphone → regard ; le « zéro » suit doucement la façon de le tenir (et l'écran, s'il est tourné)
+function relPenche(e,z,div,suit){
+  if(z.b==null||Math.abs(e.gamma-z.g)>60||Math.abs(e.beta-z.b)>90){z.b=e.beta;z.g=e.gamma}
+  z.b+=(e.beta-z.b)*suit;z.g+=(e.gamma-z.g)*suit;
+  const x=e.gamma-z.g,y=e.beta-z.b,a=(screen.orientation&&screen.orientation.angle)||0,t=a===90?[y,-x]:a===270?[-y,x]:a===180?[-x,-y]:[x,y];
+  return t.map(v=>Math.max(-1.2,Math.min(1.2,v/div)))}
 async function relAttach(){
   if(tab!=="photos"||!P().relief){relDetach();return}
   const img=relCur(),id=img&&img.dataset.orig,m=id&&PH.find(x=>x.id===id);
   if(!m||m.mos){relDetach();return}
   if(!m.dp){relDetach();RL.wt=setTimeout(()=>{const i=relCur();if(i&&i.dataset.orig===id)relWant(id)},900);return}
   if(!RL.cv){RL.cv=document.createElement("canvas");RL.cv.className="rlc";RL.r=relGL(RL.cv);if(!RL.r){RL.cv=null;return}
-    addEventListener("deviceorientation",e=>{if(e.beta==null)return;RL.gyro=true;if(!RL.g0)RL.g0={b:e.beta,g:e.gamma};
-      RL.g0.b+=(e.beta-RL.g0.b)*.015;RL.g0.g+=(e.gamma-RL.g0.g)*.015; // le « zéro » suit doucement la façon de tenir le téléphone
-      RL.tx=Math.max(-1.2,Math.min(1.2,(e.gamma-RL.g0.g)/14));RL.ty=Math.max(-1.2,Math.min(1.2,(e.beta-RL.g0.b)/14))});
+    addEventListener("deviceorientation",e=>{if(e.beta==null)return;RL.gyro=true;[RL.tx,RL.ty]=relPenche(e,RL.g0=RL.g0||{},14,.015)});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RL.cv&&RL.cv.isConnected)relLoop()})}
   if(RL.cv.previousElementSibling!==img)img.after(RL.cv);
   if(RL.id===id&&RL.ready){RL.cv.classList.add("on");relLoop();return}
@@ -2119,7 +2129,7 @@ function relLoop(){if(RL.raf)return;const still=matchMedia("(prefers-reduced-mot
   RL.raf=requestAnimationFrame(fr)}
 
 /* ---------- 🎬 tiroir vidéo : on filme le tiroir → l'app garde les images les plus nettes → on glisse le doigt pour avancer dedans ---------- */
-const TV_MAX=15,TV_SCRUB=96,TV_SHARP=24,TV_SCRUB_W=1600,TV_DURS=[8,10,12,15];
+const TV_MAX=15,TV_SCRUB=64,TV_SHARP=16,TV_SCRUB_W=1600,TV_DURS=[8,10,12,15];
 const OVB=typeof CSS!=="undefined"&&CSS.supports&&CSS.supports("object-view-box","inset(1% 1% 1% 1%)");
 const ovb=c=>c?`inset(${(c.y*100).toFixed(2)}% ${((1-c.x-c.w)*100).toFixed(2)}% ${((1-c.y-c.h)*100).toFixed(2)}% ${(c.x*100).toFixed(2)}%)`:"";
 // petit bip (décompte, mi-temps) : coupé avec Paramètres > Son
@@ -2165,13 +2175,15 @@ function tvCapture(f,mode="video"){return new Promise(done=>{
     if(!(await openCam(P().tvDev||null))){nocam();return}
     addEventListener("deviceorientation",onOri);loop();
   }
+  // réglages de l'appareil (zoom, lampe, mise au point) : toujours envoyés ensemble, sinon le dernier efface les autres
+  let rg={};const regl=o=>{Object.assign(rg,o);return track.applyConstraints({advanced:[{...rg}]}).catch(()=>{})};
   // objectif : on liste les caméras arrière ; le bouton passe de l'une à l'autre (normal, grand angle, zoom…) ; le choix est retenu
   async function openCam(label){
     if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
     const vc={width:{ideal:3840},height:{ideal:2160},frameRate:{ideal:30}},dev=label&&cams.find(c=>c.label===label);
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:dev?{...vc,deviceId:{exact:dev.deviceId}}:{...vc,facingMode:{ideal:"environment"}}})}
     catch(e){if(!label)return false;return openCam(null)}
-    track=stream.getVideoTracks()[0];const vid=v.querySelector("video");vid.srcObject=stream;
+    track=stream.getVideoTracks()[0];rg={};const vid=v.querySelector("video");vid.srcObject=stream;
     try{const all=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
       const back=all.filter(d=>/back|rear|arri|environment|world/i.test(d.label));cams=back.length?back:all.filter(d=>!/front|avant|user|face/i.test(d.label));
       const cur=track.getSettings?track.getSettings().deviceId:null;camI=cams.findIndex(c=>c.deviceId===cur);
@@ -2179,13 +2191,14 @@ function tvCapture(f,mode="video"){return new Promise(done=>{
     try{const cap=track.getCapabilities?track.getCapabilities():{},tb=v.querySelector('[data-t="torch"]');tb.hidden=!cap.torch;torch=false;tb.classList.remove("pri");
       const zl=v.querySelector(".tzm"),zi=zl.querySelector("input");
       if(cap.zoom&&cap.zoom.max>1){const z0=Math.max(1,cap.zoom.min),zm=Math.min(z0*2,cap.zoom.max);zi.min=z0;zi.max=zm;zi.step=.1;zi.value=Math.min(zm,Math.max(z0,P().tvZoom||1));zl.hidden=false;
-        const az=()=>{track.applyConstraints({advanced:[{zoom:+zi.value}]}).catch(()=>{});zl.querySelector("span").textContent="×"+(+zi.value).toFixed(1)};az();
+        const az=()=>{regl({zoom:+zi.value});zl.querySelector("span").textContent="×"+(+zi.value).toFixed(1)};az();
         zi.oninput=az;zi.onchange=()=>{st.params.tvZoom=+zi.value;save()}}
-      else{zl.hidden=true;if(cap.zoom&&cap.zoom.min<=1&&cap.zoom.max>=1)track.applyConstraints({advanced:[{zoom:1}]}).catch(()=>{})}}catch(e){}
+      else{zl.hidden=true;if(cap.zoom&&cap.zoom.min<=1&&cap.zoom.max>=1)regl({zoom:1})}
+      if((cap.focusMode||[]).includes("continuous"))regl({focusMode:"continuous"})}catch(e){}
     await new Promise(r=>vid.readyState>=2?r():vid.onloadeddata=r);return true}
-  function nocam(){v.innerHTML=`<div class="tcs"><b>📷 Appareil photo indisponible</b><p>Filme le tiroir avec l'appareil photo du téléphone, puis choisis la vidéo ici.</p>
-    <label class="btn pri" style="text-align:center"><input type="file" accept="video/*" hidden>📂 Choisir la vidéo</label><div class="acts"><button class="btn" type="button" data-t="no">Annuler</button></div></div>`;
-    v.querySelector("input").onchange=e=>{const file=e.target.files[0];if(file)close({blob:file,dur:null})}}
+  function nocam(){v.innerHTML=`<div class="tcs"><b>📷 Appareil photo indisponible</b><p>${PHOTO?"Prends la photo avec l'appareil photo du téléphone, puis choisis-la ici.":"Filme le tiroir avec l'appareil photo du téléphone, puis choisis la vidéo ici."}</p>
+    <label class="btn pri" style="text-align:center"><input type="file" accept="${PHOTO?"image/*":"video/*"}" hidden>📂 Choisir la ${PHOTO?"photo":"vidéo"}</label><div class="acts"><button class="btn" type="button" data-t="no">Annuler</button></div></div>`;
+    v.querySelector("input").onchange=e=>{const file=e.target.files[0];if(file)close(PHOTO?{files:[file]}:{blob:file,dur:null})}}
   // vitesse : on compare deux petites images de suite ; trop de changement = flou de bougé
   const sc=document.createElement("canvas");sc.width=64;sc.height=36;const sx=sc.getContext("2d",{willReadFrequently:true});
   function loop(){raf=requestAnimationFrame(loop);const vid=v.querySelector("video"),now=performance.now();if(!vid)return;
@@ -2211,10 +2224,17 @@ function tvCapture(f,mode="video"){return new Promise(done=>{
     rec.start(500);t0=performance.now();midDone=false;v.querySelector(".recb").classList.add("on");v.querySelector(".tch").innerHTML="Suis le téléphone dessiné · bip = milieu du tiroir";
     bip(1760,220);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
     timer=setTimeout(()=>{if(rec.state==="recording")rec.stop()},DUR()*1000)}
-  // photo d'un casier : l'image de la caméra en pleine résolution
-  async function snap(){const vid=v.querySelector("video");if(!vid||!vid.videoWidth)return;const c=document.createElement("canvas");c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext("2d").drawImage(vid,0,0);
+  // photo d'un casier : la vraie photo de l'appareil (pleine qualité) ; s'il ne sait pas, ou répond mal, l'image de la caméra
+  let snapping=false;
+  async function vraiePhoto(W,H){if(!window.ImageCapture)return null;
+    try{const ic=new ImageCapture(track);let o={};try{const c=await Promise.race([ic.getPhotoCapabilities(),sleep(1500)]);if(c&&c.imageWidth&&c.imageWidth.max)o={imageWidth:c.imageWidth.max,imageHeight:c.imageHeight.max}}catch(e){}
+      const b=await Promise.race([ic.takePhoto(o),sleep(7000)]);if(!b||!b.size)return null;
+      const bm=await createImageBitmap(b,{imageOrientation:"from-image"}),w=bm.width,h=bm.height;bm.close&&bm.close();
+      return w*h>W*H&&(w>h)===(W>H)?b:null}catch(e){return null}}
+  async function snap(){const vid=v.querySelector("video");if(snapping||!vid||!vid.videoWidth)return;snapping=true;const c=document.createElement("canvas"),W=c.width=vid.videoWidth,H=c.height=vid.videoHeight;c.getContext("2d").drawImage(vid,0,0);
     v.querySelector(".tcv").classList.add("flash");bip(1400,70,.18);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}
-    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.93));close(b?{photo:b}:null)}
+    v.querySelector(".tch").textContent="Ne bouge pas…";v.querySelector(".recb").disabled=true;
+    const b=await vraiePhoto(W,H)||await new Promise(r=>c.toBlob(r,"image/jpeg",.93));if(v.isConnected)close(b?{photo:b}:null)}
   async function countdown(){cdn=true;const c=v.querySelector(".cdn");c.hidden=false;v.querySelector(".tco").hidden=true;
     for(const n of [3,2,1]){if(!v.isConnected)return;c.textContent=n;c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");bip(880,110);await sleep(1000)}
     c.hidden=true;cdn=false;if(v.isConnected)startRec()}
@@ -2223,12 +2243,12 @@ function tvCapture(f,mode="video"){return new Promise(done=>{
     if(t==="cam")return cam();
     if(t==="dur"){st.params.tvDur=+b.dataset.d;save();v.querySelectorAll('[data-t="dur"]').forEach(x=>x.setAttribute("aria-pressed",x===b));return}
     if(t==="lens"){if(rec||cdn||cams.length<2)return;const nx_=cams[(camI+1)%cams.length];b.disabled=true;st.params.tvDev=nx_.label||"";save();await openCam(nx_.label||null);b.disabled=false;return}
-    if(t==="torch"){torch=!torch;try{await track.applyConstraints({advanced:[{torch}]});b.classList.toggle("pri",torch)}catch(x){}return}
+    if(t==="torch"){torch=!torch;try{await regl({torch});b.classList.toggle("pri",torch)}catch(x){}return}
     if(t==="rec"){if(cdn)return;if((!rec||rec.state==="inactive")&&sensOf()&&sensBad(innerWidth,innerHeight)){const ro=v.querySelector(".rot");ro.classList.remove("shake");void ro.offsetWidth;ro.classList.add("shake");if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){}return}
       if(PHOTO){snap();return}if(!rec||rec.state==="inactive"){bip(1,1,0);countdown()}else if((performance.now()-t0)>1500){clearTimeout(timer);rec.stop()}}});
 })}
 
-// 2) tri : on parcourt la vidéo, on mesure la netteté de chaque image, on garde les meilleures (96 pour glisser, dont 24 en pleine résolution)
+// 2) tri : on parcourt la vidéo, on mesure la netteté de chaque image, on garde les meilleures (64 pour glisser, dont 16 en pleine résolution)
 function sharpness(x,w,h){const d=x.getImageData(0,0,w,h).data;let s=0,s2=0,n=0;
   for(let y=1;y<h-1;y++)for(let i=1;i<w-1;i++){const k=(y*w+i)*4,g=d[k+1],l=4*g-d[k-3]-d[k+5]-d[k-w*4+1]-d[k+w*4+1];s+=l;s2+=l*l;n++}
   return s2/n-(s/n)**2}
@@ -2243,10 +2263,10 @@ async function tvFrames(src,onStep){
     const seek=async t=>{vid.currentTime=Math.max(0,Math.min(dur-.05,t));await on("seeked",4000)};
     const W=vid.videoWidth,H=vid.videoHeight;if(!W)throw new Error("vidéo illisible");
     const sw=240,shh=Math.round(H*sw/W),c=document.createElement("canvas");c.width=sw;c.height=shh;const cx=c.getContext("2d",{willReadFrequently:true});
-    const kS=Math.min(1,TV_SCRUB_W/W),SW=Math.round(W*kS),SH=Math.round(H*kS);
+    const kS=Math.min(1,TV_SCRUB_W/Math.max(W,H)),SW=Math.round(W*kS),SH=Math.round(H*kS);
     const enc=(w,h,q)=>{const o=document.createElement("canvas");o.width=w;o.height=h;o.getContext("2d").drawImage(vid,0,0,w,h);return new Promise(r=>o.toBlob(r,"image/jpeg",q))};
     const best=Array.from({length:TV_SCRUB},()=>({t:-1,s:-1,p:null}));
-    const consider=t=>{const b=Math.min(TV_SCRUB-1,Math.floor(t/dur*TV_SCRUB));cx.drawImage(vid,0,0,sw,shh);const s=sharpness(cx,sw,shh);
+    const consider=(t,k)=>{const b=k??Math.min(TV_SCRUB-1,Math.floor(t/dur*TV_SCRUB));cx.drawImage(vid,0,0,sw,shh);const s=sharpness(cx,sw,shh);
       if(s>best[b].s){best[b]={t,s,p:enc(SW,SH,.82)}}};
     if("requestVideoFrameCallback" in HTMLVideoElement.prototype){
       // une seule lecture (en accéléré) : chaque image est notée, la plus nette de chaque tranche est gardée
@@ -2258,11 +2278,11 @@ async function tvFrames(src,onStep){
       vid.pause();
     }
     // tranches oubliées (ou navigateur sans suivi d'images) : on va les chercher une par une
-    for(let k=0;k<TV_SCRUB;k++)if(best[k].s<0){await seek((k+.5)/TV_SCRUB*dur);consider(vid.currentTime);onStep&&onStep(.8+k/TV_SCRUB*.1,"Recherche des images nettes")}
+    for(let k=0;k<TV_SCRUB;k++)if(best[k].s<0){await seek((k+.5)/TV_SCRUB*dur);consider(vid.currentTime,k);onStep&&onStep(.8+k/TV_SCRUB*.1,"Recherche des images nettes")}
     const sharpIdx=[];const per=TV_SCRUB/TV_SHARP;for(let k=0;k<TV_SHARP;k++){let b=-1,bs=-1;for(let j=Math.round(k*per);j<Math.round((k+1)*per);j++)if(best[j].s>bs){bs=best[j].s;b=j}sharpIdx.push(b)}
     const frames=[];
     for(let k=0;k<TV_SCRUB;k++){const full=sharpIdx.includes(k);let blob;
-      if(full&&kS<1){await seek(best[k].t);blob=await enc(W,H,.93)}else blob=await best[k].p;
+      if(full&&kS<1){await seek(best[k].t);blob=await enc(W,H,.9)}else blob=await best[k].p;
       frames.push({t:best[k].t,s:best[k].s,blob,full});onStep&&onStep(.9+k/TV_SCRUB*.1,"Préparation des images")}
     return {frames,W,H,dur}}
   finally{vid.pause();vid.removeAttribute("src");vid.load();URL.revokeObjectURL(url)}}
@@ -2274,12 +2294,15 @@ async function tvSave(f,res,crop=null){
   const vid="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t=now(),list=[];
   // recadrage : gardé à part (les images restent entières, on peut recadrer à nouveau) ; sans object-view-box, on coupe les images
   if(crop&&!OVB)for(const fr of res.frames)fr.blob=await cropBlob(fr.blob,crop);
-  for(let k=0;k<res.frames.length;k++){const fr=res.frames[k],id=vid+"-"+k;
-    await idbDo("readwrite",x=>x.put({id,floor:f,t,name:`tiroir-video-${k+1}.jpg`,type:"image/jpeg",blob:fr.blob,prev:null,part:vid,...(fr.full?{}:{sc:1})}));
-    PH.push({id,floor:f,t,size:fr.blob.size,part:vid,sc:!fr.full});list.push({id,t:+fr.t.toFixed(2),full:fr.full})}
+  const recs=res.frames.map((fr,k)=>{const id=vid+"-"+k;list.push({id,t:+fr.t.toFixed(2),full:fr.full});return {id,floor:f,t,name:`tiroir-video-${k+1}.jpg`,type:"image/jpeg",blob:fr.blob,prev:null,part:vid,...(fr.full?{}:{sc:1})}});
   const best=res.frames.filter(x=>x.full).sort((a,b)=>b.s-a.s)[0]||res.frames[0],cover=crop&&OVB?await cropBlob(best.blob,crop):best.blob,prev=await makePrev(cover);
-  await idbDo("readwrite",x=>x.put({id:vid,floor:f,t,name:"tiroir-video.jpg",type:"image/jpeg",blob:cover,prev,vid:{dur:res.dur,frames:list,cover:res.frames.indexOf(best),...(crop&&OVB?{crop}:{})}}));
-  PH.push({id:vid,floor:f,t,size:best.blob.size,vid:true});return vid}
+  recs.push({id:vid,floor:f,t,name:"tiroir-video.jpg",type:"image/jpeg",blob:cover,prev,vid:{dur:res.dur,frames:list,cover:res.frames.indexOf(best),...(crop&&OVB?{crop}:{})}});
+  await idbDo("readwrite",x=>{recs.forEach(q=>x.put(q))}); // tout ou rien : mémoire pleine = aucune image ne reste
+  recs.forEach(q=>PH.push({id:q.id,floor:f,t,size:q.blob.size,part:q.part||null,vid:!!q.vid,sc:!!q.sc}));return vid}
+// images laissées par un film non gardé (avant la 2.6) : effacées seulement si on dit oui, quand la place manque
+async function tvReste(){const ks=new Set(await idbDo("readonly",s=>s.getAllKeys())),l=PH.filter(p=>p.part&&p.part[0]==="v"&&!ks.has(p.part));
+  if(!l.length||!confirm(`Mémoire pleine. Il reste ${l.length} images d'un ancien film qui n'avait pas pu être gardé (${Math.max(1,Math.round(l.reduce((t,p)=>t+p.size,0)/1048576))} Mo). On ne les voit nulle part dans l'app.\n\nLes effacer pour faire de la place ?`))return false;
+  const ids=l.map(p=>p.id);await idbDo("readwrite",s=>{ids.forEach(i=>s.delete(i))});PH=PH.filter(p=>!ids.includes(p.id));log("photo","Restes de film effacés",`${ids.length} images`);save();return true}
 async function tvMake(f){
   if(!ED)return;const src=await tvCapture(f);if(!src)return;
   const v=document.createElement("div");v.className="tc tcr";v.innerHTML=`<div class="tcs"><b>🎬 Tri des images…</b><p id="tcp">Lecture de la vidéo</p><div class="bar"><i id="tcbar"></i></div></div>`;
@@ -2296,7 +2319,7 @@ async function tvMake(f){
     if(t==="crop"){const c=await cropEditor(best.blob,{rect:true,init:crop,sens:true});if(c&&c!=="keep"){crop=c;const im=v.querySelector("img");if(OVB)im.style.objectViewBox=ovb(c);b.textContent="✂️ Recadré ✓"}else if(c==="keep"){crop=null;v.querySelector("img").style.objectViewBox="";b.textContent="✂️ Recadrer"}return}
     URL.revokeObjectURL(url);v.remove();document.body.style.overflow="";
     if(t==="again"){tvMake(f);return}
-    if(t==="keep"){try{const id=await tvSave(f,res,crop);carPick[f]=id;carF=f;log("photo","Tiroir vidéo ajouté",`Étage ${f} · ${res.frames.length} images`);save();render();toast("🎬 Tiroir vidéo gardé"+(P().relief?" · ✨ relief en préparation":""));relWant(id)}catch(x){toast("Mémoire pleine : tiroir non gardé")}}})}
+    if(t==="keep"){try{let id;try{id=await tvSave(f,res,crop)}catch(x){if(!(await tvReste()))throw x;id=await tvSave(f,res,crop)}carPick[f]=id;carF=f;log("photo","Tiroir vidéo ajouté",`Étage ${f} · ${res.frames.length} images`);save();render();toast("🎬 Tiroir vidéo gardé"+(P().relief?" · ✨ relief en préparation":""));relWant(id)}catch(x){toast("Mémoire pleine : tiroir non gardé")}}})}
 
 // 4) la vue : glisser = avancer dans le tiroir ; au lâcher, l'image nette la plus proche ; deux doigts = zoom ; léger relief avec le téléphone
 async function vidView(id){
@@ -2408,15 +2431,15 @@ async function iaRelief(id,crop,title){
 // moteur du relief : chaque pixel glisse selon sa profondeur (parallaxe en plusieurs pas, WebGL)
 function relGL(cv){const gl=cv.getContext("webgl",{antialias:false,preserveDrawingBuffer:false});if(!gl)return null;
   const vs="attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
-  const fs=`precision highp float;varying vec2 uv;uniform sampler2D C,D;uniform vec2 T,S;uniform float K;uniform vec4 Q;
-    void main(){vec2 u=(uv-.5)/S+.5;vec2 q=u;for(int i=0;i<6;i++){float d=texture2D(D,Q.xy+q*Q.zw).r;q=u+T*(d-.5)*K*.05;}
+  const fs=`precision highp float;varying vec2 uv;uniform sampler2D C,D;uniform vec2 T,S;uniform float K;uniform vec4 Q;uniform vec2 O;
+    void main(){vec2 u=(uv-.5-O)/S+.5;vec2 q=u;for(int i=0;i<6;i++){float d=texture2D(D,Q.xy+q*Q.zw).r;q=u+T*(d-.5)*K*.05;}
       vec2 w=Q.xy+q*Q.zw;float d=texture2D(D,w).r;vec3 c=texture2D(C,w).rgb*(.86+.22*d);vec2 e=step(vec2(0.),q)*step(q,vec2(1.));gl_FragColor=vec4(c*e.x*e.y,1.);}`;
   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
   gl.uniform1i(gl.getUniformLocation(pr,"C"),0);gl.uniform1i(gl.getUniformLocation(pr,"D"),1);
-  const uT=gl.getUniformLocation(pr,"T"),uK=gl.getUniformLocation(pr,"K"),uS=gl.getUniformLocation(pr,"S"),uQ=gl.getUniformLocation(pr,"Q"),TX=[gl.createTexture(),gl.createTexture()];
+  const uT=gl.getUniformLocation(pr,"T"),uK=gl.getUniformLocation(pr,"K"),uS=gl.getUniformLocation(pr,"S"),uQ=gl.getUniformLocation(pr,"Q"),uO=gl.getUniformLocation(pr,"O"),TX=[gl.createTexture(),gl.createTexture()];
   const mx=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096,4096);let ar=1;
   async function tex(i,b,lim){const bm=await createImageBitmap(b,{imageOrientation:"from-image"}),w=bm.width,h=bm.height,L=Math.min(mx,lim||4096);let src=bm;
     if(Math.max(w,h)>L){const k=L/Math.max(w,h),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);src=c}
@@ -2425,34 +2448,52 @@ function relGL(cv){const gl=cv.getContext("webgl",{antialias:false,preserveDrawi
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);if(bm.close)bm.close();return {w,h}}
   return {
     async set(blob,depth,crop,lim){const im=await tex(0,blob,lim);await tex(1,depth);const c=crop||{x:0,y:0,w:1,h:1};gl.uniform4f(uQ,c.x,c.y,c.w,c.h);ar=im.w*c.w/(im.h*c.h)},
-    draw(tx,ty,k){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(!W||!H)return;
+    draw(tx,ty,k,z=1,ox=0,oy=0){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*dpr),H=Math.round(r.height*dpr);if(!W||!H)return;
       if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);
       const cr=W/H,m=1.06;let sx=1/m,sy=1/m;if(ar>cr)sy*=cr/ar;else sx*=ar/cr;
-      gl.uniform2f(uT,tx,ty);gl.uniform1f(uK,k);gl.uniform2f(uS,sx,sy);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+      gl.uniform2f(uT,tx,ty);gl.uniform1f(uK,k/Math.sqrt(z));gl.uniform2f(uS,sx*z,sy*z);gl.uniform2f(uO,ox,oy);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
     lose(){const e=gl.getExtension("WEBGL_lose_context");if(e)e.loseContext()}}}
 // la vue plein écran
 async function reliefView(blob,depth,crop,title){
   const v=document.createElement("div");v.className="mv rl";
   v.innerHTML=`<div class="rls"><canvas></canvas></div>
     <div class="vbar"><b>✨ ${esc(title||"Relief")}</b><span class="grow"></span><label class="rlk"><span>Relief</span><input type="range" min="0" max="2" step="0.05" value="${P().relK??1}" aria-label="Force du relief"></label></div>
-    <p class="vhint">Penche le téléphone (ou glisse le doigt) · un toucher ferme</p>`;
+    <p class="vhint">Penche le téléphone · deux doigts ou double appui pour zoomer · un toucher ferme</p>`;
   document.body.appendChild(v);document.body.style.overflow="hidden";
   const cv=v.querySelector("canvas"),R=relGL(cv);
   const close=()=>{cancelAnimationFrame(raf);removeEventListener("deviceorientation",onOri);v.remove();document.body.style.overflow="";R&&R.lose()};v._close=close;let raf=0;
   if(!R){v.remove();document.body.style.overflow="";toast("Relief impossible sur cet appareil (WebGL)");return}
   await R.set(blob,depth,crop);const kIn=v.querySelector(".rlk input");
   kIn.oninput=()=>{st.params.relK=+kIn.value};kIn.onchange=()=>save();
-  let tx=0,ty=0,cx=0,cy=0,b0=null,gyro=false,auto=true,t0=performance.now();
-  const onOri=e=>{if(e.beta==null)return;if(!b0)b0={b:e.beta,g:e.gamma};gyro=true;auto=false;tx=Math.max(-1.2,Math.min(1.2,(e.gamma-b0.g)/18));ty=Math.max(-1.2,Math.min(1.2,(e.beta-b0.b)/18))};
+  let tx=0,ty=0,cx=0,cy=0,z=1,ox=0,oy=0,vu="",z0={},gyro=false,auto=true,t0=performance.now();
+  const onOri=e=>{if(e.beta==null)return;gyro=true;auto=false;[tx,ty]=relPenche(e,z0,18,.006)};
   addEventListener("deviceorientation",onOri);
   (function frame(now){raf=requestAnimationFrame(frame);
     if(auto&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const a=(now-t0)/1000;tx=Math.sin(a*.9)*.8;ty=Math.sin(a*.6)*.45}
-    cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;R.draw(cx,cy,+kIn.value)})(performance.now());
-  const stage=v.querySelector(".rls");let start=null;
-  stage.addEventListener("pointerdown",e=>{stage.setPointerCapture(e.pointerId);start={x:e.clientX,y:e.clientY,t:Date.now(),m:false}});
-  stage.addEventListener("pointermove",e=>{if(!start)return;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)start.m=true;if(!start.m||gyro)return;auto=false;
-    const r=stage.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2.4;ty=((e.clientY-r.top)/r.height-.5)*2.4});
-  const up=()=>{if(start&&!start.m&&Date.now()-start.t<350)close();start=null};stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",()=>start=null);
+    cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;
+    const cle=[cx.toFixed(3),cy.toFixed(3),kIn.value,z.toFixed(3),ox.toFixed(4),oy.toFixed(4),cv.clientWidth,cv.clientHeight].join();if(cle!==vu){vu=cle;R.draw(cx,cy,+kIn.value,z,ox,oy)}})(performance.now());
+  // zoom : ox/oy = décalage de l'image, en part de l'écran ; toujours au moins une partie de la photo sous les yeux
+  const stage=v.querySelector(".rls"),pts=new Map();let start=null,pinch=null,moved=false,lastTap=0,tapT=null;
+  const pos=(X,Y)=>{const r=stage.getBoundingClientRect();return [(X-r.left)/r.width-.5,(Y-r.top)/r.height-.5]};
+  const zoom=(nz,px,py,z1=z,x1=ox,y1=oy)=>{nz=Math.min(8,Math.max(1,nz));ox=px-(px-x1)*nz/z1;oy=py-(py-y1)*nz/z1;z=nz;borne()};
+  const borne=()=>{const m=(z-1)/2;ox=Math.max(-m,Math.min(m,ox));oy=Math.max(-m,Math.min(m,oy))};
+  const deux=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,p:pos((a.x+b.x)/2,(a.y+b.y)/2)}};
+  stage.addEventListener("pointerdown",e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){start={x:e.clientX,y:e.clientY,ox,oy,t:e.timeStamp};moved=false}
+    if(pts.size===2){pinch={...deux(),z,ox,oy};moved=true}});
+  stage.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&pts.size===2){const q=deux(),nz=Math.min(8,Math.max(1,pinch.z*q.d/pinch.d));ox=q.p[0]-(pinch.p[0]-pinch.ox)*nz/pinch.z;oy=q.p[1]-(pinch.p[1]-pinch.oy)*nz/pinch.z;z=nz;borne();return}
+    if(!start||pts.size!==1)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>8)moved=true;if(!moved)return;
+    if(z>1){const r=stage.getBoundingClientRect();ox=start.ox+dx/r.width;oy=start.oy+dy/r.height;borne();return}
+    if(gyro)return;auto=false;const [a,b]=pos(e.clientX,e.clientY);tx=a*2.4;ty=b*2.4});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+    if(pts.size===1){const [a]=[...pts.values()];start={x:a.x,y:a.y,ox,oy,t:0}} // un doigt levé après le zoom : l'autre continue à déplacer
+    if(pts.size===0){if(e.type==="pointerup"&&start&&!moved&&e.timeStamp-start.t<350){const t=e.timeStamp;
+        if(t-lastTap<300){clearTimeout(tapT);lastTap=0;if(z>1){z=1;ox=oy=0}else zoom(2.5,...pos(e.clientX,e.clientY))}
+        else{lastTap=t;tapT=setTimeout(close,300)}}
+      start=null}};
+  stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+  stage.addEventListener("wheel",e=>{e.preventDefault();zoom(z*(e.deltaY<0?1.2:1/1.2),...pos(e.clientX,e.clientY))},{passive:false});
 }
 
 /* anciens tiroirs 3D raccordés (v1.3) : on peut encore les voir et les supprimer */
